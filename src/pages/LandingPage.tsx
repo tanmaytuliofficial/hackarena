@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { BANNER_ADS } from '@/data/ads';
 import { AdBanner } from '@/components/AdSlot';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
+import { Footer } from '@/components/Footer';
 
 const PLATFORMS = [
   'Devpost',
@@ -262,23 +263,7 @@ export const LandingPage: React.FC = () => {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-white/[0.07] py-6 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
-          <span>© {new Date().getFullYear()} HackRadar by HackLab</span>
-          <div className="flex items-center gap-4">
-            <a href="https://hacklab-5tg.pages.dev" className="hover:text-zinc-300">
-              HackLab
-            </a>
-            <a href="https://settlr-b2l.pages.dev" className="hover:text-zinc-300">
-              SETTLR
-            </a>
-            <Link to="/auth" className="hover:text-amber-300">
-              Sign In
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 };

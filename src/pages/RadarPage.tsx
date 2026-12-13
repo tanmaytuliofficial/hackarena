@@ -34,6 +34,7 @@ import { EventCard } from '@/components/EventCard';
 import { AddEventModal } from '@/components/AddEventModal';
 import { AdBanner, NativeAdCard } from '@/components/AdSlot';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
+import { Footer } from '@/components/Footer';
 import { BANNER_ADS, NATIVE_FEED_ADS } from '@/data/ads';
 
 type TabFilter = 'All' | EventCategory | 'Tracked';
@@ -617,6 +618,8 @@ export const RadarPage: React.FC = () => {
         onClose={() => setModalMode(null)}
         onAddEvents={handleAddCustomEvents}
       />
+
+      <Footer />
     </div>
   );
 };
