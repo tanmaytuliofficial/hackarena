@@ -27,6 +27,14 @@ function LinkedinIcon() {
   );
 }
 
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+      <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z" />
+    </svg>
+  );
+}
+
 export const Footer: React.FC = () => {
   return (
     <footer className="relative z-10 border-t border-white/[0.08] bg-[#060506] text-zinc-400">
@@ -58,7 +66,16 @@ export const Footer: React.FC = () => {
                 <TwitterIcon />
               </a>
               <a
-                href="https://hacklab-5tg.pages.dev"
+                href="https://www.instagram.com/teamhacklab/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram"
+                className="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-[#D9A85B]/40 flex items-center justify-center text-zinc-400 hover:text-white transition-all"
+              >
+                <InstagramIcon />
+              </a>
+              <a
+                href="https://www.linkedin.com/company/teamhacklab/"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="LinkedIn"
