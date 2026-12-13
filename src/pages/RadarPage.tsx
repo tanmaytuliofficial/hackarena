@@ -81,6 +81,7 @@ export const RadarPage: React.FC = () => {
     loadTrackerMap()
   );
   const [sources, setSources] = useState<PlatformHealth[]>([]);
+  const [refreshedAt, setRefreshedAt] = useState<string | null>(null);
   const [nextRefreshAt, setNextRefreshAt] = useState<number>(() => Date.now() + 3600 * 1000);
   const [countdownLabel, setCountdownLabel] = useState('59m 59s');
   const [loading, setLoading] = useState(true);
@@ -108,6 +109,7 @@ export const RadarPage: React.FC = () => {
       const feed = await fetchRadarFeed(force);
       setRemoteEvents(feed.events);
       setSources(feed.sources);
+      setRefreshedAt(feed.refreshedAt);
       const nextMs = new Date(feed.nextRefreshAt).getTime();
       setNextRefreshAt(Number.isNaN(nextMs) ? Date.now() + 3600 * 1000 : nextMs);
     } catch (err) {
@@ -324,6 +326,47 @@ export const RadarPage: React.FC = () => {
           countdownLabel={countdownLabel}
           totalEvents={allEvents.length}
         />
+
+        {/* Live KPI Grid */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-2xl border border-amber-500/20 bg-[#150A0B] p-4">
+            <div className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400">
+              ON THE GRID
+            </div>
+            <div className="text-3xl font-extrabold text-amber-400 mt-1 font-mono-tech">
+              {allEvents.length}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-amber-500/20 bg-[#150A0B] p-4">
+            <div className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400">
+              IN INDIA 🇮🇳
+            </div>
+            <div className="text-3xl font-extrabold text-amber-400 mt-1 font-mono-tech">
+              {allEvents.filter((e) => e.indiaFirst).length}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-amber-500/20 bg-[#150A0B] p-4">
+            <div className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400">
+              WITH PRIZE POOL
+            </div>
+            <div className="text-3xl font-extrabold text-amber-400 mt-1 font-mono-tech">
+              {allEvents.filter((e) => Boolean(e.prizePool)).length}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-amber-500/20 bg-[#150A0B] p-4">
+            <div className="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400">
+              LAST PIT STOP
+            </div>
+            <div className="text-lg sm:text-xl font-extrabold text-amber-300 mt-2 font-mono-tech truncate">
+              {refreshedAt
+                ? new Date(refreshedAt).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })
+                : 'Scanning...'}
+            </div>
+          </div>
+        </section>
 
         {/* Platform Health Strip */}
         {sources.length > 0 && (
