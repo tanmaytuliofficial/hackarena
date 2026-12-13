@@ -1,0 +1,103 @@
+import React from 'react';
+import { ArrowUpRight, Megaphone, Sparkles } from 'lucide-react';
+import type { SponsoredAd } from '@/data/ads';
+
+const ACCENT_STYLES: Record<
+  SponsoredAd['accent'],
+  { border: string; bg: string; badge: string; button: string }
+> = {
+  amber: {
+    border: 'border-amber-500/30 hover:border-amber-400/60',
+    bg: 'bg-gradient-to-r from-amber-500/[0.09] via-[#150D0B] to-red-500/[0.06]',
+    badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+    button: 'bg-amber-400 hover:bg-amber-300 text-[#1A0808]',
+  },
+  sky: {
+    border: 'border-sky-500/30 hover:border-sky-400/60',
+    bg: 'bg-gradient-to-r from-sky-500/[0.09] via-[#0E1116] to-indigo-500/[0.06]',
+    badge: 'bg-sky-500/15 text-sky-300 border-sky-500/35',
+    button: 'bg-sky-400 hover:bg-sky-300 text-[#07111A]',
+  },
+  emerald: {
+    border: 'border-emerald-500/30 hover:border-emerald-400/60',
+    bg: 'bg-gradient-to-r from-emerald-500/[0.09] via-[#0C1410] to-teal-500/[0.06]',
+    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+    button: 'bg-emerald-400 hover:bg-emerald-300 text-[#06150E]',
+  },
+};
+
+export const AdBanner: React.FC<{ ad: SponsoredAd }> = ({ ad }) => {
+  const style = ACCENT_STYLES[ad.accent];
+  return (
+    <div
+      className={`rounded-2xl border ${style.border} ${style.bg} p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all`}
+    >
+      <div className="space-y-1.5 max-w-2xl">
+        <div className="flex items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1 text-[10px] font-mono-tech font-semibold px-2.5 py-0.5 rounded-full border ${style.badge}`}
+          >
+            <Megaphone className="w-3 h-3" />
+            <span>{ad.badge}</span>
+          </span>
+          <span className="text-[11px] font-medium text-zinc-400">{ad.sponsor}</span>
+        </div>
+        <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
+          {ad.title}
+        </h3>
+        <p className="text-xs text-zinc-400 leading-relaxed">{ad.description}</p>
+      </div>
+
+      <a
+        href={ad.href}
+        target={ad.href.startsWith('http') ? '_blank' : undefined}
+        rel={ad.href.startsWith('http') ? 'noreferrer' : undefined}
+        className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${style.button}`}
+      >
+        <span>{ad.ctaLabel}</span>
+        <ArrowUpRight className="w-3.5 h-3.5" />
+      </a>
+    </div>
+  );
+};
+
+export const NativeAdCard: React.FC<{ ad: SponsoredAd }> = ({ ad }) => {
+  const style = ACCENT_STYLES[ad.accent];
+  return (
+    <aside
+      className={`rounded-2xl border border-dashed ${style.border} ${style.bg} p-5 flex flex-col justify-between gap-4 transition-all`}
+    >
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className={`inline-flex items-center gap-1 text-[10px] font-mono-tech font-semibold px-2.5 py-0.5 rounded-full border ${style.badge}`}
+          >
+            <Sparkles className="w-3 h-3" />
+            <span>{ad.badge}</span>
+          </span>
+          <span className="text-[10px] font-mono-tech text-zinc-400">{ad.sponsor}</span>
+        </div>
+
+        <div>
+          <h3 className="text-base font-bold text-white leading-snug">{ad.title}</h3>
+          <p className="text-xs text-zinc-400 mt-2 leading-relaxed">{ad.description}</p>
+        </div>
+      </div>
+
+      <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between">
+        <span className="text-[10px] font-mono-tech uppercase tracking-wider text-zinc-500">
+          Partner Promotion
+        </span>
+        <a
+          href={ad.href}
+          target={ad.href.startsWith('http') ? '_blank' : undefined}
+          rel={ad.href.startsWith('http') ? 'noreferrer' : undefined}
+          className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${style.button}`}
+        >
+          <span>{ad.ctaLabel}</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </a>
+      </div>
+    </aside>
+  );
+};

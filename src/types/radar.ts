@@ -1,0 +1,63 @@
+export type EventCategory = 'Hackathon' | 'Competition' | 'Tech Event';
+
+export type EventPlatform =
+  | 'Devpost'
+  | 'Unstop'
+  | 'Devfolio'
+  | 'HackerEarth'
+  | 'Codeforces'
+  | 'MLH'
+  | 'Community'
+  | 'Custom';
+
+export type EventMode = 'Online' | 'In-Person' | 'Hybrid';
+
+export type EventStatus = 'Live' | 'Closing Soon' | 'Upcoming';
+
+export type TrackerStatus = 'Interested' | 'Registered' | 'Building' | 'Submitted';
+
+export interface RadarEvent {
+  id: string;
+  title: string;
+  organizer: string;
+  platform: EventPlatform;
+  category: EventCategory;
+  themes: string[];
+  mode: EventMode;
+  location: string;
+  indiaFirst: boolean;
+  status: EventStatus;
+  startDate: string | null;
+  endDate: string | null;
+  deadlineLabel: string;
+  prizePool: string | null;
+  participantsCount: number | null;
+  url: string;
+  thumbnailUrl?: string | null;
+  description: string;
+  isCustom?: boolean;
+}
+
+export interface PlatformHealth {
+  platform: EventPlatform;
+  ok: boolean;
+  count: number;
+  latencyMs: number;
+  error?: string;
+}
+
+export interface RadarFeedResponse {
+  events: RadarEvent[];
+  refreshedAt: string;
+  nextRefreshAt: string;
+  ttlSeconds: number;
+  sources: PlatformHealth[];
+  cached: boolean;
+}
+
+export interface TrackedEventEntry {
+  eventId: string;
+  status: TrackerStatus;
+  notes?: string;
+  updatedAt: string;
+}

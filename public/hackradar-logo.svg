@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171411" />
+      <stop offset="100%" stop-color="#090807" />
+    </linearGradient>
+    <linearGradient id="goldBright" x1="28" y1="24" x2="104" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7DC9C" />
+      <stop offset="48%" stop-color="#D9A85B" />
+      <stop offset="100%" stop-color="#9A6B2F" />
+    </linearGradient>
+    <linearGradient id="goldBowl" x1="34" y1="38" x2="80" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5B4223" />
+      <stop offset="55%" stop-color="#221910" />
+      <stop offset="100%" stop-color="#0E0B08" />
+    </linearGradient>
+    <linearGradient id="arcGrad" x1="60" y1="18" x2="108" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D9A85B" stop-opacity="0.15" />
+      <stop offset="55%" stop-color="#F7DC9C" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#A87638" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded squircle badge -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bgGrad)" />
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="27.25" stroke="url(#goldBright)" stroke-opacity="0.25" stroke-width="1.5" />
+
+  <!-- Signal Arcs -->
+  <path d="M 68 42 A 22 22 0 0 1 86 64" stroke="url(#arcGrad)" stroke-width="3.2" stroke-linecap="round" fill="none" />
+  <path d="M 64 31 A 34 34 0 0 1 97 69" stroke="url(#arcGrad)" stroke-width="3.4" stroke-linecap="round" fill="none" />
+  <path d="M 59 20 A 46 46 0 0 1 108 74" stroke="url(#arcGrad)" stroke-width="3.6" stroke-linecap="round" fill="none" />
+  <circle cx="96.5" cy="36.5" r="2.2" fill="#FBE5AE" />
+
+  <!-- Pedestal & Base -->
+  <path d="M 54 98 C 58 92 61 84 61 77 L 69 80 C 70 88 73 94 78 98 Z" fill="url(#goldBright)" />
+  <rect x="44" y="98" width="42" height="4.5" rx="2.25" fill="url(#goldBright)" />
+  <rect x="38" y="103.5" width="54" height="4" rx="2" fill="url(#goldBright)" fill-opacity="0.85" />
+
+  <!-- Pivot Joint -->
+  <circle cx="57" cy="78" r="8.5" fill="#14100C" stroke="url(#goldBright)" stroke-width="3" />
+  <circle cx="57" cy="78" r="3.5" fill="url(#goldBright)" />
+
+  <!-- Dish Outer Shell -->
+  <path d="M 38 40 C 33 56 46 76 66 80 C 73 81 80 79 83 74 L 44 37 C 41 37 39 38 38 40 Z" fill="url(#goldBowl)" stroke="url(#goldBright)" stroke-width="2.8" stroke-linejoin="round" />
+
+  <!-- Dish Rim Ellipse -->
+  <ellipse cx="63.5" cy="56" rx="27" ry="11" transform="rotate(39 63.5 56)" fill="#120E0B" stroke="url(#goldBright)" stroke-width="3.2" />
+
+  <!-- Feed Horn Struts + Tip -->
+  <line x1="54" y1="62" x2="77" y2="43" stroke="url(#goldBright)" stroke-width="2.4" stroke-linecap="round" />
+  <line x1="65" y1="68" x2="77" y2="43" stroke="url(#goldBright)" stroke-width="2.4" stroke-linecap="round" />
+  <line x1="56" y1="49" x2="77" y2="43" stroke="url(#goldBright)" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="78" cy="42" r="4" fill="url(#goldBright)" />
+  <circle cx="77" cy="41" r="1.4" fill="#FFF4D6" />
+</svg>
