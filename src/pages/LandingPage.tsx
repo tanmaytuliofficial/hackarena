@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Bookmark,
+  ChevronLeft,
+  ChevronRight,
   Filter,
   Radio,
   RefreshCw,
@@ -31,6 +33,7 @@ const FEATURE_CARDS = [
     icon: RefreshCw,
     title: 'Auto-refreshed every 60 minutes.',
     body: 'Aggregates live hackathons, coding competitions, and tech events across major platforms without stale links.',
+    metricLabel: 'CADENCE',
     metric: '1-Hour Sync',
   },
   {
@@ -39,6 +42,7 @@ const FEATURE_CARDS = [
     icon: Filter,
     title: 'Search & slice every platform at once.',
     body: 'Filter by India First, Online/In-Person/Hybrid, theme (AI, Web3, FinTech, Cloud), prize pool, or deadline.',
+    metricLabel: 'COVERAGE',
     metric: '7+ Sources',
   },
   {
@@ -47,6 +51,7 @@ const FEATURE_CARDS = [
     icon: Bookmark,
     title: 'Track, import CSV & export to calendar.',
     body: 'Mark events as Interested, Registered, Building, or Submitted, upload custom CSVs, and download .ics invites.',
+    metricLabel: 'IDENTITY',
     metric: 'HackLab SSO',
   },
 ];
@@ -55,6 +60,7 @@ export const LandingPage: React.FC = () => {
   const { user, signInWithHackLab } = useAuth();
   const navigate = useNavigate();
   const [radarTab, setRadarTab] = useState<'Hackathon' | 'Competition' | 'Tech Event'>('Hackathon');
+  const [activeCard, setActiveCard] = useState(0);
 
   const radarSignals: Record<
     'Hackathon' | 'Competition' | 'Tech Event',
@@ -283,38 +289,89 @@ export const LandingPage: React.FC = () => {
           <AdBanner ad={BANNER_ADS[0]} />
         </section>
 
-        {/* Feature Cards */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {FEATURE_CARDS.map((card) => {
-            const Icon = card.icon;
-            return (
-              <div
-                key={card.num}
-                className="rounded-2xl border border-white/10 bg-[#110C0D]/90 p-6 flex flex-col justify-between gap-5"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono-tech tracking-widest text-amber-400">
+        {/* 3-Card Overlapping Spotlight Carousel (Settlr-style) */}
+        <section className="pt-4">
+          <div className="relative mx-auto max-w-4xl h-[340px] flex items-center justify-center">
+            {FEATURE_CARDS.map((card, idx) => {
+              const offset =
+                (idx - activeCard + FEATURE_CARDS.length) % FEATURE_CARDS.length;
+              const isCenter = offset === 0;
+              const isRight = offset === 1;
+              const Icon = card.icon;
+
+              const positionClass = isCenter
+                ? 'translate-x-0 scale-100 opacity-100 z-20 bg-[#14100D] border-[#D9A85B]/45 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.95),0_0_38px_rgba(217,168,91,0.14)]'
+                : isRight
+                  ? 'translate-x-[38%] sm:translate-x-[52%] scale-90 opacity-30 z-10 bg-[#0E0B09] border-white/[0.06] hover:opacity-55'
+                  : '-translate-x-[38%] sm:-translate-x-[52%] scale-90 opacity-30 z-10 bg-[#0E0B09] border-white/[0.06] hover:opacity-55';
+
+              return (
+                <button
+                  key={card.num}
+                  type="button"
+                  onClick={() => setActiveCard(idx)}
+                  className={`absolute w-[88%] sm:w-[400px] text-left rounded-3xl p-7 transition-all duration-500 ease-out cursor-pointer border ${positionClass}`}
+                >
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="h-10 w-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[#D9A85B]">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-semibold tracking-wider uppercase border border-white/[0.1] bg-white/[0.03] text-zinc-400">
                       {card.tag}
                     </span>
-                    <span className="text-[10px] font-mono-tech text-zinc-500">
+                  </div>
+
+                  <h3 className="text-xl font-bold tracking-tight leading-snug text-white">
+                    {card.title}
+                  </h3>
+                  <p className="mt-3 text-xs text-zinc-400 leading-relaxed">
+                    {card.body}
+                  </p>
+
+                  <div className="mt-8 pt-4 border-t border-white/[0.06] flex items-end justify-between">
+                    <div>
+                      <div className="text-[10px] font-mono-tech uppercase tracking-wider text-zinc-500">
+                        {card.metricLabel}
+                      </div>
+                      <div className="text-base font-bold font-mono-tech text-[#F7DC9C] mt-0.5">
+                        {card.metric}
+                      </div>
+                    </div>
+                    <span className="text-xs font-mono-tech text-zinc-500">
                       {card.num}
                     </span>
                   </div>
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-lg font-bold text-white leading-snug">
-                    {card.title}
-                  </h3>
-                  <p className="text-xs text-zinc-400 leading-relaxed">{card.body}</p>
-                </div>
-                <div className="pt-3 border-t border-white/[0.06] text-[11px] font-mono-tech text-amber-300">
-                  {card.metric}
-                </div>
-              </div>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Carousel Controls */}
+          <div className="mt-5 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() =>
+                setActiveCard(
+                  (c) => (c - 1 + FEATURE_CARDS.length) % FEATURE_CARDS.length
+                )
+              }
+              aria-label="Previous card"
+              className="h-9 w-9 rounded-full border border-white/[0.1] bg-[#14100D] flex items-center justify-center text-zinc-400 hover:text-white hover:border-[#D9A85B]/40 transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <span className="text-xs font-mono-tech text-zinc-400">
+              0{activeCard + 1} / 0{FEATURE_CARDS.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveCard((c) => (c + 1) % FEATURE_CARDS.length)}
+              aria-label="Next card"
+              className="h-9 w-9 rounded-full border border-white/[0.1] bg-[#14100D] flex items-center justify-center text-zinc-400 hover:text-white hover:border-[#D9A85B]/40 transition-colors cursor-pointer"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
         </section>
       </main>
 
