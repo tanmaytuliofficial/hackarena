@@ -7,11 +7,11 @@ import {
   EyeOff,
   Loader2,
   MailCheck,
-  ShieldCheck,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
+import { HackLabMark } from '@/components/HackLabMark';
 
 export function AuthPage() {
   const [searchParams] = useSearchParams();
@@ -248,7 +248,7 @@ export function AuthPage() {
             onClick={signInWithHackLab}
             className="w-full h-11 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-sm font-semibold text-white transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            <ShieldCheck className="h-4 w-4 text-[#38BDF8]" />
+            <HackLabMark className="w-4 h-4 shrink-0" />
             <span>Continue with HackLab</span>
           </button>
 

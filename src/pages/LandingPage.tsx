@@ -7,12 +7,12 @@ import {
   ChevronRight,
   Filter,
   RefreshCw,
-  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { BANNER_ADS } from '@/data/ads';
 import { GoogleAdSlot } from '@/components/GoogleAdSlot';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
+import { HackLabMark } from '@/components/HackLabMark';
 import { RadarPhoneMockup } from '@/components/RadarPhoneMockup';
 import { Footer } from '@/components/Footer';
 
@@ -137,7 +137,7 @@ export const LandingPage: React.FC = () => {
                   onClick={signInWithHackLab}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-white text-sm font-semibold transition-all cursor-pointer"
                 >
-                  <ShieldCheck className="w-4 h-4 text-[#38BDF8]" />
+                  <HackLabMark className="w-4 h-4 shrink-0" />
                   <span>Continue with HackLab</span>
                 </button>
               )}
