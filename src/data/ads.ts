@@ -18,7 +18,7 @@ export const BANNER_ADS: SponsoredAd[] = [
     description:
       'Pin your event at the top of HackRadar’s hourly feed with India-first targeting and direct registration tracking.',
     ctaLabel: 'Book Ad Slot',
-    href: 'mailto:sponsors@hacklab.dev?subject=HackRadar%20Sponsorship%20Inquiry',
+    href: '/ad-request',
     accent: 'amber',
   },
 ];
@@ -54,7 +54,7 @@ export const NATIVE_FEED_ADS: SponsoredAd[] = [
     description:
       'Feature your event directly inside HackRadar’s discovery grid and boost team registrations.',
     ctaLabel: 'Sponsor Now',
-    href: 'mailto:sponsors@hacklab.dev?subject=Feature%20Hackathon%20on%20HackRadar',
+    href: '/ad-request',
     accent: 'amber',
   },
 ];

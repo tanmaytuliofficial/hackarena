@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight, Megaphone, Sparkles } from 'lucide-react';
 import type { SponsoredAd } from '@/data/ads';
 
@@ -48,15 +49,25 @@ export const AdBanner: React.FC<{ ad: SponsoredAd }> = ({ ad }) => {
         <p className="text-xs text-zinc-400 leading-relaxed">{ad.description}</p>
       </div>
 
-      <a
-        href={ad.href}
-        target={ad.href.startsWith('http') ? '_blank' : undefined}
-        rel={ad.href.startsWith('http') ? 'noreferrer' : undefined}
-        className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${style.button}`}
-      >
-        <span>{ad.ctaLabel}</span>
-        <ArrowUpRight className="w-3.5 h-3.5" />
-      </a>
+      {ad.href.startsWith('/') ? (
+        <Link
+          to={ad.href}
+          className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${style.button}`}
+        >
+          <span>{ad.ctaLabel}</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </Link>
+      ) : (
+        <a
+          href={ad.href}
+          target="_blank"
+          rel="noreferrer"
+          className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${style.button}`}
+        >
+          <span>{ad.ctaLabel}</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </a>
+      )}
     </div>
   );
 };
@@ -88,15 +99,25 @@ export const NativeAdCard: React.FC<{ ad: SponsoredAd }> = ({ ad }) => {
         <span className="text-[10px] font-mono-tech uppercase tracking-wider text-zinc-500">
           Partner Promotion
         </span>
-        <a
-          href={ad.href}
-          target={ad.href.startsWith('http') ? '_blank' : undefined}
-          rel={ad.href.startsWith('http') ? 'noreferrer' : undefined}
-          className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${style.button}`}
-        >
-          <span>{ad.ctaLabel}</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </a>
+        {ad.href.startsWith('/') ? (
+          <Link
+            to={ad.href}
+            className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${style.button}`}
+          >
+            <span>{ad.ctaLabel}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        ) : (
+          <a
+            href={ad.href}
+            target="_blank"
+            rel="noreferrer"
+            className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${style.button}`}
+          >
+            <span>{ad.ctaLabel}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+        )}
       </div>
     </aside>
   );

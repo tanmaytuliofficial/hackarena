@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { BANNER_ADS } from '@/data/ads';
-import { AdBanner } from '@/components/AdSlot';
+import { GoogleAdSlot } from '@/components/GoogleAdSlot';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
 import { Footer } from '@/components/Footer';
 
@@ -284,9 +284,9 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Sponsored / Partner Ad Slot on Landing Page */}
+        {/* Sponsored / Google AdSense Slot on Landing Page */}
         <section>
-          <AdBanner ad={BANNER_ADS[0]} />
+          <GoogleAdSlot variant="banner" fallbackAd={BANNER_ADS[0]} />
         </section>
 
         {/* 3-Card Overlapping Spotlight Carousel (Settlr-style) */}

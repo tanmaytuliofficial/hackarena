@@ -32,7 +32,7 @@ import type {
 import { RadarHero } from '@/components/RadarHero';
 import { EventCard } from '@/components/EventCard';
 import { AddEventModal } from '@/components/AddEventModal';
-import { AdBanner, NativeAdCard } from '@/components/AdSlot';
+import { GoogleAdSlot } from '@/components/GoogleAdSlot';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
 import { Footer } from '@/components/Footer';
 import { BANNER_ADS, NATIVE_FEED_ADS } from '@/data/ads';
@@ -549,8 +549,8 @@ export const RadarPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Sponsored Partner Banner */}
-        <AdBanner ad={BANNER_ADS[0]} />
+        {/* Sponsored Partner / Google AdSense Banner */}
+        <GoogleAdSlot variant="banner" fallbackAd={BANNER_ADS[0]} />
 
         {/* Error Banner */}
         {error && (
@@ -605,7 +605,7 @@ export const RadarPage: React.FC = () => {
                     onSetTracker={handleSetTracker}
                     onDeleteCustom={ev.isCustom ? handleDeleteCustom : undefined}
                   />
-                  {showNativeAd && <NativeAdCard ad={ad} />}
+                  {showNativeAd && <GoogleAdSlot variant="infeed" fallbackAd={ad} />}
                 </React.Fragment>
               );
             })}

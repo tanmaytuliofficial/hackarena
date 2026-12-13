@@ -123,12 +123,12 @@ export const Footer: React.FC = () => {
                 </a>
               </li>
               <li>
-                <a
-                  href="mailto:sponsors@hacklab.dev?subject=HackRadar%20Sponsorship"
+                <Link
+                  to="/ad-request"
                   className="text-zinc-200 font-semibold hover:text-[#D9A85B] transition-colors"
                 >
-                  Sponsor &amp; Partner Ads
-                </a>
+                  Ad Request &amp; Sponsors
+                </Link>
               </li>
             </ul>
           </div>

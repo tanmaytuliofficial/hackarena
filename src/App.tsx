@@ -5,6 +5,7 @@ import { LandingPage } from '@/pages/LandingPage';
 import { AuthPage } from '@/pages/AuthPage';
 import { AuthCallbackPage } from '@/pages/AuthCallbackPage';
 import { RadarPage } from '@/pages/RadarPage';
+import { AdRequestPage } from '@/pages/AdRequestPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -32,6 +33,8 @@ export function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/login" element={<AuthPage />} />
+          <Route path="/ad-request" element={<AdRequestPage />} />
+          <Route path="/advertise" element={<AdRequestPage />} />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route
             path="/dashboard"
