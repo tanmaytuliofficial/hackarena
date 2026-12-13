@@ -16,16 +16,6 @@ import { HackLabMark } from '@/components/HackLabMark';
 import { RadarPhoneMockup } from '@/components/RadarPhoneMockup';
 import { Footer } from '@/components/Footer';
 
-const PLATFORMS = [
-  'Devpost',
-  'Unstop',
-  'Devfolio',
-  'HackerEarth',
-  'Codeforces',
-  'MLH',
-  'Community',
-];
-
 const FEATURE_CARDS = [
   {
     num: '01/03',
@@ -141,21 +131,6 @@ export const LandingPage: React.FC = () => {
                   <span>Continue with HackLab</span>
                 </button>
               )}
-            </div>
-
-            {/* Platform Pills */}
-            <div className="pt-2 flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-mono-tech text-zinc-500 uppercase mr-1">
-                Scanning:
-              </span>
-              {PLATFORMS.map((p) => (
-                <span
-                  key={p}
-                  className="text-[11px] font-mono-tech px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300"
-                >
-                  {p}
-                </span>
-              ))}
             </div>
           </div>
 
