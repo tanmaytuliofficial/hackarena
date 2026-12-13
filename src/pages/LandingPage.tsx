@@ -165,11 +165,6 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Sponsored / Google AdSense Slot on Landing Page */}
-        <section>
-          <GoogleAdSlot variant="banner" fallbackAd={BANNER_ADS[0]} />
-        </section>
-
         {/* 3-Card Overlapping Spotlight Carousel (Settlr-style) */}
         <section className="pt-4">
           <div className="relative mx-auto max-w-4xl h-[340px] flex items-center justify-center">
@@ -253,6 +248,11 @@ export const LandingPage: React.FC = () => {
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
+        </section>
+
+        {/* Sponsored / Google AdSense Slot below the cards */}
+        <section>
+          <GoogleAdSlot variant="banner" fallbackAd={BANNER_ADS[0]} />
         </section>
       </main>
 

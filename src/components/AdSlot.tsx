@@ -28,46 +28,57 @@ const ACCENT_STYLES: Record<
 };
 
 export const AdBanner: React.FC<{ ad: SponsoredAd }> = ({ ad }) => {
-  const style = ACCENT_STYLES[ad.accent];
   return (
-    <div
-      className={`rounded-2xl border ${style.border} ${style.bg} p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all`}
-    >
-      <div className="space-y-1.5 max-w-2xl">
-        <div className="flex items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1 text-[10px] font-mono-tech font-semibold px-2.5 py-0.5 rounded-full border ${style.badge}`}
-          >
-            <Megaphone className="w-3 h-3" />
-            <span>{ad.badge}</span>
-          </span>
-          <span className="text-[11px] font-medium text-zinc-400">{ad.sponsor}</span>
-        </div>
-        <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
-          {ad.title}
-        </h3>
-        <p className="text-xs text-zinc-400 leading-relaxed">{ad.description}</p>
-      </div>
+    <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[#120F0D] via-[#0C0A09] to-[#080707] p-6 sm:p-8 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]">
+      {/* Subtle top hairline gold accent */}
+      <div
+        className="pointer-events-none absolute top-0 left-8 right-8 h-px opacity-50"
+        style={{
+          background:
+            'linear-gradient(90deg, transparent, rgba(217,168,91,0.7), transparent)',
+        }}
+      />
 
-      {ad.href.startsWith('/') ? (
-        <Link
-          to={ad.href}
-          className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${style.button}`}
-        >
-          <span>{ad.ctaLabel}</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </Link>
-      ) : (
-        <a
-          href={ad.href}
-          target="_blank"
-          rel="noreferrer"
-          className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${style.button}`}
-        >
-          <span>{ad.ctaLabel}</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </a>
-      )}
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-2.5 max-w-2xl">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-tech font-semibold uppercase tracking-[0.18em] px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[#D9A85B]">
+              <Megaphone className="w-3 h-3" />
+              <span>{ad.badge}</span>
+            </span>
+            <span className="text-xs text-zinc-500 font-medium">{ad.sponsor}</span>
+          </div>
+
+          <h3 className="text-lg sm:text-xl font-bold tracking-tight text-white leading-snug">
+            {ad.title}
+          </h3>
+          <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            {ad.description}
+          </p>
+        </div>
+
+        <div className="shrink-0 flex items-center gap-3">
+          {ad.href.startsWith('/') ? (
+            <Link
+              to={ad.href}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#D9A85B] hover:bg-[#F7DC9C] text-[#140E09] text-xs sm:text-sm font-bold shadow-[0_8px_24px_rgba(217,168,91,0.18)] transition-all"
+            >
+              <span>{ad.ctaLabel}</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          ) : (
+            <a
+              href={ad.href}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#D9A85B] hover:bg-[#F7DC9C] text-[#140E09] text-xs sm:text-sm font-bold shadow-[0_8px_24px_rgba(217,168,91,0.18)] transition-all"
+            >
+              <span>{ad.ctaLabel}</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          )}
+        </div>
+      </div>
     </div>
   );
 };
