@@ -6,8 +6,13 @@ import {
   Filter,
   LogIn,
   LogOut,
+  Plus,
+  RefreshCw,
   Search,
   Sparkles,
+  Upload,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -29,7 +34,6 @@ import type {
   TrackedEventEntry,
   TrackerStatus,
 } from '@/types/radar';
-import { RadarHero } from '@/components/RadarHero';
 import { EventCard } from '@/components/EventCard';
 import { AddEventModal } from '@/components/AddEventModal';
 import { GoogleAdSlot } from '@/components/GoogleAdSlot';
@@ -317,16 +321,66 @@ export const RadarPage: React.FC = () => {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        <RadarHero
-          signalOn={signalOn}
-          onToggleSignal={handleToggleSignal}
-          refreshing={refreshing}
-          onRefresh={() => loadFeed(true)}
-          onOpenCsv={() => setModalMode('csv')}
-          onOpenAdd={() => setModalMode('add')}
-          countdownLabel={countdownLabel}
-          totalEvents={allEvents.length}
-        />
+        {/* Compact Dashboard Header + Actions */}
+        <section className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Live Radar
+              </h1>
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-tech px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                NEXT SYNC {countdownLabel}
+              </span>
+            </div>
+            <p className="text-xs text-zinc-400 mt-1">
+              Find Your Next Big opportunity with Hackradar — refreshed every hour across all platforms.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleToggleSignal}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                signalOn
+                  ? 'bg-[#D9A85B] text-[#140E09] border-[#D9A85B]'
+                  : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/[0.08]'
+              }`}
+            >
+              {signalOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              <span>Signal</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => loadFeed(true)}
+              disabled={refreshing}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-xs font-semibold text-white transition-all cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-[#D9A85B] ${refreshing ? 'animate-spin' : ''}`} />
+              <span>{refreshing ? 'Scanning...' : 'Refresh'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setModalMode('csv')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-xs font-semibold text-zinc-200 transition-all cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5 text-[#D9A85B]" />
+              <span>Upload CSV</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setModalMode('add')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#D9A85B] hover:bg-[#F7DC9C] text-[#140E09] text-xs font-bold transition-all cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Hackathon</span>
+            </button>
+          </div>
+        </section>
 
         {/* Live KPI Grid */}
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
