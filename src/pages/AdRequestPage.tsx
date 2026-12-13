@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Lock,
   LogOut,
-  Megaphone,
   Send,
   Sparkles,
 } from 'lucide-react';
@@ -40,30 +39,6 @@ interface AdRequestSubmission {
 const AD_REQUESTS_KEY = 'hackradar_ad_requests_v1';
 const ADVERTISER_SESSION_KEY = 'hackradar_advertiser_session_v1';
 const ADS_PORTAL_URL = import.meta.env.VITE_ADS_PORTAL_URL as string | undefined;
-
-const PACKAGES: Array<{
-  name: AdPlacement;
-  price: string;
-  desc: string;
-  highlight?: boolean;
-}> = [
-  {
-    name: 'In-Feed Native Card',
-    price: '₹1,499 / week',
-    desc: 'Blends directly inside the hackathon discovery grid every 6 cards.',
-  },
-  {
-    name: 'Hero / Grid Banner',
-    price: '₹2,999 / week',
-    desc: 'Full-width partner banner on both the Landing Page and Dashboard.',
-    highlight: true,
-  },
-  {
-    name: 'Pinned Hackathon',
-    price: '₹999 / week',
-    desc: 'Highlight your college fest or national hackathon at the top of India First.',
-  },
-];
 
 function loadAdvertiserSession(): AdvertiserAccount | null {
   try {
@@ -179,54 +154,10 @@ export const AdRequestPage: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 space-y-12">
-        {/* Intro */}
-        <div className="max-w-2xl space-y-3">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D9A85B]/15 border border-[#D9A85B]/35 text-[#F7DC9C] text-[11px] font-mono-tech uppercase tracking-wider">
-            <Megaphone className="w-3.5 h-3.5" />
-            <span>HACKRADAR ADS • SEPARATE ADVERTISER ACCOUNT</span>
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-            Reach Indian &amp; global builders on{' '}
-            <span className="text-[#D9A85B]">Hackradar.</span>
-          </h1>
-          <p className="text-sm text-zinc-400 leading-relaxed">
-            Advertisers have a dedicated account separate from HackLab member SSO. Create your advertiser account to submit campaigns, choose placements, and track approvals.
-          </p>
-        </div>
-
-        {/* Packages */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {PACKAGES.map((pkg) => (
-            <button
-              key={pkg.name}
-              type="button"
-              onClick={() => setPlacement(pkg.name)}
-              className={`text-left rounded-2xl border p-5 transition-all cursor-pointer ${
-                placement === pkg.name
-                  ? 'border-[#D9A85B] bg-[#17110C] shadow-[0_0_28px_rgba(217,168,91,0.16)]'
-                  : 'border-white/10 bg-[#110C0D]/80 hover:border-white/25'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-white">{pkg.name}</span>
-                {pkg.highlight && (
-                  <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-[#D9A85B]/20 text-[#F7DC9C]">
-                    POPULAR
-                  </span>
-                )}
-              </div>
-              <div className="text-2xl font-extrabold font-mono-tech text-[#D9A85B] mt-2">
-                {pkg.price}
-              </div>
-              <p className="text-xs text-zinc-400 mt-2 leading-relaxed">{pkg.desc}</p>
-            </button>
-          ))}
-        </div>
-
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 flex flex-col items-center justify-center">
         {/* Separate Advertiser Account Gate OR Campaign Form */}
         {!advertiser ? (
-          <section className="rounded-3xl border border-white/10 bg-[#110C0D]/90 p-6 sm:p-8 max-w-xl space-y-5">
+          <section className="rounded-3xl border border-white/10 bg-[#110C0D]/90 p-6 sm:p-8 w-full max-w-xl space-y-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-[#D9A85B]/15 border border-[#D9A85B]/30 flex items-center justify-center text-[#D9A85B]">
@@ -320,7 +251,7 @@ export const AdRequestPage: React.FC = () => {
             </form>
           </section>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Campaign Submission Form */}
             <section className="lg:col-span-7 rounded-3xl border border-white/10 bg-[#110C0D]/90 p-6 sm:p-8">
               <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-white/[0.08]">
