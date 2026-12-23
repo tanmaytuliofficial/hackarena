@@ -134,7 +134,7 @@ export function parseCsvToEvents(csvText: string): RadarEvent[] {
       deadlineLabel: (deadlineIdx >= 0 ? cols[deadlineIdx] : '') || 'Custom',
       prizePool: (prizeIdx >= 0 ? cols[prizeIdx] : '') || null,
       participantsCount: null,
-      url: (urlIdx >= 0 ? cols[urlIdx] : '') || 'https://hacklab-5tg.pages.dev',
+      url: (urlIdx >= 0 ? cols[urlIdx] : '') || 'https://hacklab.scalyth.tech',
       description: 'Imported via CSV into your HackRadar tracker.',
       isCustom: true,
     });

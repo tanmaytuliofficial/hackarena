@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInWithHackLab = () => {
     const authBase =
       (import.meta.env.VITE_HACKLAB_AUTH_URL as string | undefined) ||
-      'https://hacklab-5tg.pages.dev';
+      'https://hacklab.scalyth.tech';
     const callbackUrl = `${window.location.origin}/auth/callback`;
     window.location.href = `${authBase.replace(/\/$/, '')}/sso?redirect=${encodeURIComponent(
       callbackUrl

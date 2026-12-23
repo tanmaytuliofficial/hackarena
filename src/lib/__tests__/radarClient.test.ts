@@ -5,7 +5,7 @@ describe('parseCsvToEvents', () => {
   it('parses CSV rows into categorized RadarEvent objects', () => {
     const csv = [
       'Title,Organizer,Category,Mode,Location,Deadline,Prize,URL,Themes',
-      '"HackLab AI Sprint","HackLab","Hackathon","Hybrid","Delhi NCR, India","Dec 25","₹50,000","https://hacklab-5tg.pages.dev","AI & ML;Cloud & DevOps"',
+      '"HackLab AI Sprint","HackLab","Hackathon","Hybrid","Delhi NCR, India","Dec 25","₹50,000","https://hacklab.scalyth.tech","AI & ML;Cloud & DevOps"',
       '"CodeSprint 2026","Unstop","Competition","Online","India","Dec 30","₹25,000","https://unstop.com","Competitive Programming"',
     ].join('\n');
 

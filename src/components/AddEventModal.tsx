@@ -55,7 +55,7 @@ export const AddEventModal: React.FC<AddEventModalProps> = ({
       deadlineLabel: deadline.trim() || 'Custom',
       prizePool: prizePool.trim() || null,
       participantsCount: null,
-      url: url.trim() || 'https://hacklab-5tg.pages.dev',
+      url: url.trim() || 'https://hacklab.scalyth.tech',
       description: 'Added manually to your HackRadar tracker.',
       isCustom: true,
     };

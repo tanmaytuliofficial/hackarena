@@ -169,7 +169,7 @@ async function fetchJsonWithTimeout<T>(url: string, init?: RequestInit, timeoutM
       ...init,
       signal: controller.signal,
       headers: {
-        'User-Agent': 'HackRadar/1.0 (+https://hacklab-5tg.pages.dev)',
+        'User-Agent': 'HackRadar/1.0 (+https://hacklab.scalyth.tech)',
         Accept: 'application/json',
         ...init?.headers,
       },

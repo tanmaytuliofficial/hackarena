@@ -130,7 +130,7 @@ export const Footer: React.FC = () => {
               Live Radar
             </Link>
             <a
-              href="https://hacklab-5tg.pages.dev"
+              href="https://hacklab.scalyth.tech"
               target="_blank"
               rel="noreferrer"
               className="hover:text-[#111315] transition-colors"

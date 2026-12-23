@@ -279,7 +279,7 @@ export const RadarPage: React.FC = () => {
 
           <div className="flex items-center gap-2.5">
             <a
-              href="https://hacklab-5tg.pages.dev/team"
+              href="https://hacklab.scalyth.tech/team"
               className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8F9FA] hover:bg-[#F1F3F4] border border-[#E3E5E8] text-xs font-medium text-[#5F6368] hover:text-[#111315] transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />

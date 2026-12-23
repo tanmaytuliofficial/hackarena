@@ -22,7 +22,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="flex items-center gap-4 text-xs font-semibold">
             <a
-              href="https://hacklab-5tg.pages.dev"
+              href="https://hacklab.scalyth.tech"
               target="_blank"
               rel="noreferrer"
               className="text-[#5F6368] hover:text-[#111315] transition-colors"
