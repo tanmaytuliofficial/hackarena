@@ -7,356 +7,433 @@ import {
   RefreshCw,
   Sparkles,
   Wifi,
+  Zap,
 } from 'lucide-react';
 
 type ShowcaseTab = 'radar' | 'compare' | 'wishlist' | 'schedule';
 
-const TABS: Array<{
+const MODES: Array<{
   id: ShowcaseTab;
   label: string;
-  title: string;
+  headline: string;
   desc: string;
+  metric: string;
+  accentBg: string;
+  accentText: string;
   icon: React.ComponentType<{ className?: string }>;
-  pill: string;
 }> = [
   {
     id: 'radar',
     label: 'Hourly Radar',
-    title: 'India’s First Hourly Hackathon Tracker',
-    desc: 'Stop missing hidden hackathons across 10+ platforms. Hackradar scans Devfolio, Unstop, Devpost, HackerEarth & Codeforces every 60 minutes.',
+    headline: 'India’s first hourly hackathon radar.',
+    desc: 'Every hour Hackradar sweeps Devfolio, Unstop, Devpost, HackerEarth & Codeforces so hidden hackathons land in your feed first.',
+    metric: 'Auto-refreshes every 60 mins',
+    accentBg: 'bg-[#2CE574]',
+    accentText: 'text-[#0D2616]',
     icon: RefreshCw,
-    pill: 'bg-[#E6F4EA] text-[#137333]',
   },
   {
     id: 'compare',
     label: 'AI Compare',
-    title: 'Compare Hackathons with AI',
-    desc: 'Not sure which hackathon fits your squad? Let AI compare prize pools, acceptance odds, tech stack fit, and travel vs online ROI side by side.',
+    headline: 'Compare hackathons with AI.',
+    desc: 'Stuck between two hackathons? Compare prize pool, team fit, winning odds, and travel vs online ROI side by side in seconds.',
+    metric: '94% squad-fit accuracy',
+    accentBg: 'bg-[#9B7BFF]',
+    accentText: 'text-white',
     icon: Sparkles,
-    pill: 'bg-[#E8F0FE] text-[#1967D2]',
   },
   {
     id: 'wishlist',
-    label: 'Wishlist & Reminders',
-    title: 'Create Wishlists & Add Reminders',
-    desc: 'Bookmark top hackathons into your personal wishlist and get smart deadline alerts before registrations close.',
+    label: 'Wishlist & Alerts',
+    headline: 'Bookmark & arm smart reminders.',
+    desc: 'Tap to save hackathons into your personal wishlist and get pinged before team lock or submission deadlines.',
+    metric: 'Zero missed deadlines',
+    accentBg: 'bg-[#FBBF24]',
+    accentText: 'text-[#1A1205]',
     icon: Bookmark,
-    pill: 'bg-[#FEF7E0] text-[#B06000]',
   },
   {
     id: 'schedule',
-    label: 'Schedules',
-    title: 'Build Hackathon Schedules',
-    desc: 'Turn any hackathon into an actionable sprint timeline — team lock, MVP freeze, pitch deck, and final submission.',
+    label: 'Sprint Schedule',
+    headline: 'Turn any hackathon into a 48h plan.',
+    desc: 'Auto-generate a milestone checklist from problem lock to MVP freeze and final pitch submission.',
+    metric: 'Built-in 48h sprint tracker',
+    accentBg: 'bg-[#FF5A6E]',
+    accentText: 'text-white',
     icon: Calendar,
-    pill: 'bg-[#F3E8FD] text-[#7627BB]',
   },
 ];
 
 export const HackathonPhoneShowcase: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ShowcaseTab>('radar');
   const [autoCycle, setAutoCycle] = useState(true);
+  const [scanning, setScanning] = useState(false);
+  const [comparePair, setComparePair] = useState<0 | 1>(0);
+  const [savedIds, setSavedIds] = useState<string[]>(['foss', 'ethindia']);
+  const [doneSteps, setDoneSteps] = useState<number[]>([0, 1]);
 
   useEffect(() => {
     if (!autoCycle) return;
     const order: ShowcaseTab[] = ['radar', 'compare', 'wishlist', 'schedule'];
     const timer = setInterval(() => {
       setActiveTab((prev) => order[(order.indexOf(prev) + 1) % order.length]);
-    }, 3600);
+    }, 4500);
     return () => clearInterval(timer);
   }, [autoCycle]);
 
-  const handleSelect = (id: ShowcaseTab) => {
+  const selectTab = (tab: ShowcaseTab) => {
     setAutoCycle(false);
-    setActiveTab(id);
+    setActiveTab(tab);
   };
 
+  const triggerScan = () => {
+    setAutoCycle(false);
+    setScanning(true);
+    setTimeout(() => setScanning(false), 900);
+  };
+
+  const toggleSave = (id: string) => {
+    setAutoCycle(false);
+    setSavedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const toggleStep = (idx: number) => {
+    setAutoCycle(false);
+    setDoneSteps((prev) =>
+      prev.includes(idx) ? prev.filter((x) => x !== idx) : [...prev, idx]
+    );
+  };
+
+  const currentMode = MODES.find((m) => m.id === activeTab)!;
+  const readiness = Math.round((doneSteps.length / 4) * 100);
+
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        {/* Left Story + Interactive Feature Selector */}
-        <div className="lg:col-span-6 space-y-6">
-          <div>
-            <span className="text-[11px] font-mono-tech uppercase tracking-[0.16em] text-[#5F6368]">
-              INDIA’S FIRST HACKATHON OS
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-[#111315] mt-2 leading-[1.1]">
-              One tracker to find, compare, and win.
-            </h2>
-            <p className="text-sm sm:text-base text-[#5F6368] mt-3 leading-relaxed">
-              Every week hundreds of hackathons go live — most builders never even hear about them. Hackradar brings them to your pocket, hourly.
-            </p>
-          </div>
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+      <div
+        className="relative rounded-[36px] bg-[#111315] text-white p-6 sm:p-12 overflow-hidden border border-black/10 shadow-[0_32px_80px_-24px_rgba(17,19,21,0.35)]"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)',
+          backgroundSize: '20px 20px',
+        }}
+      >
+        {/* Subtle playful corner color accents */}
+        <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#2CE574]/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#9B7BFF]/15 blur-3xl" />
 
-          <div className="space-y-2.5">
-            {TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleSelect(tab.id)}
-                  className={`w-full text-left rounded-2xl border p-4 transition-all cursor-pointer ${
-                    isActive
-                      ? 'border-[#111315] bg-white shadow-[0_12px_30px_-14px_rgba(17,19,21,0.14)]'
-                      : 'border-[#E3E5E8] bg-[#F8F9FA] hover:bg-white'
-                  }`}
-                >
-                  <div className="flex items-start gap-3.5">
-                    <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${tab.pill}`}
-                    >
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-display font-bold text-[#111315]">
-                        {tab.title}
-                      </div>
-                      <p className="text-xs text-[#5F6368] mt-1 leading-relaxed">
-                        {tab.desc}
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right Tactile Google Labs Light iPhone Mockup */}
-        <div className="lg:col-span-6 flex justify-center">
-          <div className="w-[310px] sm:w-[335px] rounded-[46px] border-[8px] border-[#181A1D] bg-[#F8F9FA] p-4 shadow-[0_30px_70px_-20px_rgba(17,19,21,0.28)]">
-            {/* Status Bar + Dynamic Island */}
-            <div className="flex items-center justify-between px-2 pb-3 text-[10px] font-mono-tech text-[#111315]">
-              <span>9:41</span>
-              <div className="w-24 h-5 rounded-full bg-[#181A1D] flex items-center justify-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2CE574] animate-pulse" />
-                <span className="text-[8px] text-white tracking-wider">HACKRADAR</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Wifi className="w-3 h-3" />
-                <span>5G</span>
-              </div>
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          {/* Left Interactive Controls + Copy */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.08] border border-white/10 text-[11px] font-mono-tech text-[#2CE574]">
+              <Zap className="w-3.5 h-3.5" />
+              <span>INTERACTIVE DEMO • TAP INSIDE THE PHONE</span>
             </div>
 
-            {/* Inner Phone Screen */}
-            <div className="rounded-[28px] bg-white border border-[#E3E5E8] p-4 min-h-[400px] flex flex-col justify-between">
-              {activeTab === 'radar' && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-display font-bold text-[#111315]">
-                      Hourly Feed
-                    </span>
-                    <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-[#E6F4EA] text-[#137333]">
-                      Synced 2m ago
-                    </span>
-                  </div>
+            <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.06]">
+              Your unfair{' '}
+              <span className="text-[#2CE574]">hackathon</span>{' '}
+              advantage.
+            </h2>
 
-                  {[
-                    {
-                      name: 'ETHIndia 2026',
-                      src: 'Devfolio • Bengaluru',
-                      prize: '$150,000+',
-                      tag: 'New',
-                    },
-                    {
-                      name: 'Smart India Hackathon',
-                      src: 'Unstop • Pan-India',
-                      prize: '₹1,00,000',
-                      tag: 'India First',
-                    },
-                    {
-                      name: 'AI Agents Buildathon',
-                      src: 'HackerEarth • Online',
-                      prize: '₹2,50,000',
-                      tag: 'Live',
-                    },
-                    {
-                      name: 'Codegeist 2026',
-                      src: 'Devpost • Global',
-                      prize: '$100,000+',
-                      tag: 'Open',
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.name}
-                      className="rounded-2xl border border-[#F1F3F4] bg-[#F8F9FA] p-3 flex items-center justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-[#111315] truncate">
-                          {item.name}
+            {/* Playful Mode Pills */}
+            <div className="flex flex-wrap gap-2">
+              {MODES.map((m) => {
+                const Icon = m.icon;
+                const active = m.id === activeTab;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => selectTab(m.id)}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                      active
+                        ? `${m.accentBg} ${m.accentText} scale-[1.03] shadow-lg`
+                        : 'bg-white/[0.07] text-zinc-300 hover:bg-white/[0.14] hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{m.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Mode Story Card */}
+            <div className="rounded-3xl border border-white/10 bg-white/[0.05] backdrop-blur-sm p-6 space-y-3">
+              <h3 className="text-xl font-display font-bold text-white">
+                {currentMode.headline}
+              </h3>
+              <p className="text-sm text-zinc-300 leading-relaxed">
+                {currentMode.desc}
+              </p>
+              <div className="pt-2 flex items-center gap-2 text-xs font-mono-tech text-[#2CE574]">
+                <span className="w-2 h-2 rounded-full bg-[#2CE574] animate-pulse" />
+                <span>{currentMode.metric}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Playable Phone */}
+          <div className="lg:col-span-6 flex justify-center">
+            <div className="w-[315px] sm:w-[340px] rounded-[48px] border-[8px] border-[#272A2E] bg-[#0B0C0E] p-3.5 shadow-[0_32px_70px_-15px_rgba(0,0,0,0.8)]">
+              {/* Status Bar */}
+              <div className="flex items-center justify-between px-3 pb-3 text-[10px] font-mono-tech text-zinc-300">
+                <span>9:41</span>
+                <div className="w-24 h-5 rounded-full bg-black border border-white/10 flex items-center justify-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#2CE574] animate-pulse" />
+                  <span className="text-[8px] text-white tracking-wider">HACKRADAR</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Wifi className="w-3 h-3" />
+                  <span>5G</span>
+                </div>
+              </div>
+
+              {/* Screen */}
+              <div className="rounded-[30px] bg-white text-[#111315] p-4 min-h-[410px] flex flex-col justify-between">
+                {activeTab === 'radar' && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-display font-bold">Hourly Radar</span>
+                      <button
+                        type="button"
+                        onClick={triggerScan}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#111315] text-white text-[10px] font-semibold cursor-pointer hover:bg-[#2CE574] hover:text-[#0D2616] transition-colors"
+                      >
+                        <RefreshCw className={`w-3 h-3 ${scanning ? 'animate-spin' : ''}`} />
+                        <span>{scanning ? 'Scanning...' : 'Scan Now'}</span>
+                      </button>
+                    </div>
+
+                    {[
+                      { name: 'ETHIndia 2026', src: 'Devfolio • Bengaluru', prize: '$150,000+', pill: 'bg-[#E8F0FE] text-[#1967D2]' },
+                      { name: 'Smart India Hackathon', src: 'Unstop • Pan-India', prize: '₹1,00,000', pill: 'bg-[#FEF7E0] text-[#B06000]' },
+                      { name: 'AI Agents Buildathon', src: 'HackerEarth • Online', prize: '₹2,50,000', pill: 'bg-[#E6F4EA] text-[#137333]' },
+                      { name: 'Codegeist 2026', src: 'Devpost • Global', prize: '$100,000+', pill: 'bg-[#F3E8FD] text-[#7627BB]' },
+                    ].map((item) => (
+                      <div
+                        key={item.name}
+                        className="rounded-2xl border border-[#F1F3F4] bg-[#F8F9FA] p-3 flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold truncate">{item.name}</div>
+                          <div className="text-[10px] text-[#5F6368] mt-0.5">{item.src}</div>
                         </div>
-                        <div className="text-[10px] text-[#5F6368] mt-0.5">{item.src}</div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <div className="text-[11px] font-mono-tech font-bold text-[#111315]">
+                        <span className={`shrink-0 text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full ${item.pill}`}>
                           {item.prize}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeTab === 'compare' && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-display font-bold flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-[#9B7BFF]" />
+                        AI VS Matchup
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAutoCycle(false);
+                          setComparePair((p) => (p === 0 ? 1 : 0));
+                        }}
+                        className="text-[10px] font-mono-tech px-2.5 py-1 rounded-full bg-[#EDE9FE] text-[#5B21B6] font-semibold cursor-pointer"
+                      >
+                        Swap Pair ↻
+                      </button>
+                    </div>
+
+                    {comparePair === 0 ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="rounded-2xl border-2 border-[#9B7BFF] bg-[#F5F3FF] p-3 space-y-2">
+                          <div className="text-[10px] font-mono-tech font-bold text-[#5B21B6]">
+                            AI PICK • 94%
+                          </div>
+                          <div className="text-xs font-bold">ETHIndia</div>
+                          <div className="h-1.5 rounded-full bg-[#DDD6FE] overflow-hidden">
+                            <div className="h-full w-[94%] bg-[#7C3AED] rounded-full" />
+                          </div>
+                          <div className="text-[10px] text-[#5F6368]">$150k+ • Bengaluru</div>
                         </div>
-                        <div className="text-[9px] font-mono-tech text-[#137333]">{item.tag}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {activeTab === 'compare' && (
-                <div className="space-y-3.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-display font-bold text-[#111315] flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#1A73E8]" />
-                      AI Comparison
-                    </span>
-                    <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-[#E8F0FE] text-[#1967D2]">
-                      94% Match
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="rounded-2xl border border-[#1A73E8]/35 bg-[#E8F0FE]/40 p-3 space-y-1.5">
-                      <div className="text-[11px] font-bold text-[#111315]">ETHIndia</div>
-                      <div className="text-[10px] text-[#5F6368]">Prize: $150k+</div>
-                      <div className="text-[10px] text-[#5F6368]">Mode: In-Person</div>
-                      <div className="text-[10px] font-semibold text-[#1967D2]">
-                        Best for: Web3 + AI
-                      </div>
-                    </div>
-                    <div className="rounded-2xl border border-[#E3E5E8] bg-[#F8F9FA] p-3 space-y-1.5">
-                      <div className="text-[11px] font-bold text-[#111315]">SIH 2026</div>
-                      <div className="text-[10px] text-[#5F6368]">Prize: ₹1L / PS</div>
-                      <div className="text-[10px] text-[#5F6368]">Mode: Hybrid</div>
-                      <div className="text-[10px] font-semibold text-[#137333]">
-                        Best for: Govt/IoT
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-[#E3E5E8] bg-[#F8F9FA] p-3 text-[11px] text-[#3C4043] leading-relaxed">
-                    <span className="font-bold text-[#111315]">AI Verdict:</span> Pick{' '}
-                    <span className="font-semibold text-[#1967D2]">ETHIndia</span> if your squad
-                    already has a working prototype; pick{' '}
-                    <span className="font-semibold text-[#137333]">SIH</span> for college team
-                    impact.
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'wishlist' && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-display font-bold text-[#111315]">
-                      My Wishlist &amp; Alerts
-                    </span>
-                    <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-[#FEF7E0] text-[#B06000]">
-                      3 Saved
-                    </span>
-                  </div>
-
-                  {[
-                    {
-                      title: 'FOSS Hack India',
-                      reminder: 'Reminder: 48h before deadline',
-                      active: true,
-                    },
-                    {
-                      title: 'ETHIndia 2026',
-                      reminder: 'Reminder: Team lock tomorrow',
-                      active: true,
-                    },
-                    {
-                      title: 'Codeforces Round 1142',
-                      reminder: 'Reminder: 15m before start',
-                      active: true,
-                    },
-                  ].map((w) => (
-                    <div
-                      key={w.title}
-                      className="rounded-2xl border border-[#E3E5E8] bg-[#F8F9FA] p-3 flex items-center justify-between gap-2"
-                    >
-                      <div>
-                        <div className="text-xs font-bold text-[#111315]">{w.title}</div>
-                        <div className="text-[10px] text-[#B06000] mt-0.5 flex items-center gap-1">
-                          <Bell className="w-3 h-3" />
-                          {w.reminder}
+                        <div className="rounded-2xl border border-[#E3E5E8] bg-[#F8F9FA] p-3 space-y-2">
+                          <div className="text-[10px] font-mono-tech font-bold text-[#5F6368]">
+                            MATCH • 79%
+                          </div>
+                          <div className="text-xs font-bold">SIH 2026</div>
+                          <div className="h-1.5 rounded-full bg-[#E5E7EB] overflow-hidden">
+                            <div className="h-full w-[79%] bg-[#111315] rounded-full" />
+                          </div>
+                          <div className="text-[10px] text-[#5F6368]">₹1L • Pan-India</div>
                         </div>
                       </div>
-                      <span className="w-6 h-6 rounded-full bg-[#2CE574] text-[#0D2616] flex items-center justify-center">
-                        <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="rounded-2xl border-2 border-[#2CE574] bg-[#ECFDF5] p-3 space-y-2">
+                          <div className="text-[10px] font-mono-tech font-bold text-[#065F46]">
+                            AI PICK • 91%
+                          </div>
+                          <div className="text-xs font-bold">Codegeist</div>
+                          <div className="h-1.5 rounded-full bg-[#A7F3D0] overflow-hidden">
+                            <div className="h-full w-[91%] bg-[#059669] rounded-full" />
+                          </div>
+                          <div className="text-[10px] text-[#5F6368]">$100k+ • Online</div>
+                        </div>
+                        <div className="rounded-2xl border border-[#E3E5E8] bg-[#F8F9FA] p-3 space-y-2">
+                          <div className="text-[10px] font-mono-tech font-bold text-[#5F6368]">
+                            MATCH • 76%
+                          </div>
+                          <div className="text-xs font-bold">HackMIT</div>
+                          <div className="h-1.5 rounded-full bg-[#E5E7EB] overflow-hidden">
+                            <div className="h-full w-[76%] bg-[#111315] rounded-full" />
+                          </div>
+                          <div className="text-[10px] text-[#5F6368]">$50k+ • Global</div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="rounded-2xl bg-[#111315] text-white p-3 text-[11px] leading-relaxed">
+                      <span className="text-[#2CE574] font-bold">AI Insight:</span> Higher
+                      prize-to-team ratio for your AI + Full-Stack squad this weekend.
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'wishlist' && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-display font-bold">Wishlist &amp; Alerts</span>
+                      <span className="text-[10px] font-mono-tech px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] font-bold">
+                        {savedIds.length} Armed
                       </span>
                     </div>
-                  ))}
-                </div>
-              )}
 
-              {activeTab === 'schedule' && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-display font-bold text-[#111315]">
-                      Sprint Schedule
-                    </span>
-                    <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-[#F3E8FD] text-[#7627BB]">
-                      ETHIndia
-                    </span>
+                    {[
+                      { id: 'foss', title: 'FOSS Hack India', meta: 'Alert: 48h before close' },
+                      { id: 'ethindia', title: 'ETHIndia 2026', meta: 'Alert: Team lock tomorrow' },
+                      { id: 'cf', title: 'Codeforces Div. 3', meta: 'Alert: 15m before start' },
+                    ].map((w) => {
+                      const isSaved = savedIds.includes(w.id);
+                      return (
+                        <button
+                          key={w.id}
+                          type="button"
+                          onClick={() => toggleSave(w.id)}
+                          className={`w-full text-left rounded-2xl border p-3 flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                            isSaved
+                              ? 'border-[#FBBF24] bg-[#FFFBEB]'
+                              : 'border-[#E3E5E8] bg-[#F8F9FA] opacity-65'
+                          }`}
+                        >
+                          <div>
+                            <div className="text-xs font-bold">{w.title}</div>
+                            <div className="text-[10px] text-[#92400E] mt-0.5 flex items-center gap-1">
+                              <Bell className="w-3 h-3" />
+                              {isSaved ? w.meta : 'Tap to arm reminder'}
+                            </div>
+                          </div>
+                          <span
+                            className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                              isSaved
+                                ? 'bg-[#FBBF24] text-[#1A1205]'
+                                : 'bg-[#E5E7EB] text-[#5F6368]'
+                            }`}
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
+                )}
 
-                  {[
-                    { time: 'Day 1 • 10:00 AM', task: 'Lock problem statement & repo', done: true },
-                    { time: 'Day 1 • 08:00 PM', task: 'Core API & AI agent working', done: true },
-                    { time: 'Day 2 • 09:00 AM', task: 'UI polish & live deployment', done: false },
-                    { time: 'Day 2 • 02:00 PM', task: 'Record 2-min demo & submit', done: false },
-                  ].map((step) => (
-                    <div
-                      key={step.task}
-                      className="rounded-2xl border border-[#E3E5E8] bg-[#F8F9FA] p-2.5 flex items-center justify-between gap-2"
-                    >
-                      <div>
-                        <div className="text-[9px] font-mono-tech text-[#7627BB]">
-                          {step.time}
-                        </div>
-                        <div className="text-xs font-semibold text-[#111315] mt-0.5">
-                          {step.task}
-                        </div>
-                      </div>
-                      <span
-                        className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                          step.done
-                            ? 'bg-[#2CE574] text-[#0D2616]'
-                            : 'border border-[#DADCE0] bg-white text-transparent'
+                {activeTab === 'schedule' && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-display font-bold">48h Sprint Plan</span>
+                      <span className="text-[10px] font-mono-tech px-2.5 py-0.5 rounded-full bg-[#FCE7F3] text-[#9D174D] font-bold">
+                        {readiness}% Ready
+                      </span>
+                    </div>
+
+                    <div className="h-1.5 rounded-full bg-[#F1F3F4] overflow-hidden">
+                      <div
+                        className="h-full bg-[#FF5A6E] rounded-full transition-all duration-300"
+                        style={{ width: `${readiness}%` }}
+                      />
+                    </div>
+
+                    {[
+                      { time: 'Day 1 • 10 AM', task: 'Lock problem & GitHub repo' },
+                      { time: 'Day 1 • 08 PM', task: 'Working API + AI core' },
+                      { time: 'Day 2 • 09 AM', task: 'UI polish & deploy live' },
+                      { time: 'Day 2 • 02 PM', task: 'Record 2-min pitch & submit' },
+                    ].map((step, idx) => {
+                      const done = doneSteps.includes(idx);
+                      return (
+                        <button
+                          key={step.task}
+                          type="button"
+                          onClick={() => toggleStep(idx)}
+                          className="w-full text-left rounded-2xl border border-[#E3E5E8] bg-[#F8F9FA] hover:bg-[#F1F3F4] p-2.5 flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                        >
+                          <div>
+                            <div className="text-[9px] font-mono-tech text-[#FF5A6E] font-bold">
+                              {step.time}
+                            </div>
+                            <div
+                              className={`text-xs font-semibold mt-0.5 ${
+                                done ? 'line-through text-[#80868B]' : 'text-[#111315]'
+                              }`}
+                            >
+                              {step.task}
+                            </div>
+                          </div>
+                          <span
+                            className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                              done
+                                ? 'bg-[#2CE574] text-[#0D2616]'
+                                : 'border border-[#DADCE0] bg-white text-transparent'
+                            }`}
+                          >
+                            ✓
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Bottom Phone Tab Bar */}
+                <div className="pt-3 mt-3 border-t border-[#F1F3F4] grid grid-cols-4 gap-1">
+                  {MODES.map((m) => {
+                    const Icon = m.icon;
+                    const active = activeTab === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => selectTab(m.id)}
+                        className={`py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[9px] font-semibold cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-[#111315] text-white'
+                            : 'text-[#80868B] hover:text-[#111315]'
                         }`}
                       >
-                        ✓
-                      </span>
-                    </div>
-                  ))}
+                        <Icon className="w-3.5 h-3.5" />
+                        <span className="truncate max-w-full px-1">{m.label.split(' ')[0]}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
-
-              {/* Bottom Pill Nav inside Phone */}
-              <div className="pt-3 mt-3 border-t border-[#F1F3F4] grid grid-cols-4 gap-1">
-                {TABS.map((t) => {
-                  const Icon = t.icon;
-                  const active = activeTab === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => handleSelect(t.id)}
-                      className={`py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[9px] font-medium cursor-pointer transition-colors ${
-                        active
-                          ? 'bg-[#111315] text-white'
-                          : 'text-[#80868B] hover:text-[#111315]'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span className="truncate max-w-full px-1">{t.label.split(' ')[0]}</span>
-                    </button>
-                  );
-                })}
               </div>
-            </div>
 
-            {/* Home Indicator */}
-            <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-[#181A1D]/20" />
+              <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-white/20" />
+            </div>
           </div>
         </div>
       </div>
