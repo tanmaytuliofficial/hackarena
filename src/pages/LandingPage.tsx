@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowUpRight,
   Bookmark,
   Filter,
   RefreshCw,
@@ -11,6 +10,7 @@ import { BANNER_ADS } from '@/data/ads';
 import { GoogleAdSlot } from '@/components/GoogleAdSlot';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
 import { HackLabMark } from '@/components/HackLabMark';
+import { KineticPuttyHero } from '@/components/KineticPuttyHero';
 import { RevolvingRadarArc } from '@/components/RevolvingRadarArc';
 import { Footer } from '@/components/Footer';
 
@@ -49,70 +49,62 @@ export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-[#F5F4EF] text-[#111315] flex flex-col overflow-x-hidden">
-      {/* Google Labs Style Sticky Header */}
-      <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-[#F5F4EF]/85 backdrop-blur-md">
+    <div className="min-h-screen bg-white text-[#111315] flex flex-col overflow-x-hidden">
+      {/* Minimal Google Labs Style Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/90 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="hover:opacity-90 transition-opacity">
-            <HackRadarLogo size="sm" tone="light" />
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <Link to="/" className="hover:opacity-90 transition-opacity">
+              <HackRadarLogo size="sm" tone="light" showSubtext={false} />
+            </Link>
+            <span className="hidden sm:inline-block text-[10px] font-mono-tech uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-[#E3E5E8] text-[#5F6368]">
+              HOURLY RADAR
+            </span>
+          </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-[#5F6368]">
-            <a href="#features" className="hover:text-[#111315] transition-colors">
-              Features
-            </a>
-            <Link to="/ad-request" className="hover:text-[#111315] transition-colors">
+          <a
+            href="https://hacklab-5tg.pages.dev"
+            target="_blank"
+            rel="noreferrer"
+            className="hidden md:inline-flex items-center gap-2 text-xs font-semibold text-[#5F6368] hover:text-[#111315] transition-colors"
+          >
+            <span className="w-5 h-5 rounded-md bg-[#111315] flex items-center justify-center p-0.5">
+              <HackLabMark className="w-full h-full" />
+            </span>
+            <span>HackLab</span>
+          </a>
+
+          <div className="flex items-center gap-3 text-xs font-semibold">
+            <Link to="/ad-request" className="text-[#5F6368] hover:text-[#111315] transition-colors">
               Advertise
             </Link>
-            <a
-              href="https://hacklab-5tg.pages.dev"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[#111315] transition-colors"
+            <Link
+              to={user ? '/dashboard' : '/auth'}
+              className="px-4 py-2 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white transition-colors"
             >
-              HackLab
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2.5">
-            {user ? (
-              <button
-                type="button"
-                onClick={() => navigate('/dashboard')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <span>Open Dashboard</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            ) : (
-              <>
-                <Link
-                  to="/auth"
-                  className="px-3.5 py-2 rounded-full text-xs font-medium text-[#5F6368] hover:text-[#111315] hover:bg-black/[0.04] transition-colors"
-                >
-                  Log in
-                </Link>
-                <Link
-                  to="/auth"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-xs font-semibold transition-colors"
-                >
-                  <span>Launch Radar</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </>
-            )}
+              {user ? 'Dashboard' : 'Log in'}
+            </Link>
           </div>
         </div>
       </header>
 
       <main className="flex-1">
-        {/* Google Labs Centered Hero + Playful Organic Blob + Revolving Arc */}
-        <section className="relative pt-14 sm:pt-20 pb-8 overflow-hidden">
-          {/* Playful Google Labs Organic Green & Blue Blobs */}
+        {/* Interactive Putty-Style Kinetic Hero */}
+        <KineticPuttyHero
+          isLoggedIn={Boolean(user)}
+          onPrimaryClick={() => navigate(user ? '/dashboard' : '/auth')}
+          onHackLabClick={signInWithHackLab}
+        />
+
+        {/* Revolving Arc of Hackathon Cards on Warm Canvas */}
+        <section
+          id="arc-gallery"
+          className="relative bg-[#F5F4EF] border-y border-black/[0.05] py-12 overflow-hidden"
+        >
           <svg
             viewBox="0 0 600 500"
             aria-hidden="true"
-            className="pointer-events-none absolute -top-10 right-[4%] w-[360px] sm:w-[540px] opacity-90"
+            className="pointer-events-none absolute -top-12 right-[4%] w-[360px] sm:w-[500px] opacity-85"
           >
             <path
               d="M120,65 C220,10 420,25 495,125 C570,225 540,390 425,445 C310,500 135,455 75,345 C15,235 20,120 120,65 Z"
@@ -122,7 +114,7 @@ export const LandingPage: React.FC = () => {
           <svg
             viewBox="0 0 400 400"
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-12 -left-24 w-[280px] sm:w-[360px] opacity-85"
+            className="pointer-events-none absolute bottom-4 -left-20 w-[260px] sm:w-[320px] opacity-80"
           >
             <path
               d="M80,70 C165,15 310,55 345,165 C380,275 275,375 155,355 C35,335 -5,125 80,70 Z"
@@ -130,49 +122,19 @@ export const LandingPage: React.FC = () => {
             />
           </svg>
 
-          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6">
-            <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-extrabold tracking-[-0.035em] leading-[1.03] text-[#111315]">
-              Find Your Next Big{' '}
-              <span className="text-[#C8008F]">opportunity</span> with Hackradar.
-            </h1>
-
-            <p className="text-sm sm:text-lg text-[#3C4043] max-w-2xl mx-auto leading-relaxed">
-              Live hackathons, coding competitions, and tech events across Devpost, Unstop, Devfolio, HackerEarth &amp; Codeforces — refreshed every hour.
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => navigate(user ? '/dashboard' : '/auth')}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-sm font-semibold shadow-md transition-all cursor-pointer"
-              >
-                <span>{user ? 'Go to Dashboard' : 'Explore Hackradar'}</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </button>
-
-              {!user && (
-                <button
-                  type="button"
-                  onClick={signInWithHackLab}
-                  className="inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-white hover:bg-[#F1F3F4] border border-black/10 text-[#111315] text-sm font-semibold shadow-sm transition-all cursor-pointer"
-                >
-                  <span className="w-5 h-5 rounded-md bg-[#111315] flex items-center justify-center p-0.5">
-                    <HackLabMark className="w-full h-full" />
-                  </span>
-                  <span>Continue with HackLab</span>
-                </button>
-              )}
-            </div>
+          <div className="relative z-10 max-w-4xl mx-auto px-4 text-center mb-2">
+            <span className="text-[11px] font-mono-tech uppercase tracking-[0.16em] text-[#5F6368]">
+              LIVE ON THE RADAR
+            </span>
           </div>
 
-          {/* Revolving Arc of Hackathon Cards */}
-          <div className="relative z-10 mt-6">
+          <div className="relative z-10">
             <RevolvingRadarArc />
           </div>
         </section>
 
         {/* How It Works + Partner Section */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-16">
           <section id="features" className="space-y-6">
             <div>
               <span className="text-[11px] font-mono-tech uppercase tracking-[0.16em] text-[#5F6368]">
@@ -189,7 +151,7 @@ export const LandingPage: React.FC = () => {
                 return (
                   <div
                     key={item.num}
-                    className="rounded-[24px] border border-black/[0.07] bg-white p-7 flex flex-col justify-between gap-6 hover:-translate-y-0.5 hover:shadow-[0_14px_36px_-14px_rgba(17,19,21,0.1)] transition-all duration-200"
+                    className="rounded-[24px] border border-[#E3E5E8] bg-[#F8F9FA] p-7 flex flex-col justify-between gap-6 hover:bg-white hover:-translate-y-0.5 hover:shadow-[0_14px_36px_-14px_rgba(17,19,21,0.1)] transition-all duration-200"
                   >
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
@@ -214,7 +176,7 @@ export const LandingPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-[#F1F3F4] text-xs font-mono-tech font-medium text-[#111315]">
+                    <div className="pt-4 border-t border-[#E3E5E8] text-xs font-mono-tech font-medium text-[#111315]">
                       {item.footer}
                     </div>
                   </div>
