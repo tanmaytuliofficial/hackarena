@@ -1,28 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect x="4" y="4" width="120" height="120" rx="32" fill="#181A1D" />
+  <defs>
+    <linearGradient id="genzBg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="55%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+  </defs>
 
-  <!-- Outer & Middle Radar Arcs -->
+  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#genzBg)" />
+
+  <!-- Clean Geometric Radar Waves -->
   <path
-    d="M 40 88 A 42 42 0 0 1 94 34"
+    d="M 38 90 A 46 46 0 0 1 94 34"
     stroke="#FFFFFF"
-    stroke-opacity="0.22"
-    stroke-width="7"
+    stroke-opacity="0.32"
+    stroke-width="8"
     stroke-linecap="round"
   />
   <path
-    d="M 54 88 A 28 28 0 0 1 94 48"
-    stroke="#9B7BFF"
-    stroke-width="7.5"
+    d="M 52 90 A 32 32 0 0 1 94 48"
+    stroke="#FFFFFF"
+    stroke-opacity="0.72"
+    stroke-width="8"
     stroke-linecap="round"
   />
   <path
-    d="M 68 88 A 14 14 0 0 1 94 62"
+    d="M 66 90 A 18 18 0 0 1 94 62"
     stroke="#FFFFFF"
-    stroke-width="7.5"
+    stroke-width="8"
     stroke-linecap="round"
   />
 
-  <!-- Center Radar Origin & Live Ping -->
-  <circle cx="42" cy="86" r="9" fill="#FFFFFF" />
-  <circle cx="92" cy="36" r="10" fill="#2CE574" />
+  <!-- Center Node & Mint Ping -->
+  <circle cx="40" cy="88" r="9" fill="#FFFFFF" />
+  <circle cx="93" cy="35" r="11" fill="#2CE574" stroke="#FFFFFF" stroke-width="3" />
 </svg>

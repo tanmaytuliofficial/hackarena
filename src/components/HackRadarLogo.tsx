@@ -20,7 +20,7 @@ export const HackRadarLogo: React.FC<HackRadarLogoProps> = ({
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
       <img
-        src="/hackradar-logo.svg"
+        src="/hackradar-logo.svg?v=3"
         alt="HackRadar by HackLab"
         className={`${iconSize} rounded-xl shrink-0 shadow-xs`}
       />
