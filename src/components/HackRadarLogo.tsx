@@ -14,20 +14,21 @@ export const HackRadarLogo: React.FC<HackRadarLogoProps> = ({
   const iconSize = size === 'sm' ? 'w-8 h-8' : size === 'lg' ? 'w-11 h-11' : 'w-9 h-9';
   const textSize = size === 'sm' ? 'text-base' : size === 'lg' ? 'text-2xl' : 'text-lg';
   const primaryColor = tone === 'light' ? 'text-[#111315]' : 'text-white';
-  const accentColor = tone === 'light' ? 'text-[#9A6B2F]' : 'text-[#D9A85B]';
+  const accentColor = tone === 'light' ? 'text-[#111315]' : 'text-white';
   const subtextColor = tone === 'light' ? 'text-[#5F6368]' : 'text-zinc-400';
 
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
       <img
         src="/hackradar-logo.svg"
-        alt="Hackradar by HackLab"
-        className={`${iconSize} rounded-xl shrink-0 shadow-sm`}
+        alt="HackRadar by HackLab"
+        className={`${iconSize} rounded-xl shrink-0 shadow-xs`}
       />
       <div className="leading-none">
-        <div className={`${textSize} font-display font-extrabold tracking-tight`}>
+        <div className={`${textSize} font-display font-extrabold tracking-tight flex items-center gap-0.5`}>
           <span className={primaryColor}>Hack</span>
-          <span className={accentColor}>radar</span>
+          <span className={accentColor}>Radar</span>
+          <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#2CE574] ml-0.5 mb-2" />
         </div>
         {showSubtext && (
           <div className={`text-[9px] font-mono-tech uppercase tracking-[0.2em] ${subtextColor} mt-0.5`}>
