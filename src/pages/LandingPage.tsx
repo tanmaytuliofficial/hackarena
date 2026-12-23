@@ -1,10 +1,5 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Bookmark,
-  Filter,
-  RefreshCw,
-} from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { BANNER_ADS } from '@/data/ads';
 import { GoogleAdSlot } from '@/components/GoogleAdSlot';
@@ -13,36 +8,6 @@ import { KineticPuttyHero } from '@/components/KineticPuttyHero';
 import { RevolvingRadarArc } from '@/components/RevolvingRadarArc';
 import { HackathonPhoneShowcase } from '@/components/HackathonPhoneShowcase';
 import { Footer } from '@/components/Footer';
-
-const EXPERIMENTS = [
-  {
-    num: '01',
-    tag: 'HOURLY AGGREGATION',
-    icon: RefreshCw,
-    tint: 'bg-[#E8F0FE] text-[#1967D2]',
-    title: 'Fresh every 60 minutes.',
-    body: 'Pulls live hackathons, coding rounds, and developer summits from Devpost, Unstop, Devfolio, HackerEarth, and Codeforces automatically.',
-    footer: '68+ active listings',
-  },
-  {
-    num: '02',
-    tag: 'INDIA FIRST FILTERING',
-    icon: Filter,
-    tint: 'bg-[#FEF7E0] text-[#B06000]',
-    title: 'Slice every platform in one search.',
-    body: 'Filter by India First, Online, In-Person, Hybrid, prize pool, or domain theme — AI & ML, Web3, FinTech, Cloud, or Competitive Programming.',
-    footer: 'Zero tab switching',
-  },
-  {
-    num: '03',
-    tag: 'SQUAD TRACKER',
-    icon: Bookmark,
-    tint: 'bg-[#E6F4EA] text-[#137333]',
-    title: 'Track, import CSV, export to calendar.',
-    body: 'Save events as Interested, Registered, Building, or Submitted. Upload your college fest CSVs and download .ics invites in one click.',
-    footer: 'Synced with HackLab',
-  },
-];
 
 export const LandingPage: React.FC = () => {
   const { user, signInWithHackLab } = useAuth();
@@ -125,63 +90,12 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Scroll-revealed Interactive Phone Showcase */}
+        {/* Core Features (Google Labs Play-with-Putty style) */}
         <HackathonPhoneShowcase />
 
-        {/* How It Works + Partner Section */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-16">
-          <section id="features" className="space-y-6">
-            <div>
-              <span className="text-[11px] font-mono-tech uppercase tracking-[0.16em] text-[#5F6368]">
-                HOW IT WORKS
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[#111315] mt-1">
-                Built for builders, not tab hoarders.
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {EXPERIMENTS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.num}
-                    className="rounded-[24px] border border-[#E3E5E8] bg-[#F8F9FA] p-7 flex flex-col justify-between gap-6 hover:bg-white hover:-translate-y-0.5 hover:shadow-[0_14px_36px_-14px_rgba(17,19,21,0.1)] transition-all duration-200"
-                  >
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${item.tint}`}>
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <span className="text-[11px] font-mono-tech text-[#80868B]">
-                          {item.num}
-                        </span>
-                      </div>
-
-                      <div>
-                        <span className="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#5F6368]">
-                          {item.tag}
-                        </span>
-                        <h3 className="text-lg font-display font-bold text-[#111315] mt-1 leading-snug">
-                          {item.title}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-[#5F6368] mt-2 leading-relaxed">
-                          {item.body}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="pt-4 border-t border-[#E3E5E8] text-xs font-mono-tech font-medium text-[#111315]">
-                      {item.footer}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Clean Partner / Ad Placement */}
-          <section>
+        {/* Clean Partner / Ad Placement */}
+        <div className="bg-[#F8F9FA] py-14 px-4 sm:px-6">
+          <section className="max-w-6xl mx-auto">
             <GoogleAdSlot variant="banner" fallbackAd={BANNER_ADS[0]} />
           </section>
         </div>
