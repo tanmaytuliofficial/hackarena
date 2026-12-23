@@ -11,6 +11,7 @@ import { GoogleAdSlot } from '@/components/GoogleAdSlot';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
 import { KineticPuttyHero } from '@/components/KineticPuttyHero';
 import { RevolvingRadarArc } from '@/components/RevolvingRadarArc';
+import { HackathonPhoneShowcase } from '@/components/HackathonPhoneShowcase';
 import { Footer } from '@/components/Footer';
 
 const EXPERIMENTS = [
@@ -112,16 +113,20 @@ export const LandingPage: React.FC = () => {
             />
           </svg>
 
-          <div className="relative z-10 max-w-4xl mx-auto px-4 text-center mb-2">
-            <span className="text-[11px] font-mono-tech uppercase tracking-[0.16em] text-[#5F6368]">
-              LIVE ON THE RADAR
-            </span>
+          <div className="relative z-10 max-w-4xl mx-auto px-4 text-center mb-4 space-y-2">
+            <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#111315]">
+              Too many hackathons.{' '}
+              <span className="text-[#C8008F]">Don&apos;t know which to join?</span>
+            </h2>
           </div>
 
           <div className="relative z-10">
             <RevolvingRadarArc />
           </div>
         </section>
+
+        {/* Scroll-revealed Interactive Phone Showcase */}
+        <HackathonPhoneShowcase />
 
         {/* How It Works + Partner Section */}
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-16">
