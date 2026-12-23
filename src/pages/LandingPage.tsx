@@ -1,8 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { BANNER_ADS } from '@/data/ads';
-import { GoogleAdSlot } from '@/components/GoogleAdSlot';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
 import { KineticPuttyHero } from '@/components/KineticPuttyHero';
 import { RevolvingRadarArc } from '@/components/RevolvingRadarArc';
@@ -92,13 +90,6 @@ export const LandingPage: React.FC = () => {
 
         {/* Core Features (Google Labs Play-with-Putty style) */}
         <HackathonPhoneShowcase />
-
-        {/* Clean Partner / Ad Placement */}
-        <div className="bg-[#F8F9FA] py-14 px-4 sm:px-6">
-          <section className="max-w-6xl mx-auto">
-            <GoogleAdSlot variant="banner" fallbackAd={BANNER_ADS[0]} />
-          </section>
-        </div>
       </main>
 
       <Footer />
