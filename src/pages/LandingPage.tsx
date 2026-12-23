@@ -9,7 +9,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { BANNER_ADS } from '@/data/ads';
 import { GoogleAdSlot } from '@/components/GoogleAdSlot';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
-import { HackLabMark } from '@/components/HackLabMark';
 import { KineticPuttyHero } from '@/components/KineticPuttyHero';
 import { RevolvingRadarArc } from '@/components/RevolvingRadarArc';
 import { Footer } from '@/components/Footer';
@@ -53,28 +52,19 @@ export const LandingPage: React.FC = () => {
       {/* Minimal Google Labs Style Top Bar */}
       <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/90 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <Link to="/" className="hover:opacity-90 transition-opacity">
-              <HackRadarLogo size="sm" tone="light" showSubtext={false} />
-            </Link>
-            <span className="hidden sm:inline-block text-[10px] font-mono-tech uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-[#E3E5E8] text-[#5F6368]">
-              HOURLY RADAR
-            </span>
-          </div>
+          <Link to="/" className="hover:opacity-90 transition-opacity">
+            <HackRadarLogo size="sm" tone="light" showSubtext={false} />
+          </Link>
 
-          <a
-            href="https://hacklab-5tg.pages.dev"
-            target="_blank"
-            rel="noreferrer"
-            className="hidden md:inline-flex items-center gap-2 text-xs font-semibold text-[#5F6368] hover:text-[#111315] transition-colors"
-          >
-            <span className="w-5 h-5 rounded-md bg-[#111315] flex items-center justify-center p-0.5">
-              <HackLabMark className="w-full h-full" />
-            </span>
-            <span>HackLab</span>
-          </a>
-
-          <div className="flex items-center gap-3 text-xs font-semibold">
+          <div className="flex items-center gap-4 text-xs font-semibold">
+            <a
+              href="https://hacklab-5tg.pages.dev"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#5F6368] hover:text-[#111315] transition-colors"
+            >
+              HackLab
+            </a>
             <Link to="/ad-request" className="text-[#5F6368] hover:text-[#111315] transition-colors">
               Advertise
             </Link>
