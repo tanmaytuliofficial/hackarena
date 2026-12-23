@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Sparkles, Trophy } from 'lucide-react';
 
 interface ArcEventCard {
@@ -119,6 +119,78 @@ const ARC_CARDS: ArcEventCard[] = [
     prize: 'Swag & Grants',
     location: 'Global',
     theme: 'amber-warm',
+  },
+  {
+    id: 'flipkart-grid',
+    platform: 'UNSTOP',
+    title: 'Flipkart GRiD 6.0',
+    subtitle: 'Engineering & software development challenge across India.',
+    prize: '₹1,50,000+',
+    location: 'Pan-India',
+    theme: 'obsidian-grid',
+  },
+  {
+    id: 'hackmit',
+    platform: 'DEVPOST',
+    title: 'HackMIT',
+    subtitle: 'Flagship weekend hackathon for builders worldwide.',
+    prize: '$50,000+',
+    location: 'Cambridge / Online',
+    theme: 'lavender-wave',
+  },
+  {
+    id: 'hack4bengal',
+    platform: 'DEVFOLIO',
+    title: 'Hack4Bengal 3.0',
+    subtitle: 'Eastern India’s largest community-led hackathon.',
+    prize: '₹4,00,000',
+    location: 'Kolkata, IN',
+    theme: 'spec-white',
+  },
+  {
+    id: 'amazon-hackon',
+    platform: 'UNSTOP',
+    title: 'Amazon HackOn',
+    subtitle: 'Build scalable commerce & AI solutions for India.',
+    prize: '₹1,00,000+',
+    location: 'Online',
+    theme: 'mint-pop',
+  },
+  {
+    id: 'nasa-space-apps',
+    platform: 'COMMUNITY',
+    title: 'NASA Space Apps',
+    subtitle: 'Global Earth & space science open-data hackathon.',
+    prize: 'Global Award',
+    location: '40+ Cities, IN',
+    theme: 'coral-grid',
+  },
+  {
+    id: 'hackverse',
+    platform: 'DEVFOLIO',
+    title: 'HackVerse NITK',
+    subtitle: '24-hour national collegiate hackathon at NIT Surathkal.',
+    prize: '₹2,00,000',
+    location: 'Karnataka, IN',
+    theme: 'amber-warm',
+  },
+  {
+    id: 'google-sol',
+    platform: 'DEVPOST',
+    title: 'Google Solution Challenge',
+    subtitle: 'Build for UN SDGs with Gemini, Flutter & Firebase.',
+    prize: '$12,000+',
+    location: 'Global',
+    theme: 'obsidian-grid',
+  },
+  {
+    id: 'buildwithdelhi',
+    platform: 'DEVFOLIO',
+    title: 'BuildWithDelhi',
+    subtitle: 'Delhi NCR’s builder sprint for AI, Web3 & SaaS.',
+    prize: '₹1,50,000',
+    location: 'Delhi NCR',
+    theme: 'lavender-wave',
   },
 ];
 
@@ -281,10 +353,18 @@ function renderInnerCard(card: ArcEventCard) {
 }
 
 export const RevolvingRadarArc: React.FC = () => {
-  const [phase, setPhase] = useState(0);
-  const pausedRef = useRef(false);
+  const cards = useMemo(() => {
+    const copy = [...ARC_CARDS];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }, []);
 
-  // Continuous, non-stop high-speed revolution along the curved arc
+  const [phase, setPhase] = useState(0);
+
+  // Continuous, non-stop revolution along the curved arc (never pauses)
   useEffect(() => {
     let rafId = 0;
     let lastTs = performance.now();
@@ -292,30 +372,20 @@ export const RevolvingRadarArc: React.FC = () => {
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
-      if (!pausedRef.current) {
-        setPhase((p) => (p + dt * 1.45) % ARC_CARDS.length);
-      }
+      setPhase((p) => (p + dt * 2.1) % cards.length);
       rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, []);
+  }, [cards.length]);
 
-  const total = ARC_CARDS.length;
+  const total = cards.length;
 
   return (
-    <div
-      onMouseEnter={() => {
-        pausedRef.current = true;
-      }}
-      onMouseLeave={() => {
-        pausedRef.current = false;
-      }}
-      className="relative w-full overflow-hidden py-6 sm:py-10 select-none"
-    >
+    <div className="relative w-full overflow-hidden py-6 sm:py-10 select-none">
       <div className="relative mx-auto h-[340px] sm:h-[370px] max-w-6xl flex items-center justify-center">
-        {ARC_CARDS.map((card, idx) => {
+        {cards.map((card, idx) => {
           const rawPos = (idx - phase + total * 10) % total;
           const signedPos = rawPos > total / 2 ? rawPos - total : rawPos;
 
@@ -346,7 +416,7 @@ export const RevolvingRadarArc: React.FC = () => {
       <div className="mt-2 text-center">
         <span className="inline-flex items-center gap-2 text-[11px] font-mono-tech text-[#5F6368] bg-white/80 border border-black/[0.06] px-3 py-1 rounded-full">
           <span className="w-1.5 h-1.5 rounded-full bg-[#2CE574] animate-pulse" />
-          100+ hackathons spinning live • hover any card to pause
+          100+ hackathons spinning non-stop
         </span>
       </div>
     </div>
