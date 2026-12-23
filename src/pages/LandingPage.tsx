@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
   Bookmark,
-  Compass,
   Filter,
   RefreshCw,
 } from 'lucide-react';
@@ -12,7 +11,7 @@ import { BANNER_ADS } from '@/data/ads';
 import { GoogleAdSlot } from '@/components/GoogleAdSlot';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
 import { HackLabMark } from '@/components/HackLabMark';
-import { RadarPhoneMockup } from '@/components/RadarPhoneMockup';
+import { RevolvingRadarArc } from '@/components/RevolvingRadarArc';
 import { Footer } from '@/components/Footer';
 
 const EXPERIMENTS = [
@@ -50,9 +49,9 @@ export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#111315] flex flex-col">
+    <div className="min-h-screen bg-[#F5F4EF] text-[#111315] flex flex-col overflow-x-hidden">
       {/* Google Labs Style Sticky Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E3E5E8] bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-[#F5F4EF]/85 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="hover:opacity-90 transition-opacity">
             <HackRadarLogo size="sm" tone="light" />
@@ -89,7 +88,7 @@ export const LandingPage: React.FC = () => {
               <>
                 <Link
                   to="/auth"
-                  className="px-3.5 py-2 rounded-full text-xs font-medium text-[#5F6368] hover:text-[#111315] hover:bg-[#F1F3F4] transition-colors"
+                  className="px-3.5 py-2 rounded-full text-xs font-medium text-[#5F6368] hover:text-[#111315] hover:bg-black/[0.04] transition-colors"
                 >
                   Log in
                 </Link>
@@ -106,29 +105,46 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-20 space-y-20">
-        {/* Editorial Hero */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E3E5E8] text-[11px] font-mono-tech text-[#5F6368] shadow-2xs">
-              <Compass className="w-3.5 h-3.5 text-[#1A73E8]" />
-              <span>HACKLAB DISCOVERY EXPERIMENT</span>
-            </div>
+      <main className="flex-1">
+        {/* Google Labs Centered Hero + Playful Organic Blob + Revolving Arc */}
+        <section className="relative pt-14 sm:pt-20 pb-8 overflow-hidden">
+          {/* Playful Google Labs Organic Green & Blue Blobs */}
+          <svg
+            viewBox="0 0 600 500"
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-10 right-[4%] w-[360px] sm:w-[540px] opacity-90"
+          >
+            <path
+              d="M120,65 C220,10 420,25 495,125 C570,225 540,390 425,445 C310,500 135,455 75,345 C15,235 20,120 120,65 Z"
+              fill="#2CE574"
+            />
+          </svg>
+          <svg
+            viewBox="0 0 400 400"
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-12 -left-24 w-[280px] sm:w-[360px] opacity-85"
+          >
+            <path
+              d="M80,70 C165,15 310,55 345,165 C380,275 275,375 155,355 C35,335 -5,125 80,70 Z"
+              fill="#5C8DFF"
+            />
+          </svg>
 
-            <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.03em] leading-[1.04] text-[#111315]">
-              Find Your Next Big opportunity with{' '}
-              <span className="text-[#1A73E8]">Hackradar.</span>
+          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6">
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-extrabold tracking-[-0.035em] leading-[1.03] text-[#111315]">
+              Find Your Next Big{' '}
+              <span className="text-[#C8008F]">opportunity</span> with Hackradar.
             </h1>
 
-            <p className="text-base sm:text-lg text-[#5F6368] max-w-xl leading-relaxed">
-              Every hackathon, coding competition, and developer event across Devpost, Unstop, Devfolio, HackerEarth, and Codeforces — refreshed hourly in one clean workspace.
+            <p className="text-sm sm:text-lg text-[#3C4043] max-w-2xl mx-auto leading-relaxed">
+              Live hackathons, coding competitions, and tech events across Devpost, Unstop, Devfolio, HackerEarth &amp; Codeforces — refreshed every hour.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => navigate(user ? '/dashboard' : '/auth')}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-sm font-semibold transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-sm font-semibold shadow-md transition-all cursor-pointer"
               >
                 <span>{user ? 'Go to Dashboard' : 'Explore Hackradar'}</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -138,7 +154,7 @@ export const LandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={signInWithHackLab}
-                  className="inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-white hover:bg-[#F1F3F4] border border-[#DADCE0] text-[#111315] text-sm font-semibold transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-white hover:bg-[#F1F3F4] border border-black/10 text-[#111315] text-sm font-semibold shadow-sm transition-all cursor-pointer"
                 >
                   <span className="w-5 h-5 rounded-md bg-[#111315] flex items-center justify-center p-0.5">
                     <HackLabMark className="w-full h-full" />
@@ -149,14 +165,15 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <RadarPhoneMockup />
+          {/* Revolving Arc of Hackathon Cards */}
+          <div className="relative z-10 mt-6">
+            <RevolvingRadarArc />
           </div>
         </section>
 
-        {/* Google Labs Bento Grid */}
-        <section id="features" className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        {/* How It Works + Partner Section */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-16">
+          <section id="features" className="space-y-6">
             <div>
               <span className="text-[11px] font-mono-tech uppercase tracking-[0.16em] text-[#5F6368]">
                 HOW IT WORKS
@@ -165,52 +182,52 @@ export const LandingPage: React.FC = () => {
                 Built for builders, not tab hoarders.
               </h2>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {EXPERIMENTS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.num}
-                  className="rounded-[24px] border border-[#E3E5E8] bg-white p-7 flex flex-col justify-between gap-6 hover:-translate-y-0.5 hover:shadow-[0_14px_36px_-14px_rgba(17,19,21,0.1)] transition-all duration-200"
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${item.tint}`}>
-                        <Icon className="w-5 h-5" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {EXPERIMENTS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.num}
+                    className="rounded-[24px] border border-black/[0.07] bg-white p-7 flex flex-col justify-between gap-6 hover:-translate-y-0.5 hover:shadow-[0_14px_36px_-14px_rgba(17,19,21,0.1)] transition-all duration-200"
+                  >
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${item.tint}`}>
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <span className="text-[11px] font-mono-tech text-[#80868B]">
+                          {item.num}
+                        </span>
                       </div>
-                      <span className="text-[11px] font-mono-tech text-[#80868B]">
-                        {item.num}
-                      </span>
+
+                      <div>
+                        <span className="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#5F6368]">
+                          {item.tag}
+                        </span>
+                        <h3 className="text-lg font-display font-bold text-[#111315] mt-1 leading-snug">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-[#5F6368] mt-2 leading-relaxed">
+                          {item.body}
+                        </p>
+                      </div>
                     </div>
 
-                    <div>
-                      <span className="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#5F6368]">
-                        {item.tag}
-                      </span>
-                      <h3 className="text-lg font-display font-bold text-[#111315] mt-1 leading-snug">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-[#5F6368] mt-2 leading-relaxed">
-                        {item.body}
-                      </p>
+                    <div className="pt-4 border-t border-[#F1F3F4] text-xs font-mono-tech font-medium text-[#111315]">
+                      {item.footer}
                     </div>
                   </div>
+                );
+              })}
+            </div>
+          </section>
 
-                  <div className="pt-4 border-t border-[#F1F3F4] text-xs font-mono-tech font-medium text-[#111315]">
-                    {item.footer}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Clean Partner / Ad Placement */}
-        <section>
-          <GoogleAdSlot variant="banner" fallbackAd={BANNER_ADS[0]} />
-        </section>
+          {/* Clean Partner / Ad Placement */}
+          <section>
+            <GoogleAdSlot variant="banner" fallbackAd={BANNER_ADS[0]} />
+          </section>
+        </div>
       </main>
 
       <Footer />
