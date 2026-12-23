@@ -14,11 +14,31 @@ const SCHEDULE_ITEMS = [
   { label: 'Final Pitch', sub: 'Demo & Devfolio submit' },
 ];
 
+const RADAR_PLATFORMS = [
+  { name: 'Devfolio', color: 'bg-[#181A1D] text-white' },
+  { name: 'Unstop', color: 'bg-[#4285F4] text-white' },
+  { name: 'Devpost', color: 'bg-[#2CE574] text-[#0D2616]' },
+  { name: 'HackerEarth', color: 'bg-[#9B7BFF] text-white' },
+  { name: 'Codeforces', color: 'bg-[#FF6B6B] text-white' },
+];
+
+const RADAR_DROPS = [
+  { title: 'ETHIndia 2026', src: 'Devfolio • Bengaluru', prize: '$150k+' },
+  { title: 'Smart India Hackathon', src: 'Unstop • Pan-India', prize: '₹1,00,000' },
+  { title: 'Codegeist 2026', src: 'Devpost • Online', prize: '$100k+' },
+  { title: 'AI Agents Buildathon', src: 'HackerEarth • Online', prize: '₹2.5L' },
+  { title: 'Round 1142 (Div. 3)', src: 'Codeforces • Rated', prize: 'Live' },
+];
+
 export const HackathonPhoneShowcase: React.FC = () => {
+  const [scanIdx, setScanIdx] = useState(0);
   const [promptIdx, setPromptIdx] = useState(0);
   const [activeSchedule, setActiveSchedule] = useState(2);
 
   useEffect(() => {
+    const rTimer = setInterval(() => {
+      setScanIdx((i) => (i + 1) % RADAR_PLATFORMS.length);
+    }, 1150);
     const pTimer = setInterval(() => {
       setPromptIdx((i) => (i + 1) % AI_PROMPTS.length);
     }, 2400);
@@ -26,6 +46,7 @@ export const HackathonPhoneShowcase: React.FC = () => {
       setActiveSchedule((i) => (i + 1) % SCHEDULE_ITEMS.length);
     }, 1700);
     return () => {
+      clearInterval(rTimer);
       clearInterval(pTimer);
       clearInterval(sTimer);
     };
@@ -41,47 +62,80 @@ export const HackathonPhoneShowcase: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Card 1: White Card — Hourly Multi-Platform Radar */}
           <div className="space-y-4">
-            <div className="relative h-[320px] rounded-[32px] bg-white p-6 flex flex-col justify-center gap-4 overflow-hidden shadow-2xl">
-              {/* Background feed skeleton rows */}
-              <div className="rounded-2xl bg-[#F1F3F4] p-4 space-y-2">
-                <div className="h-2.5 w-24 rounded-full bg-[#DADCE0]" />
-                <div className="h-2 w-40 rounded-full bg-[#E8EAED]" />
-              </div>
-              <div className="rounded-2xl bg-[#F1F3F4] p-4 space-y-2">
-                <div className="h-2.5 w-28 rounded-full bg-[#DADCE0]" />
-                <div className="h-2 w-36 rounded-full bg-[#E8EAED]" />
-              </div>
-              <div className="rounded-2xl bg-[#F1F3F4] p-4 space-y-2">
-                <div className="h-2.5 w-20 rounded-full bg-[#DADCE0]" />
-                <div className="h-2 w-44 rounded-full bg-[#E8EAED]" />
+            <div className="relative h-[320px] rounded-[32px] bg-white p-5 flex flex-col justify-between overflow-hidden shadow-2xl text-[#111315]">
+              {/* Top Live Scanner Header */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-tech font-bold text-[#111315]">
+                    <span className="w-2 h-2 rounded-full bg-[#2CE574] animate-ping" />
+                    HOURLY RADAR SWEEP
+                  </span>
+                  <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-[#F1F3F4] text-[#5F6368]">
+                    60m sync
+                  </span>
+                </div>
+
+                {/* Sweeping Platform Pills */}
+                <div className="flex flex-wrap gap-1.5">
+                  {RADAR_PLATFORMS.map((p, idx) => {
+                    const active = idx === scanIdx;
+                    return (
+                      <span
+                        key={p.name}
+                        className={`text-[9px] font-mono-tech font-bold px-2 py-0.5 rounded-full transition-all duration-300 ${
+                          active
+                            ? `${p.color} scale-105 shadow-sm`
+                            : 'bg-[#F1F3F4] text-[#80868B]'
+                        }`}
+                      >
+                        {p.name}
+                      </span>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Floating Animated Cursor Tags */}
-              <div className="animate-cursor-1 absolute top-16 left-10 flex items-start gap-1">
-                <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 -mt-1" aria-hidden="true">
-                  <path d="M2 1 L14 7 L8 9 L6 15 Z" fill="#181A1D" />
-                </svg>
-                <span className="rounded-full bg-[#2CE574] text-[#0D2616] px-3 py-1 text-[11px] font-bold shadow-md">
-                  Devfolio: ETHIndia live!
-                </span>
-              </div>
-
-              <div className="animate-cursor-2 absolute top-36 right-6 flex items-start gap-1">
-                <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 -mt-1" aria-hidden="true">
-                  <path d="M2 1 L14 7 L8 9 L6 15 Z" fill="#181A1D" />
-                </svg>
-                <span className="rounded-full bg-[#4285F4] text-white px-3 py-1 text-[11px] font-bold shadow-md">
-                  Unstop: SIH 2026 open
-                </span>
-              </div>
-
-              <div className="animate-cursor-3 absolute bottom-12 left-12 flex items-start gap-1">
-                <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 -mt-1" aria-hidden="true">
-                  <path d="M2 1 L14 7 L8 9 L6 15 Z" fill="#181A1D" />
-                </svg>
-                <span className="rounded-full bg-[#FF6B6B] text-white px-3 py-1 text-[11px] font-bold shadow-md">
-                  Devpost: +$100k added
-                </span>
+              {/* Animated Incoming Hackathon Drops */}
+              <div className="space-y-2 my-auto pt-2">
+                {[0, 1, 2].map((offset) => {
+                  const item = RADAR_DROPS[(scanIdx + offset) % RADAR_DROPS.length];
+                  const isNewest = offset === 0;
+                  return (
+                    <div
+                      key={`${item.title}-${offset}`}
+                      className={`rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition-all duration-300 ${
+                        isNewest
+                          ? 'bg-[#181A1D] text-white shadow-md scale-[1.02]'
+                          : 'bg-[#F8F9FA] border border-[#E3E5E8] text-[#111315]'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          {isNewest && (
+                            <span className="text-[8px] font-mono-tech font-bold px-1.5 py-0.5 rounded bg-[#2CE574] text-[#0D2616]">
+                              NEW
+                            </span>
+                          )}
+                          <span className="text-xs font-bold truncate">{item.title}</span>
+                        </div>
+                        <div
+                          className={`text-[10px] mt-0.5 ${
+                            isNewest ? 'text-zinc-400' : 'text-[#5F6368]'
+                          }`}
+                        >
+                          {item.src}
+                        </div>
+                      </div>
+                      <span
+                        className={`shrink-0 text-[10px] font-mono-tech font-bold ${
+                          isNewest ? 'text-[#2CE574]' : 'text-[#111315]'
+                        }`}
+                      >
+                        {item.prize}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
