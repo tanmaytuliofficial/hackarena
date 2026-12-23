@@ -8,16 +8,79 @@ interface KineticPuttyHeroProps {
   onHackLabClick: () => void;
 }
 
-const PUTTY_PALETTE = [
-  { color: '#9B7BFF', badgeBg: '#EDE9FE', badgeText: '#5B21B6', tag: 'Devfolio' },
-  { color: '#2CE574', badgeBg: '#DCFCE7', badgeText: '#065F46', tag: 'Unstop' },
-  { color: '#FF6B9D', badgeBg: '#FCE7F3', badgeText: '#9D174D', tag: 'Devpost' },
-  { color: '#4285F4', badgeBg: '#DBEAFE', badgeText: '#1E40AF', tag: 'Codeforces' },
-  { color: '#FBBF24', badgeBg: '#FEF3C7', badgeText: '#92400E', tag: 'India First' },
-  { color: '#34D399', badgeBg: '#D1FAE5', badgeText: '#065F46', tag: 'Hourly' },
-  { color: '#F97316', badgeBg: '#FFEDD5', badgeText: '#9A3412', tag: 'HackerEarth' },
-  { color: '#A78BFA', badgeBg: '#F3E8FF', badgeText: '#6B21A8', tag: 'MLH' },
-  { color: '#EC4899', badgeBg: '#FCE7F3', badgeText: '#9D174D', tag: 'HackLab' },
+const PUTTY_STYLES = [
+  {
+    color: '#FF5A6E',
+    fontFamily: "'Playfair Display', Georgia, serif",
+    fontStyle: 'italic',
+    badgeBg: '#FEF08A',
+    badgeText: '#854D0E',
+    tag: 'Devfolio',
+  },
+  {
+    color: '#2CE574',
+    fontFamily: "'Silkscreen', monospace",
+    fontStyle: 'normal',
+    badgeBg: '#DCFCE7',
+    badgeText: '#065F46',
+    tag: 'Unstop',
+  },
+  {
+    color: '#9B7BFF',
+    fontFamily: "'Pacifico', cursive",
+    fontStyle: 'normal',
+    badgeBg: '#EDE9FE',
+    badgeText: '#5B21B6',
+    tag: 'Devpost',
+  },
+  {
+    color: '#4285F4',
+    fontFamily: "'Syne', sans-serif",
+    fontStyle: 'normal',
+    badgeBg: '#DBEAFE',
+    badgeText: '#1E40AF',
+    tag: 'Codeforces',
+  },
+  {
+    color: '#F59E0B',
+    fontFamily: "'Righteous', sans-serif",
+    fontStyle: 'normal',
+    badgeBg: '#FEF3C7',
+    badgeText: '#92400E',
+    tag: 'India First',
+  },
+  {
+    color: '#EC4899',
+    fontFamily: "'Playfair Display', Georgia, serif",
+    fontStyle: 'italic',
+    badgeBg: '#FCE7F3',
+    badgeText: '#9D174D',
+    tag: 'Hourly',
+  },
+  {
+    color: '#10B981',
+    fontFamily: "'JetBrains Mono', monospace",
+    fontStyle: 'normal',
+    badgeBg: '#D1FAE5',
+    badgeText: '#065F46',
+    tag: 'HackerEarth',
+  },
+  {
+    color: '#F97316',
+    fontFamily: "'Bebas Neue', sans-serif",
+    fontStyle: 'normal',
+    badgeBg: '#FFEDD5',
+    badgeText: '#9A3412',
+    tag: 'MLH',
+  },
+  {
+    color: '#6366F1',
+    fontFamily: "'Pacifico', cursive",
+    fontStyle: 'normal',
+    badgeBg: '#E0E7FF',
+    badgeText: '#3730A3',
+    tag: 'HackLab',
+  },
 ];
 
 const LINE_1 = 'HACK'.split('');
@@ -29,47 +92,57 @@ export const KineticPuttyHero: React.FC<KineticPuttyHeroProps> = ({
   onHackLabClick,
 }) => {
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
-  const [activeTag, setActiveTag] = useState<number>(0);
 
   const renderLetter = (char: string, idx: number, rowOffset: number) => {
     const key = `${rowOffset}-${idx}`;
-    const palette = PUTTY_PALETTE[(idx + rowOffset * 4) % PUTTY_PALETTE.length];
+    const styleIdx = (idx + rowOffset * 4) % PUTTY_STYLES.length;
+    const putty = PUTTY_STYLES[styleIdx];
     const isHovered = hoveredKey === key;
-    const isFeaturedR = rowOffset === 1 && idx === 0 && hoveredKey === null;
-    const tilt = (idx + rowOffset) % 2 === 0 ? -9 : 9;
+    const isDefaultAccent = rowOffset === 0 && idx === 1 && hoveredKey === null;
+    const activeStyle = isHovered ? putty : isDefaultAccent ? PUTTY_STYLES[0] : null;
+    const tilt = (idx + rowOffset) % 2 === 0 ? -8 : 8;
 
     return (
       <span
         key={key}
-        onMouseEnter={() => {
-          setHoveredKey(key);
-          setActiveTag((idx + rowOffset * 4) % PUTTY_PALETTE.length);
-        }}
+        onMouseEnter={() => setHoveredKey(key)}
         onMouseLeave={() => setHoveredKey(null)}
         style={{
-          color: isHovered
-            ? palette.color
-            : isFeaturedR
-              ? '#9B7BFF'
-              : '#181A1D',
+          color: activeStyle ? activeStyle.color : '#181A1D',
+          fontFamily: activeStyle ? activeStyle.fontFamily : "'Plus Jakarta Sans', sans-serif",
+          fontStyle: activeStyle ? activeStyle.fontStyle : 'normal',
           transform: isHovered
-            ? `translateY(-14px) rotate(${tilt}deg) scale(1.16)`
-            : isFeaturedR
-              ? 'translateY(-4px) rotate(-6deg) scale(1.04)'
+            ? `translateY(-14px) rotate(${tilt}deg) scale(1.14)`
+            : isDefaultAccent
+              ? 'translateY(-4px) rotate(-5deg) scale(1.04)'
               : 'translateY(0) rotate(0deg) scale(1)',
         }}
-        className="relative inline-block cursor-pointer select-none transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] px-0.5 sm:px-1"
+        className="relative inline-flex items-center justify-center min-w-[0.72em] cursor-pointer select-none transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] px-0.5 sm:px-1"
       >
         {char}
-        {(isHovered || isFeaturedR) && (
-          <span
-            style={{
-              backgroundColor: palette.badgeBg,
-              color: palette.badgeText,
-            }}
-            className="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] sm:text-[11px] font-mono-tech font-bold shadow-sm border border-black/[0.06] tracking-normal"
-          >
-            {PUTTY_PALETTE[isHovered ? activeTag : 0].tag}
+        {activeStyle && (
+          <span className="pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 flex items-start gap-0.5">
+            <svg
+              viewBox="0 0 16 16"
+              className="w-3.5 h-3.5 -mt-1.5 drop-shadow-xs"
+              aria-hidden="true"
+            >
+              <path
+                d="M2 1 L14 7 L8 9 L6 15 Z"
+                fill="#181A1D"
+                stroke="#FFFFFF"
+                strokeWidth="1.2"
+              />
+            </svg>
+            <span
+              style={{
+                backgroundColor: activeStyle.badgeBg,
+                color: activeStyle.badgeText,
+              }}
+              className="whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] sm:text-[11px] font-mono-tech font-bold shadow-sm border border-black/[0.06] tracking-normal"
+            >
+              {activeStyle.tag}
+            </span>
           </span>
         )}
       </span>
@@ -82,18 +155,18 @@ export const KineticPuttyHero: React.FC<KineticPuttyHeroProps> = ({
         {/* Giant Interactive Kinetic Putty Title */}
         <h1
           aria-label="HACK RADAR"
-          className="font-display font-extrabold text-[4.4rem] sm:text-[7.2rem] md:text-[8.6rem] leading-[0.88] tracking-[-0.04em] uppercase"
+          className="font-display font-extrabold text-[4.4rem] sm:text-[7.2rem] md:text-[8.6rem] leading-[0.9] tracking-[-0.04em] uppercase"
         >
           <div className="flex items-center justify-center">
             {LINE_1.map((ch, i) => renderLetter(ch, i, 0))}
           </div>
-          <div className="flex items-center justify-center mt-1 sm:mt-2">
+          <div className="flex items-center justify-center mt-2 sm:mt-3">
             {LINE_2.map((ch, i) => renderLetter(ch, i, 1))}
           </div>
         </h1>
 
-        {/* Subtitle with Mint Highlight Pill (Play with Putty style) */}
-        <p className="mt-10 sm:mt-12 text-base sm:text-xl text-[#3C4043] font-medium max-w-2xl leading-relaxed">
+        {/* Subtitle with Mint Highlight Pill */}
+        <p className="mt-12 sm:mt-14 text-base sm:text-xl text-[#3C4043] font-medium max-w-2xl leading-relaxed">
           Find Your Next Big{' '}
           <span className="inline-block rounded-lg bg-[#D3F9D8] text-[#137333] font-bold px-2.5 py-0.5 mx-0.5">
             opportunity
