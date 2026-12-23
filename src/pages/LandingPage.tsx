@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight,
+  ArrowUpRight,
   Bookmark,
-  ChevronLeft,
-  ChevronRight,
+  Compass,
   Filter,
   RefreshCw,
 } from 'lucide-react';
@@ -16,81 +15,90 @@ import { HackLabMark } from '@/components/HackLabMark';
 import { RadarPhoneMockup } from '@/components/RadarPhoneMockup';
 import { Footer } from '@/components/Footer';
 
-const FEATURE_CARDS = [
+const EXPERIMENTS = [
   {
-    num: '01/03',
-    tag: 'HOURLY RADAR',
+    num: '01',
+    tag: 'HOURLY AGGREGATION',
     icon: RefreshCw,
-    title: 'Auto-refreshed every 60 minutes.',
-    body: 'Aggregates live hackathons, coding competitions, and tech events across major platforms without stale links.',
-    metricLabel: 'CADENCE',
-    metric: '1-Hour Sync',
+    tint: 'bg-[#E8F0FE] text-[#1967D2]',
+    title: 'Fresh every 60 minutes.',
+    body: 'Pulls live hackathons, coding rounds, and developer summits from Devpost, Unstop, Devfolio, HackerEarth, and Codeforces automatically.',
+    footer: '68+ active listings',
   },
   {
-    num: '02/03',
-    tag: 'SMART FILTERS',
+    num: '02',
+    tag: 'INDIA FIRST FILTERING',
     icon: Filter,
-    title: 'Search & slice every platform at once.',
-    body: 'Filter by India First, Online/In-Person/Hybrid, theme (AI, Web3, FinTech, Cloud), prize pool, or deadline.',
-    metricLabel: 'COVERAGE',
-    metric: '7+ Sources',
+    tint: 'bg-[#FEF7E0] text-[#B06000]',
+    title: 'Slice every platform in one search.',
+    body: 'Filter by India First, Online, In-Person, Hybrid, prize pool, or domain theme — AI & ML, Web3, FinTech, Cloud, or Competitive Programming.',
+    footer: 'Zero tab switching',
   },
   {
-    num: '03/03',
+    num: '03',
     tag: 'SQUAD TRACKER',
     icon: Bookmark,
-    title: 'Track, import CSV & export to calendar.',
-    body: 'Mark events as Interested, Registered, Building, or Submitted, upload custom CSVs, and download .ics invites.',
-    metricLabel: 'IDENTITY',
-    metric: 'HackLab SSO',
+    tint: 'bg-[#E6F4EA] text-[#137333]',
+    title: 'Track, import CSV, export to calendar.',
+    body: 'Save events as Interested, Registered, Building, or Submitted. Upload your college fest CSVs and download .ics invites in one click.',
+    footer: 'Synced with HackLab',
   },
 ];
 
 export const LandingPage: React.FC = () => {
   const { user, signInWithHackLab } = useAuth();
   const navigate = useNavigate();
-  const [activeCard, setActiveCard] = useState(0);
 
   return (
-    <div className="min-h-screen bg-[#090708] text-[#F5F7F8] flex flex-col relative overflow-x-hidden">
-      {/* Ambient crimson-amber glow */}
-      <div
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full opacity-25 blur-[140px]"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(245,158,11,0.45) 0%, rgba(220,38,38,0.2) 55%, transparent 75%)',
-        }}
-      />
-
-      {/* Top Nav */}
-      <header className="relative z-10 border-b border-white/[0.07] bg-[#090708]/80 backdrop-blur-md">
+    <div className="min-h-screen bg-[#F8F9FA] text-[#111315] flex flex-col">
+      {/* Google Labs Style Sticky Header */}
+      <header className="sticky top-0 z-30 border-b border-[#E3E5E8] bg-white/90 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <HackRadarLogo />
+          <Link to="/" className="hover:opacity-90 transition-opacity">
+            <HackRadarLogo size="sm" tone="light" />
+          </Link>
+
+          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-[#5F6368]">
+            <a href="#features" className="hover:text-[#111315] transition-colors">
+              Features
+            </a>
+            <Link to="/ad-request" className="hover:text-[#111315] transition-colors">
+              Advertise
+            </Link>
+            <a
+              href="https://hacklab-5tg.pages.dev"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-[#111315] transition-colors"
+            >
+              HackLab
+            </a>
+          </nav>
 
           <div className="flex items-center gap-2.5">
             {user ? (
               <button
                 type="button"
                 onClick={() => navigate('/dashboard')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1A0808] text-xs font-bold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 <span>Open Dashboard</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             ) : (
               <>
                 <Link
                   to="/auth"
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-colors"
+                  className="px-3.5 py-2 rounded-full text-xs font-medium text-[#5F6368] hover:text-[#111315] hover:bg-[#F1F3F4] transition-colors"
                 >
-                  Log In
+                  Log in
                 </Link>
                 <Link
                   to="/auth"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1A0808] text-xs font-bold transition-all"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-xs font-semibold transition-colors"
                 >
                   <span>Launch Radar</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </>
             )}
@@ -98,134 +106,108 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Hero */}
-      <main className="relative z-10 flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16 space-y-16">
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-20 space-y-20">
+        {/* Editorial Hero */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.05]">
-              Find Your Next Big{' '}
-              <span className="text-[#D9A85B]">opportunity with Hackradar.</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E3E5E8] text-[11px] font-mono-tech text-[#5F6368] shadow-2xs">
+              <Compass className="w-3.5 h-3.5 text-[#1A73E8]" />
+              <span>HACKLAB DISCOVERY EXPERIMENT</span>
+            </div>
+
+            <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.03em] leading-[1.04] text-[#111315]">
+              Find Your Next Big opportunity with{' '}
+              <span className="text-[#1A73E8]">Hackradar.</span>
             </h1>
 
-            <p className="text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed">
-              Stop checking 10 tabs. HackRadar scans Devpost, Unstop, Devfolio, HackerEarth, Codeforces, MLH &amp; tech communities every hour — categorized, searchable, and synced with your HackLab account.
+            <p className="text-base sm:text-lg text-[#5F6368] max-w-xl leading-relaxed">
+              Every hackathon, coding competition, and developer event across Devpost, Unstop, Devfolio, HackerEarth, and Codeforces — refreshed hourly in one clean workspace.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => navigate(user ? '/dashboard' : '/auth')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1A0808] text-sm font-bold shadow-[0_0_28px_rgba(251,191,36,0.25)] transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-sm font-semibold transition-all cursor-pointer"
               >
-                <span>{user ? 'Go to Dashboard' : 'Get Started Free'}</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{user ? 'Go to Dashboard' : 'Explore Hackradar'}</span>
+                <ArrowUpRight className="w-4 h-4" />
               </button>
 
               {!user && (
                 <button
                   type="button"
                   onClick={signInWithHackLab}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-white text-sm font-semibold transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-white hover:bg-[#F1F3F4] border border-[#DADCE0] text-[#111315] text-sm font-semibold transition-all cursor-pointer"
                 >
-                  <HackLabMark className="w-4 h-4 shrink-0" />
+                  <span className="w-5 h-5 rounded-md bg-[#111315] flex items-center justify-center p-0.5">
+                    <HackLabMark className="w-full h-full" />
+                  </span>
                   <span>Continue with HackLab</span>
                 </button>
               )}
             </div>
           </div>
 
-          {/* Right Live Hackathon Notification Phone Mockup */}
           <div className="lg:col-span-5">
             <RadarPhoneMockup />
           </div>
         </section>
 
-        {/* 3-Card Overlapping Spotlight Carousel (Settlr-style) */}
-        <section className="pt-4">
-          <div className="relative mx-auto max-w-4xl h-[340px] flex items-center justify-center">
-            {FEATURE_CARDS.map((card, idx) => {
-              const offset =
-                (idx - activeCard + FEATURE_CARDS.length) % FEATURE_CARDS.length;
-              const isCenter = offset === 0;
-              const isRight = offset === 1;
-              const Icon = card.icon;
+        {/* Google Labs Bento Grid */}
+        <section id="features" className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-mono-tech uppercase tracking-[0.16em] text-[#5F6368]">
+                HOW IT WORKS
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[#111315] mt-1">
+                Built for builders, not tab hoarders.
+              </h2>
+            </div>
+          </div>
 
-              const positionClass = isCenter
-                ? 'translate-x-0 scale-100 opacity-100 z-20 bg-[#14100D] border-[#D9A85B]/45 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.95),0_0_38px_rgba(217,168,91,0.14)]'
-                : isRight
-                  ? 'translate-x-[38%] sm:translate-x-[52%] scale-90 opacity-30 z-10 bg-[#0E0B09] border-white/[0.06] hover:opacity-55'
-                  : '-translate-x-[38%] sm:-translate-x-[52%] scale-90 opacity-30 z-10 bg-[#0E0B09] border-white/[0.06] hover:opacity-55';
-
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {EXPERIMENTS.map((item) => {
+              const Icon = item.icon;
               return (
-                <button
-                  key={card.num}
-                  type="button"
-                  onClick={() => setActiveCard(idx)}
-                  className={`absolute w-[88%] sm:w-[400px] text-left rounded-3xl p-7 transition-all duration-500 ease-out cursor-pointer border ${positionClass}`}
+                <div
+                  key={item.num}
+                  className="rounded-[24px] border border-[#E3E5E8] bg-white p-7 flex flex-col justify-between gap-6 hover:-translate-y-0.5 hover:shadow-[0_14px_36px_-14px_rgba(17,19,21,0.1)] transition-all duration-200"
                 >
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="h-10 w-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[#D9A85B]">
-                      <Icon className="h-5 w-5" />
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${item.tint}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className="text-[11px] font-mono-tech text-[#80868B]">
+                        {item.num}
+                      </span>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-semibold tracking-wider uppercase border border-white/[0.1] bg-white/[0.03] text-zinc-400">
-                      {card.tag}
-                    </span>
-                  </div>
 
-                  <h3 className="text-xl font-bold tracking-tight leading-snug text-white">
-                    {card.title}
-                  </h3>
-                  <p className="mt-3 text-xs text-zinc-400 leading-relaxed">
-                    {card.body}
-                  </p>
-
-                  <div className="mt-8 pt-4 border-t border-white/[0.06] flex items-end justify-between">
                     <div>
-                      <div className="text-[10px] font-mono-tech uppercase tracking-wider text-zinc-500">
-                        {card.metricLabel}
-                      </div>
-                      <div className="text-base font-bold font-mono-tech text-[#F7DC9C] mt-0.5">
-                        {card.metric}
-                      </div>
+                      <span className="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#5F6368]">
+                        {item.tag}
+                      </span>
+                      <h3 className="text-lg font-display font-bold text-[#111315] mt-1 leading-snug">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#5F6368] mt-2 leading-relaxed">
+                        {item.body}
+                      </p>
                     </div>
-                    <span className="text-xs font-mono-tech text-zinc-500">
-                      {card.num}
-                    </span>
                   </div>
-                </button>
+
+                  <div className="pt-4 border-t border-[#F1F3F4] text-xs font-mono-tech font-medium text-[#111315]">
+                    {item.footer}
+                  </div>
+                </div>
               );
             })}
           </div>
-
-          {/* Carousel Controls */}
-          <div className="mt-5 flex items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() =>
-                setActiveCard(
-                  (c) => (c - 1 + FEATURE_CARDS.length) % FEATURE_CARDS.length
-                )
-              }
-              aria-label="Previous card"
-              className="h-9 w-9 rounded-full border border-white/[0.1] bg-[#14100D] flex items-center justify-center text-zinc-400 hover:text-white hover:border-[#D9A85B]/40 transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <span className="text-xs font-mono-tech text-zinc-400">
-              0{activeCard + 1} / 0{FEATURE_CARDS.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => setActiveCard((c) => (c + 1) % FEATURE_CARDS.length)}
-              aria-label="Next card"
-              className="h-9 w-9 rounded-full border border-white/[0.1] bg-[#14100D] flex items-center justify-center text-zinc-400 hover:text-white hover:border-[#D9A85B]/40 transition-colors cursor-pointer"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
         </section>
 
-        {/* Sponsored / Google AdSense Slot below the cards */}
+        {/* Clean Partner / Ad Placement */}
         <section>
           <GoogleAdSlot variant="banner" fallbackAd={BANNER_ADS[0]} />
         </section>

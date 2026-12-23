@@ -56,7 +56,7 @@ export const AddEventModal: React.FC<AddEventModalProps> = ({
       prizePool: prizePool.trim() || null,
       participantsCount: null,
       url: url.trim() || 'https://hacklab-5tg.pages.dev',
-      description: `Added manually to your HackRadar tracker.`,
+      description: 'Added manually to your HackRadar tracker.',
       isCustom: true,
     };
 
@@ -79,16 +79,16 @@ export const AddEventModal: React.FC<AddEventModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-amber-500/25 bg-[#120C0D] p-6 shadow-2xl space-y-5">
+    <div className="fixed inset-0 z-50 bg-[#111315]/40 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="w-full max-w-lg rounded-[28px] border border-[#E3E5E8] bg-white p-6 shadow-2xl space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-white">
+          <h2 className="text-lg font-display font-bold text-[#111315]">
             {mode === 'csv' ? 'Upload CSV to HackRadar' : 'Add Custom Hackathon / Event'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 cursor-pointer"
+            className="p-1.5 rounded-full text-[#5F6368] hover:text-[#111315] hover:bg-[#F1F3F4] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -96,39 +96,41 @@ export const AddEventModal: React.FC<AddEventModalProps> = ({
 
         {mode === 'csv' ? (
           <div className="space-y-4">
-            <p className="text-xs text-zinc-400 leading-relaxed">
+            <p className="text-xs text-[#5F6368] leading-relaxed">
               Import hackathons, competitions, or college tech events from a CSV file. Include columns like{' '}
-              <code className="text-amber-300">title, organizer, category, mode, location, deadline, prize, url, themes</code>.
+              <code className="font-mono-tech text-[#111315] bg-[#F1F3F4] px-1.5 py-0.5 rounded">
+                title, organizer, category, mode, location, deadline, prize, url, themes
+              </code>.
             </p>
-            <label className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-amber-500/35 bg-amber-500/[0.04] p-8 cursor-pointer hover:bg-amber-500/[0.08] transition-colors">
-              <Upload className="w-7 h-7 text-amber-400" />
-              <span className="text-xs font-semibold text-amber-200">
+            <label className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#DADCE0] bg-[#F8F9FA] p-8 cursor-pointer hover:border-[#1A73E8] hover:bg-[#E8F0FE]/30 transition-colors">
+              <Upload className="w-7 h-7 text-[#1A73E8]" />
+              <span className="text-xs font-semibold text-[#111315]">
                 Click to choose a .csv file
               </span>
               <input type="file" accept=".csv,text/csv" className="hidden" onChange={handleCsvFile} />
             </label>
-            {csvError && <p className="text-xs text-red-400">{csvError}</p>}
+            {csvError && <p className="text-xs text-[#C5221F]">{csvError}</p>}
           </div>
         ) : (
           <form onSubmit={handleCreate} className="space-y-3.5">
             <div>
-              <label className="block text-[11px] font-medium text-zinc-300 mb-1">Title *</label>
+              <label className="block text-[11px] font-medium text-[#5F6368] mb-1">Title *</label>
               <input
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. HackLab Buildathon 2026"
-                className="w-full rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                className="w-full rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3 py-2 text-xs text-[#111315] focus:outline-none focus:border-[#1A73E8]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-medium text-zinc-300 mb-1">Category</label>
+                <label className="block text-[11px] font-medium text-[#5F6368] mb-1">Category</label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as EventCategory)}
-                  className="w-full rounded-xl bg-[#1A1113] border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3 py-2 text-xs text-[#111315] focus:outline-none focus:border-[#1A73E8]"
                 >
                   <option value="Hackathon">Hackathon</option>
                   <option value="Competition">Competition</option>
@@ -136,11 +138,11 @@ export const AddEventModal: React.FC<AddEventModalProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-zinc-300 mb-1">Mode</label>
+                <label className="block text-[11px] font-medium text-[#5F6368] mb-1">Mode</label>
                 <select
                   value={eventMode}
                   onChange={(e) => setEventMode(e.target.value as EventMode)}
-                  className="w-full rounded-xl bg-[#1A1113] border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3 py-2 text-xs text-[#111315] focus:outline-none focus:border-[#1A73E8]"
                 >
                   <option value="Online">Online</option>
                   <option value="In-Person">In-Person</option>
@@ -151,64 +153,64 @@ export const AddEventModal: React.FC<AddEventModalProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-medium text-zinc-300 mb-1">Organizer</label>
+                <label className="block text-[11px] font-medium text-[#5F6368] mb-1">Organizer</label>
                 <input
                   value={organizer}
                   onChange={(e) => setOrganizer(e.target.value)}
                   placeholder="HackLab / College / Org"
-                  className="w-full rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3 py-2 text-xs text-[#111315] focus:outline-none focus:border-[#1A73E8]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-zinc-300 mb-1">Location</label>
+                <label className="block text-[11px] font-medium text-[#5F6368] mb-1">Location</label>
                 <input
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="Delhi NCR / Online"
-                  className="w-full rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3 py-2 text-xs text-[#111315] focus:outline-none focus:border-[#1A73E8]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-medium text-zinc-300 mb-1">Deadline / Date</label>
+                <label className="block text-[11px] font-medium text-[#5F6368] mb-1">Deadline / Date</label>
                 <input
                   value={deadline}
                   onChange={(e) => setDeadline(e.target.value)}
                   placeholder="e.g. Dec 28, 2026"
-                  className="w-full rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3 py-2 text-xs text-[#111315] focus:outline-none focus:border-[#1A73E8]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-zinc-300 mb-1">Prize Pool</label>
+                <label className="block text-[11px] font-medium text-[#5F6368] mb-1">Prize Pool</label>
                 <input
                   value={prizePool}
                   onChange={(e) => setPrizePool(e.target.value)}
                   placeholder="e.g. ₹1,00,000"
-                  className="w-full rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3 py-2 text-xs text-[#111315] focus:outline-none focus:border-[#1A73E8]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-zinc-300 mb-1">Themes (comma separated)</label>
+              <label className="block text-[11px] font-medium text-[#5F6368] mb-1">Themes (comma separated)</label>
               <input
                 value={themesInput}
                 onChange={(e) => setThemesInput(e.target.value)}
                 placeholder="AI & ML, Web3 & Blockchain"
-                className="w-full rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                className="w-full rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3 py-2 text-xs text-[#111315] focus:outline-none focus:border-[#1A73E8]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-zinc-300 mb-1">Event URL</label>
+              <label className="block text-[11px] font-medium text-[#5F6368] mb-1">Event URL</label>
               <input
                 type="url"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://..."
-                className="w-full rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                className="w-full rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3 py-2 text-xs text-[#111315] focus:outline-none focus:border-[#1A73E8]"
               />
             </div>
 
@@ -216,13 +218,13 @@ export const AddEventModal: React.FC<AddEventModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold text-zinc-200 hover:bg-white/15 cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#F1F3F4] text-xs font-semibold text-[#5F6368] hover:text-[#111315] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1A0808] text-xs font-bold cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-xs font-semibold cursor-pointer"
               >
                 Add to Radar
               </button>

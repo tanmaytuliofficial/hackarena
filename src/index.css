@@ -3,14 +3,18 @@
 @layer base {
   :root {
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-display: 'Bebas Neue', 'Inter', sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #090708;
-    color: #f5f7f8;
+    background-color: #f8f9fa;
+    color: #111315;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
   }
 }
 
@@ -20,32 +24,4 @@
 
 .font-mono-tech {
   font-family: var(--font-mono);
-}
-
-@keyframes radar-sweep {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes radar-pulse {
-  0%, 100% {
-    opacity: 0.35;
-    transform: scale(0.97);
-  }
-  50% {
-    opacity: 0.75;
-    transform: scale(1.02);
-  }
-}
-
-.animate-radar-sweep {
-  animation: radar-sweep 8s linear infinite;
-}
-
-.animate-radar-pulse {
-  animation: radar-pulse 3.6s ease-in-out infinite;
 }

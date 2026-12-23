@@ -11,10 +11,10 @@ function GithubIcon() {
   );
 }
 
-function TwitterIcon() {
+function InstagramIcon() {
   return (
     <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
-      <path d="M18.9 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H2.33l7.73-8.84L1.91 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.75 4.13H5.78l11.96 15.64Z" />
+      <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z" />
     </svg>
   );
 }
@@ -27,50 +27,33 @@ function LinkedinIcon() {
   );
 }
 
-function InstagramIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
-      <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z" />
-    </svg>
-  );
-}
-
 export const Footer: React.FC = () => {
   return (
-    <footer className="relative z-10 border-t border-white/[0.08] bg-[#060506] text-zinc-400">
+    <footer className="border-t border-[#E3E5E8] bg-white text-[#5F6368]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-14">
         <div className="flex flex-col md:flex-row justify-between gap-10">
           {/* Left Brand + Bio + Socials */}
-          <div className="max-w-sm space-y-5">
-            <HackRadarLogo size="md" />
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+          <div className="max-w-sm space-y-4">
+            <HackRadarLogo size="md" tone="light" />
+            <p className="text-xs sm:text-sm text-[#5F6368] leading-relaxed">
               Find Your Next Big opportunity with Hackradar. An hourly live discovery radar for hackathons, competitions, and tech events built by HackLab.
             </p>
-            <div className="flex items-center gap-2.5 pt-1">
+            <div className="flex items-center gap-2 pt-1">
               <a
                 href="https://github.com/tanmaytuliofficial/hackarena"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub"
-                className="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-[#D9A85B]/40 flex items-center justify-center text-zinc-400 hover:text-white transition-all"
+                className="w-9 h-9 rounded-full border border-[#E3E5E8] bg-[#F8F9FA] hover:bg-[#111315] hover:border-[#111315] flex items-center justify-center text-[#5F6368] hover:text-white transition-all"
               >
                 <GithubIcon />
-              </a>
-              <a
-                href="https://hacklab-5tg.pages.dev"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="X / Twitter"
-                className="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-[#D9A85B]/40 flex items-center justify-center text-zinc-400 hover:text-white transition-all"
-              >
-                <TwitterIcon />
               </a>
               <a
                 href="https://www.instagram.com/teamhacklab/"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
-                className="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-[#D9A85B]/40 flex items-center justify-center text-zinc-400 hover:text-white transition-all"
+                className="w-9 h-9 rounded-full border border-[#E3E5E8] bg-[#F8F9FA] hover:bg-[#111315] hover:border-[#111315] flex items-center justify-center text-[#5F6368] hover:text-white transition-all"
               >
                 <InstagramIcon />
               </a>
@@ -79,33 +62,33 @@ export const Footer: React.FC = () => {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="LinkedIn"
-                className="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-[#D9A85B]/40 flex items-center justify-center text-zinc-400 hover:text-white transition-all"
+                className="w-9 h-9 rounded-full border border-[#E3E5E8] bg-[#F8F9FA] hover:bg-[#111315] hover:border-[#111315] flex items-center justify-center text-[#5F6368] hover:text-white transition-all"
               >
                 <LinkedinIcon />
               </a>
-              <a
-                href="mailto:sponsors@hacklab.dev?subject=HackRadar%20Inquiry"
-                aria-label="Contact"
-                className="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-[#D9A85B]/40 flex items-center justify-center text-zinc-400 hover:text-white transition-all"
+              <Link
+                to="/ad-request"
+                aria-label="Contact & Ads"
+                className="w-9 h-9 rounded-full border border-[#E3E5E8] bg-[#F8F9FA] hover:bg-[#111315] hover:border-[#111315] flex items-center justify-center text-[#5F6368] hover:text-white transition-all"
               >
                 <Send className="w-4 h-4" />
-              </a>
+              </Link>
             </div>
           </div>
 
           {/* Right Platform Links */}
           <div className="md:text-right space-y-3">
-            <div className="text-[11px] font-mono-tech uppercase tracking-[0.18em] text-zinc-500">
+            <div className="text-[11px] font-mono-tech uppercase tracking-[0.16em] text-[#80868B]">
               PLATFORM
             </div>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
-                <Link to="/dashboard" className="hover:text-white transition-colors">
+                <Link to="/dashboard" className="hover:text-[#111315] transition-colors">
                   Live Radar Dashboard
                 </Link>
               </li>
               <li>
-                <Link to="/auth" className="hover:text-white transition-colors">
+                <Link to="/auth" className="hover:text-[#111315] transition-colors">
                   Log In / HackLab SSO
                 </Link>
               </li>
@@ -114,7 +97,7 @@ export const Footer: React.FC = () => {
                   href="https://hacklab-5tg.pages.dev"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#111315] transition-colors"
                 >
                   HackLab Portal
                 </a>
@@ -124,25 +107,15 @@ export const Footer: React.FC = () => {
                   href="https://settlr-b2l.pages.dev"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#111315] transition-colors"
                 >
                   SETTLR by HackLab
                 </a>
               </li>
               <li>
-                <a
-                  href="https://hacklab-5tg.pages.dev/apps"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-white transition-colors"
-                >
-                  HackLab Apps
-                </a>
-              </li>
-              <li>
                 <Link
                   to="/ad-request"
-                  className="text-zinc-200 font-semibold hover:text-[#D9A85B] transition-colors"
+                  className="text-[#111315] font-semibold hover:text-[#1A73E8] transition-colors"
                 >
                   Ad Request &amp; Sponsors
                 </Link>
@@ -152,8 +125,9 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Copyright */}
-        <div className="mt-10 pt-6 border-t border-white/[0.06] text-xs text-zinc-500">
-          © {new Date().getFullYear()} Hackradar by HackLab Community. All rights reserved.
+        <div className="mt-10 pt-6 border-t border-[#E3E5E8] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#80868B]">
+          <span>© {new Date().getFullYear()} Hackradar by HackLab Community. All rights reserved.</span>
+          <span className="font-mono-tech text-[11px]">hackradar.com</span>
         </div>
       </div>
     </footer>

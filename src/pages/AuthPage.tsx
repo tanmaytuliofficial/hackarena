@@ -85,71 +85,64 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090708] text-[#F5F7F8] grid grid-cols-1 lg:grid-cols-2">
-      {/* Left Brand Panel */}
-      <div className="relative hidden lg:flex flex-col justify-between p-10 border-r border-white/[0.06] overflow-hidden bg-gradient-to-br from-[#1B0708] via-[#0D0708] to-[#090708]">
-        <div
-          className="pointer-events-none absolute -top-32 -left-32 w-[560px] h-[560px] rounded-full opacity-25 blur-[140px]"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(245,158,11,0.45) 0%, rgba(220,38,38,0.15) 55%, transparent 75%)',
-          }}
-        />
-
-        <div className="relative z-10 flex items-center justify-between">
-          <HackRadarLogo size="md" />
-
+    <div className="min-h-screen bg-[#F8F9FA] text-[#111315] grid grid-cols-1 lg:grid-cols-2">
+      {/* Left Editorial Brand Panel */}
+      <div className="hidden lg:flex flex-col justify-between p-12 border-r border-[#E3E5E8] bg-white">
+        <div className="flex items-center justify-between">
+          <HackRadarLogo size="md" tone="light" />
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/[0.1] bg-white/[0.03] text-xs font-medium text-zinc-300 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#E3E5E8] bg-[#F8F9FA] text-xs font-medium text-[#5F6368] hover:text-[#111315] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Radar
+            Back to Home
           </Link>
         </div>
 
-        <div className="relative z-10 max-w-md">
-          <h1 className="text-5xl font-extrabold tracking-tight leading-[1.08]">
-            Find Your Next Big
-            <br />
-            <span className="text-[#D9A85B] italic">opportunity with Hackradar.</span>
+        <div className="max-w-md space-y-4">
+          <span className="inline-block text-[11px] font-mono-tech uppercase tracking-[0.16em] text-[#1A73E8]">
+            HACKLAB ECOSYSTEM
+          </span>
+          <h1 className="font-display text-5xl font-extrabold tracking-[-0.03em] leading-[1.06] text-[#111315]">
+            Find Your Next Big opportunity with{' '}
+            <span className="text-[#1A73E8]">Hackradar.</span>
           </h1>
-          <p className="mt-4 text-base text-zinc-400">
+          <p className="text-base text-[#5F6368] leading-relaxed">
             Hourly hackathon, competition &amp; tech event radar for HackLab squads.
           </p>
         </div>
 
-        <div className="relative z-10 text-xs text-zinc-500">
-          © {new Date().getFullYear()} HackRadar by HackLab
+        <div className="text-xs text-[#80868B]">
+          © {new Date().getFullYear()} Hackradar by HackLab
         </div>
       </div>
 
       {/* Right Form Panel */}
       <div className="flex flex-col justify-center items-center p-6 sm:p-10">
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm rounded-[28px] border border-[#E3E5E8] bg-white p-7 sm:p-8 shadow-[0_16px_44px_-20px_rgba(17,19,21,0.1)]">
           {/* Mobile Header */}
-          <div className="lg:hidden flex items-center justify-between mb-8">
-            <HackRadarLogo size="sm" />
+          <div className="lg:hidden flex items-center justify-between mb-7">
+            <HackRadarLogo size="sm" tone="light" />
             <Link
               to="/"
-              className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-white"
+              className="inline-flex items-center gap-1 text-xs text-[#5F6368] hover:text-[#111315]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back
             </Link>
           </div>
 
-          <h2 className="text-2xl font-bold tracking-tight">
-            {mode === 'login' ? 'Log into HackRadar' : 'Create your account'}
+          <h2 className="text-2xl font-display font-bold tracking-tight text-[#111315]">
+            {mode === 'login' ? 'Log into Hackradar' : 'Create your account'}
           </h2>
-          <p className="text-xs text-zinc-400 mt-1 mb-6">
+          <p className="text-xs text-[#5F6368] mt-1 mb-6">
             {mode === 'login'
               ? 'Enter your credentials or use HackLab SSO to sync your tracker.'
               : 'Join HackLab to save and track hackathons across devices.'}
           </p>
 
           {!isSupabaseConfigured && (
-            <div className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-300 flex items-start gap-2">
+            <div className="mb-4 rounded-2xl border border-[#F9AB00]/40 bg-[#FEF7E0] p-3 text-xs text-[#B06000] flex items-start gap-2">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>
                 Add <code className="font-mono-tech">VITE_SUPABASE_URL</code> and{' '}
@@ -160,19 +153,19 @@ export function AuthPage() {
           )}
 
           {error && (
-            <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400">
+            <div className="mb-4 rounded-2xl border border-[#F28B82] bg-[#FCE8E6] p-3 text-xs text-[#C5221F]">
               {error}
             </div>
           )}
 
           {message && (
-            <div className="mb-5 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.07] p-3.5 flex items-start gap-3">
-              <div className="h-8 w-8 rounded-xl bg-emerald-400/15 flex items-center justify-center text-emerald-400 shrink-0">
+            <div className="mb-5 rounded-2xl border border-[#A8DAB5] bg-[#E6F4EA] p-3.5 flex items-start gap-3">
+              <div className="h-8 w-8 rounded-xl bg-white flex items-center justify-center text-[#137333] shrink-0">
                 <MailCheck className="h-4 w-4" />
               </div>
               <div>
-                <div className="text-xs font-semibold text-white">Check your inbox</div>
-                <div className="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
+                <div className="text-xs font-semibold text-[#137333]">Check your inbox</div>
+                <div className="text-[11px] text-[#137333]/85 mt-0.5 leading-relaxed">
                   {message}
                 </div>
               </div>
@@ -186,7 +179,7 @@ export function AuthPage() {
                 placeholder="Full Name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full h-11 rounded-xl bg-[#140F10] border border-white/[0.08] px-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
+                className="w-full h-11 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3.5 text-sm text-[#111315] placeholder:text-[#80868B] focus:outline-none focus:border-[#1A73E8] focus:bg-white"
                 required
               />
             )}
@@ -196,7 +189,7 @@ export function AuthPage() {
               placeholder="Email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full h-11 rounded-xl bg-[#140F10] border border-white/[0.08] px-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
+              className="w-full h-11 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3.5 text-sm text-[#111315] placeholder:text-[#80868B] focus:outline-none focus:border-[#1A73E8] focus:bg-white"
               required
             />
 
@@ -207,13 +200,13 @@ export function AuthPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 minLength={6}
-                className="w-full h-11 rounded-xl bg-[#140F10] border border-white/[0.08] px-3.5 pr-10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
+                className="w-full h-11 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3.5 pr-10 text-sm text-[#111315] placeholder:text-[#80868B] focus:outline-none focus:border-[#1A73E8] focus:bg-white"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-3.5 text-zinc-400 hover:text-white cursor-pointer"
+                className="absolute right-3 top-3.5 text-[#80868B] hover:text-[#111315] cursor-pointer"
                 aria-label="Toggle password visibility"
               >
                 {showPassword ? (
@@ -227,7 +220,7 @@ export function AuthPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1A0808] text-sm font-bold shadow-[0_0_24px_rgba(251,191,36,0.22)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full h-11 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>{mode === 'login' ? 'Log In' : 'Create Account'}</span>
@@ -236,33 +229,35 @@ export function AuthPage() {
 
           <div className="relative my-5">
             <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-white/[0.08]" />
+              <span className="w-full border-t border-[#E3E5E8]" />
             </div>
             <div className="relative flex justify-center text-[11px] uppercase">
-              <span className="bg-[#090708] px-2.5 text-zinc-400">or</span>
+              <span className="bg-white px-2.5 text-[#80868B]">or</span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={signInWithHackLab}
-            className="w-full h-11 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-sm font-semibold text-white transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full h-11 rounded-full bg-[#F8F9FA] hover:bg-[#F1F3F4] border border-[#DADCE0] text-sm font-semibold text-[#111315] transition-all flex items-center justify-center gap-2.5 cursor-pointer"
           >
-            <HackLabMark className="w-4 h-4 shrink-0" />
+            <span className="w-5 h-5 rounded-md bg-[#111315] flex items-center justify-center p-0.5">
+              <HackLabMark className="w-full h-full" />
+            </span>
             <span>Continue with HackLab</span>
           </button>
 
-          <div className="mt-6 text-center text-xs text-zinc-400">
+          <div className="mt-6 text-center text-xs text-[#5F6368]">
             {mode === 'login' ? (
               <>
-                New to HackRadar?{' '}
+                New to Hackradar?{' '}
                 <button
                   type="button"
                   onClick={() => {
                     setMode('signup');
                     setError(null);
                   }}
-                  className="text-amber-400 hover:underline font-medium cursor-pointer"
+                  className="text-[#1A73E8] hover:underline font-semibold cursor-pointer"
                 >
                   Create an account
                 </button>
@@ -276,7 +271,7 @@ export function AuthPage() {
                     setMode('login');
                     setError(null);
                   }}
-                  className="text-amber-400 hover:underline font-medium cursor-pointer"
+                  className="text-[#1A73E8] hover:underline font-semibold cursor-pointer"
                 >
                   Log in
                 </button>

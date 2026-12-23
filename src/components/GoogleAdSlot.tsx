@@ -66,8 +66,8 @@ export const GoogleAdSlot: React.FC<GoogleAdSlotProps> = ({
     <div
       className={
         variant === 'banner'
-          ? 'rounded-2xl border border-white/10 bg-[#110C0D]/70 p-3 overflow-hidden'
-          : 'rounded-2xl border border-white/10 bg-[#110C0D]/70 p-4 flex items-center justify-center min-h-[240px] overflow-hidden'
+          ? 'rounded-[24px] border border-[#E3E5E8] bg-white p-3 overflow-hidden'
+          : 'rounded-[24px] border border-[#E3E5E8] bg-white p-4 flex items-center justify-center min-h-[240px] overflow-hidden'
       }
     >
       <ins

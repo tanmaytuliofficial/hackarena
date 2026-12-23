@@ -124,17 +124,17 @@ export const AdRequestPage: React.FC = () => {
     : [];
 
   return (
-    <div className="min-h-screen bg-[#090708] text-[#F5F7F8] flex flex-col">
+    <div className="min-h-screen bg-[#F8F9FA] text-[#111315] flex flex-col">
       {/* Header */}
-      <header className="border-b border-white/[0.08] bg-[#090708]/85 backdrop-blur-md">
+      <header className="border-b border-[#E3E5E8] bg-white/90 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="hover:opacity-90 transition-opacity">
-            <HackRadarLogo size="sm" />
+            <HackRadarLogo size="sm" tone="light" />
           </Link>
           <div className="flex items-center gap-2.5">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs text-zinc-300 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8F9FA] hover:bg-[#F1F3F4] border border-[#E3E5E8] text-xs font-medium text-[#5F6368] hover:text-[#111315] transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Home</span>
@@ -144,7 +144,7 @@ export const AdRequestPage: React.FC = () => {
                 href={ADS_PORTAL_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#D9A85B] hover:bg-[#F7DC9C] text-[#140E09] text-xs font-bold transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-xs font-semibold transition-colors"
               >
                 <span>Ads Portal</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -155,34 +155,33 @@ export const AdRequestPage: React.FC = () => {
       </header>
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 flex flex-col items-center justify-center">
-        {/* Separate Advertiser Account Gate OR Campaign Form */}
         {!advertiser ? (
-          <section className="rounded-3xl border border-white/10 bg-[#110C0D]/90 p-6 sm:p-8 w-full max-w-xl space-y-5">
+          <section className="rounded-[28px] border border-[#E3E5E8] bg-white p-7 sm:p-8 w-full max-w-lg shadow-[0_16px_44px_-20px_rgba(17,19,21,0.1)] space-y-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#D9A85B]/15 border border-[#D9A85B]/30 flex items-center justify-center text-[#D9A85B]">
+                <div className="w-10 h-10 rounded-2xl bg-[#E8F0FE] flex items-center justify-center text-[#1967D2]">
                   <Lock className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-white">
+                  <h2 className="text-base font-display font-bold text-[#111315]">
                     {authMode === 'signup'
                       ? 'Create Advertiser Account'
                       : 'Advertiser Sign In'}
                   </h2>
-                  <p className="text-[11px] text-zinc-400">
+                  <p className="text-[11px] text-[#5F6368]">
                     Separate from HackLab member accounts
                   </p>
                 </div>
               </div>
 
-              <div className="flex bg-white/[0.04] p-1 rounded-xl border border-white/10 text-xs">
+              <div className="flex bg-[#F1F3F4] p-1 rounded-full text-xs">
                 <button
                   type="button"
                   onClick={() => setAuthMode('signup')}
-                  className={`px-3 py-1 rounded-lg font-semibold cursor-pointer ${
+                  className={`px-3 py-1 rounded-full font-semibold cursor-pointer transition-colors ${
                     authMode === 'signup'
-                      ? 'bg-[#D9A85B] text-[#140E09]'
-                      : 'text-zinc-400 hover:text-white'
+                      ? 'bg-[#111315] text-white'
+                      : 'text-[#5F6368] hover:text-[#111315]'
                   }`}
                 >
                   Sign Up
@@ -190,10 +189,10 @@ export const AdRequestPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setAuthMode('login')}
-                  className={`px-3 py-1 rounded-lg font-semibold cursor-pointer ${
+                  className={`px-3 py-1 rounded-full font-semibold cursor-pointer transition-colors ${
                     authMode === 'login'
-                      ? 'bg-[#D9A85B] text-[#140E09]'
-                      : 'text-zinc-400 hover:text-white'
+                      ? 'bg-[#111315] text-white'
+                      : 'text-[#5F6368] hover:text-[#111315]'
                   }`}
                 >
                   Log In
@@ -209,14 +208,14 @@ export const AdRequestPage: React.FC = () => {
                     value={authName}
                     onChange={(e) => setAuthName(e.target.value)}
                     placeholder="Full Name *"
-                    className="h-11 rounded-xl bg-black/40 border border-white/10 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#D9A85B]"
+                    className="h-11 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3.5 text-sm text-[#111315] placeholder:text-[#80868B] focus:outline-none focus:border-[#1A73E8] focus:bg-white"
                   />
                   <input
                     required
                     value={authOrg}
                     onChange={(e) => setAuthOrg(e.target.value)}
                     placeholder="Company / Fest Name *"
-                    className="h-11 rounded-xl bg-black/40 border border-white/10 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#D9A85B]"
+                    className="h-11 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3.5 text-sm text-[#111315] placeholder:text-[#80868B] focus:outline-none focus:border-[#1A73E8] focus:bg-white"
                   />
                 </div>
               )}
@@ -227,7 +226,7 @@ export const AdRequestPage: React.FC = () => {
                 value={authEmail}
                 onChange={(e) => setAuthEmail(e.target.value)}
                 placeholder="Advertiser Work Email *"
-                className="w-full h-11 rounded-xl bg-black/40 border border-white/10 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#D9A85B]"
+                className="w-full h-11 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3.5 text-sm text-[#111315] placeholder:text-[#80868B] focus:outline-none focus:border-[#1A73E8] focus:bg-white"
               />
 
               <input
@@ -237,12 +236,12 @@ export const AdRequestPage: React.FC = () => {
                 value={authPassword}
                 onChange={(e) => setAuthPassword(e.target.value)}
                 placeholder="Password (min 6 chars) *"
-                className="w-full h-11 rounded-xl bg-black/40 border border-white/10 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#D9A85B]"
+                className="w-full h-11 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3.5 text-sm text-[#111315] placeholder:text-[#80868B] focus:outline-none focus:border-[#1A73E8] focus:bg-white"
               />
 
               <button
                 type="submit"
-                className="w-full h-11 rounded-xl bg-[#D9A85B] hover:bg-[#F7DC9C] text-[#140E09] text-sm font-bold transition-all cursor-pointer"
+                className="w-full h-11 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-sm font-semibold transition-all cursor-pointer"
               >
                 {authMode === 'signup'
                   ? 'Create Advertiser Account & Continue'
@@ -252,20 +251,19 @@ export const AdRequestPage: React.FC = () => {
           </section>
         ) : (
           <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Campaign Submission Form */}
-            <section className="lg:col-span-7 rounded-3xl border border-white/10 bg-[#110C0D]/90 p-6 sm:p-8">
-              <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-white/[0.08]">
+            <section className="lg:col-span-7 rounded-[28px] border border-[#E3E5E8] bg-white p-6 sm:p-8 shadow-2xs">
+              <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-[#F1F3F4]">
                 <div className="flex items-center gap-2.5">
-                  <Building2 className="w-4 h-4 text-[#D9A85B]" />
+                  <Building2 className="w-4 h-4 text-[#1A73E8]" />
                   <div className="text-xs">
-                    <span className="font-bold text-white">{advertiser.organization}</span>
-                    <span className="text-zinc-400 ml-2">({advertiser.email})</span>
+                    <span className="font-bold text-[#111315]">{advertiser.organization}</span>
+                    <span className="text-[#5F6368] ml-2">({advertiser.email})</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleAdvertiserSignOut}
-                  className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs text-[#5F6368] hover:text-[#111315] cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign out</span>
@@ -274,18 +272,20 @@ export const AdRequestPage: React.FC = () => {
 
               {submitted ? (
                 <div className="py-6 text-center space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
+                  <div className="w-12 h-12 rounded-2xl bg-[#E6F4EA] text-[#137333] flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
-                  <h2 className="text-xl font-bold text-white">Campaign Request Submitted!</h2>
-                  <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
-                    Your <span className="text-[#D9A85B] font-semibold">{submitted.placement}</span> ({submitted.duration}) campaign is now{' '}
-                    <span className="text-white font-semibold">{submitted.status}</span>.
+                  <h2 className="text-xl font-display font-bold text-[#111315]">
+                    Campaign Request Submitted
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#5F6368] max-w-md mx-auto leading-relaxed">
+                    Your <span className="text-[#111315] font-semibold">{submitted.placement}</span> ({submitted.duration}) campaign is now{' '}
+                    <span className="text-[#137333] font-semibold">{submitted.status}</span>.
                   </p>
                   <button
                     type="button"
                     onClick={() => setSubmitted(null)}
-                    className="px-4 py-2 rounded-xl bg-[#D9A85B] text-[#140E09] text-xs font-bold cursor-pointer"
+                    className="px-5 py-2.5 rounded-full bg-[#111315] text-white text-xs font-semibold cursor-pointer"
                   >
                     Submit Another Campaign
                   </button>
@@ -293,19 +293,21 @@ export const AdRequestPage: React.FC = () => {
               ) : (
                 <form onSubmit={handleSubmitCampaign} className="space-y-4">
                   <div className="flex items-center gap-2 mb-1">
-                    <Sparkles className="w-4 h-4 text-[#D9A85B]" />
-                    <h2 className="text-lg font-bold text-white">New Ad Campaign</h2>
+                    <Sparkles className="w-4 h-4 text-[#1A73E8]" />
+                    <h2 className="text-lg font-display font-bold text-[#111315]">
+                      New Ad Campaign
+                    </h2>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[11px] font-medium text-zinc-300 mb-1">
+                      <label className="block text-[11px] font-medium text-[#5F6368] mb-1">
                         Ad Placement
                       </label>
                       <select
                         value={placement}
                         onChange={(e) => setPlacement(e.target.value as AdPlacement)}
-                        className="w-full h-11 rounded-xl bg-[#1A1310] border border-white/10 px-3.5 text-sm text-white focus:outline-none focus:border-[#D9A85B]"
+                        className="w-full h-11 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3.5 text-sm text-[#111315] focus:outline-none focus:border-[#1A73E8]"
                       >
                         <option value="Hero / Grid Banner">Hero / Grid Banner</option>
                         <option value="In-Feed Native Card">In-Feed Native Card</option>
@@ -313,13 +315,13 @@ export const AdRequestPage: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-zinc-300 mb-1">
+                      <label className="block text-[11px] font-medium text-[#5F6368] mb-1">
                         Campaign Duration
                       </label>
                       <select
                         value={duration}
                         onChange={(e) => setDuration(e.target.value)}
-                        className="w-full h-11 rounded-xl bg-[#1A1310] border border-white/10 px-3.5 text-sm text-white focus:outline-none focus:border-[#D9A85B]"
+                        className="w-full h-11 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3.5 text-sm text-[#111315] focus:outline-none focus:border-[#1A73E8]"
                       >
                         <option value="1 Week">1 Week</option>
                         <option value="2 Weeks">2 Weeks</option>
@@ -330,7 +332,7 @@ export const AdRequestPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-medium text-zinc-300 mb-1">
+                    <label className="block text-[11px] font-medium text-[#5F6368] mb-1">
                       Destination URL
                     </label>
                     <input
@@ -339,12 +341,12 @@ export const AdRequestPage: React.FC = () => {
                       value={targetUrl}
                       onChange={(e) => setTargetUrl(e.target.value)}
                       placeholder="https://your-hackathon-or-product.com"
-                      className="w-full h-11 rounded-xl bg-black/40 border border-white/10 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#D9A85B]"
+                      className="w-full h-11 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] px-3.5 text-sm text-[#111315] placeholder:text-[#80868B] focus:outline-none focus:border-[#1A73E8] focus:bg-white"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-medium text-zinc-300 mb-1">
+                    <label className="block text-[11px] font-medium text-[#5F6368] mb-1">
                       Campaign Headline &amp; Notes
                     </label>
                     <textarea
@@ -353,13 +355,13 @@ export const AdRequestPage: React.FC = () => {
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Share your headline, dates, prize pool, or target audience..."
-                      className="w-full rounded-xl bg-black/40 border border-white/10 p-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#D9A85B]"
+                      className="w-full rounded-xl bg-[#F8F9FA] border border-[#DADCE0] p-3.5 text-sm text-[#111315] placeholder:text-[#80868B] focus:outline-none focus:border-[#1A73E8] focus:bg-white"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#D9A85B] hover:bg-[#F7DC9C] text-[#140E09] text-sm font-bold transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white text-sm font-semibold transition-all cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
                     <span>Submit Ad Request</span>
@@ -368,13 +370,12 @@ export const AdRequestPage: React.FC = () => {
               )}
             </section>
 
-            {/* Advertiser's Submitted Campaigns */}
-            <aside className="lg:col-span-5 rounded-3xl border border-white/10 bg-[#110C0D]/70 p-6 space-y-4">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono-tech">
+            <aside className="lg:col-span-5 rounded-[28px] border border-[#E3E5E8] bg-white p-6 space-y-4 h-fit">
+              <h3 className="text-xs font-bold text-[#111315] uppercase tracking-wider font-mono-tech">
                 Your Campaigns ({myCampaigns.length})
               </h3>
               {myCampaigns.length === 0 ? (
-                <p className="text-xs text-zinc-400 leading-relaxed">
+                <p className="text-xs text-[#5F6368] leading-relaxed">
                   No campaigns submitted yet. Fill out the form to launch your first Hackradar ad placement.
                 </p>
               ) : (
@@ -382,16 +383,16 @@ export const AdRequestPage: React.FC = () => {
                   {myCampaigns.map((c) => (
                     <div
                       key={c.id}
-                      className="rounded-xl border border-white/10 bg-black/40 p-3.5 space-y-1.5"
+                      className="rounded-2xl border border-[#E3E5E8] bg-[#F8F9FA] p-3.5 space-y-1.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-white">{c.placement}</span>
-                        <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300">
+                        <span className="text-xs font-bold text-[#111315]">{c.placement}</span>
+                        <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-[#FEF7E0] text-[#B06000]">
                           {c.status}
                         </span>
                       </div>
-                      <p className="text-[11px] text-zinc-400 line-clamp-2">{c.message}</p>
-                      <div className="text-[10px] font-mono-tech text-zinc-500">
+                      <p className="text-[11px] text-[#5F6368] line-clamp-2">{c.message}</p>
+                      <div className="text-[10px] font-mono-tech text-[#80868B]">
                         {c.duration} • {c.createdAt.slice(0, 10)}
                       </div>
                     </div>

@@ -23,11 +23,11 @@ export function AuthCallbackPage() {
       supabase.auth
         .setSession({ access_token: accessToken, refresh_token: refreshToken })
         .then(({ error: sessionErr }) => {
-            if (sessionErr) {
-              setError(sessionErr.message);
-            } else {
-              navigate('/dashboard', { replace: true });
-            }
+          if (sessionErr) {
+            setError(sessionErr.message);
+          } else {
+            navigate('/dashboard', { replace: true });
+          }
         });
       return;
     }
@@ -37,22 +37,22 @@ export function AuthCallbackPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#090708] text-[#F5F7F8] flex flex-col items-center justify-center p-4 text-center gap-4">
-        <p className="text-sm text-red-400">{error}</p>
+      <div className="min-h-screen bg-[#F8F9FA] text-[#111315] flex flex-col items-center justify-center p-4 text-center gap-4">
+        <p className="text-sm text-[#C5221F]">{error}</p>
         <button
           type="button"
-          onClick={() => navigate('/')}
-          className="px-4 py-2 rounded-xl bg-amber-400 text-[#1A0808] text-xs font-bold cursor-pointer"
+          onClick={() => navigate('/auth')}
+          className="px-5 py-2.5 rounded-full bg-[#111315] text-white text-xs font-semibold cursor-pointer"
         >
-          Back to HackRadar
+          Back to Sign In
         </button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#090708] text-[#F5F7F8] flex items-center justify-center gap-2 text-sm text-zinc-400">
-      <Loader2 className="h-4 w-4 animate-spin text-amber-400" />
+    <div className="min-h-screen bg-[#F8F9FA] text-[#5F6368] flex items-center justify-center gap-2 text-sm">
+      <Loader2 className="h-4 w-4 animate-spin text-[#1A73E8]" />
       <span>Completing HackLab Sign-In...</span>
     </div>
   );
