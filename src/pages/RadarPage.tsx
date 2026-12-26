@@ -5,14 +5,11 @@ import {
   ArrowUpRight,
   Bookmark,
   Calendar,
-  Clock,
   Compass,
   Download,
-  ExternalLink,
   Filter,
   LogIn,
   LogOut,
-  MapPin,
   Menu,
   Moon,
   PanelLeftClose,
@@ -412,20 +409,6 @@ export const RadarPage: React.FC = () => {
     return `₹${amount.toLocaleString('en-IN')}`;
   };
 
-  const [failedHomeLogoIds, setFailedHomeLogoIds] = useState<Record<string, boolean>>({});
-
-  const closingSoonEvents = useMemo(() => {
-    const withDays = allEvents
-      .map((ev) => ({ ev, days: parseDaysLeft(ev.endDate, ev.deadlineLabel) }))
-      .filter((x): x is { ev: RadarEvent; days: number } => x.days !== null && x.days >= 0)
-      .sort((a, b) => {
-        if (a.days !== b.days) return a.days - b.days;
-        if (a.ev.indiaFirst !== b.ev.indiaFirst) return a.ev.indiaFirst ? -1 : 1;
-        return (b.ev.participantsCount || 0) - (a.ev.participantsCount || 0);
-      });
-    return withDays.slice(0, 4);
-  }, [allEvents]);
-
   const renderSidebarContent = (collapsed: boolean) => (
     <div className="flex flex-col h-full justify-between p-3.5">
       <div className="space-y-6">
@@ -754,106 +737,6 @@ export const RadarPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Closing soon: 4 real events */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-bricolage text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-[#FF6B35]" />
-                    <span>Closing soon</span>
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/dashboard/all')}
-                    className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#FF6B35] dark:hover:text-[#FF6B35] inline-flex items-center gap-1 transition-colors cursor-pointer"
-                  >
-                    <span>View all</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {loading ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    {Array.from({ length: 4 }).map((_, idx) => (
-                      <div
-                        key={idx}
-                        className="h-44 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] animate-pulse"
-                      />
-                    ))}
-                  </div>
-                ) : closingSoonEvents.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    {closingSoonEvents.map(({ ev, days }) => {
-                      const cityLabel = ev.city || ev.location || ev.mode || 'Not listed';
-                      const prizeLabel = ev.prizePool || 'Not listed';
-                      const showLogo = Boolean(ev.thumbnailUrl && !failedHomeLogoIds[ev.id]);
-                      const initials = ev.title
-                        .split(/\s+/)
-                        .filter(Boolean)
-                        .slice(0, 2)
-                        .map((w) => w[0]?.toUpperCase() || '')
-                        .join('');
-
-                      return (
-                        <article
-                          key={ev.id}
-                          className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] p-4 shadow-sm hover:shadow-md transition-shadow"
-                        >
-                          <div className="space-y-3">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="w-10 h-10 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-[#0B0F1E] flex items-center justify-center overflow-hidden shrink-0">
-                                {showLogo ? (
-                                  <img
-                                    src={ev.thumbnailUrl ?? undefined}
-                                    alt={`${ev.title} logo`}
-                                    referrerPolicy="no-referrer"
-                                    onError={() =>
-                                      setFailedHomeLogoIds((prev) => ({ ...prev, [ev.id]: true }))
-                                    }
-                                    className="w-full h-full object-cover"
-                                  />
-                                ) : (
-                                  <span className="font-bricolage text-xs font-bold text-slate-600 dark:text-slate-300">
-                                    {initials || 'HR'}
-                                  </span>
-                                )}
-                              </div>
-
-                              <span className="inline-flex items-center rounded-full bg-[#FF6B35]/12 text-[#FF6B35] border border-[#FF6B35]/25 px-2.5 py-0.5 text-[11px] font-semibold shrink-0">
-                                {days === 0 ? 'Today' : `${days}d left`}
-                              </span>
-                            </div>
-
-                            <div className="space-y-1">
-                              <h3 className="font-bricolage text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
-                                {ev.title}
-                              </h3>
-                              <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 min-w-0">
-                                <MapPin className="w-3 h-3 shrink-0" />
-                                <span className="truncate">{cityLabel}</span>
-                              </div>
-                              <div className="flex items-center gap-1 text-[11px] font-medium text-slate-700 dark:text-slate-300 min-w-0">
-                                <Trophy className="w-3 h-3 shrink-0 text-slate-400" />
-                                <span className="truncate">{prizeLabel}</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <a
-                            href={ev.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex w-full min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-[#FF6B35] hover:bg-[#E85A26] text-white text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#11162B]"
-                          >
-                            <span>Apply</span>
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        </article>
-                      );
-                    })}
-                  </div>
-                ) : null}
               </div>
 
               {/* One slim row of 3 category cards (name + count, no coloured top stripes) */}
