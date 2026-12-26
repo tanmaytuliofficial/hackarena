@@ -17,7 +17,6 @@ import {
   Plus,
   RefreshCw,
   Search,
-  Sparkles,
   Sun,
   Terminal,
   Trophy,
@@ -69,55 +68,61 @@ const CHOOSE_CARDS: Array<{
   id: TabFilter;
   slug: string;
   label: string;
+  heroNoun: string;
   subtitle: string;
   description: string;
   icon: React.ComponentType<{ className?: string }>;
-  accent: string;
+  stickerBg: string;
 }> = [
   {
     id: 'Hackathon',
     slug: 'hackathons',
     label: 'Hackathons',
+    heroNoun: 'hackathons',
     subtitle: '24h–48h builds',
     description: 'Live national & global hackathons from Unstop, Devfolio, Devpost & HackerEarth.',
     icon: Terminal,
-    accent: 'text-[#137333] bg-[#E6F4EA] dark:bg-emerald-500/15 dark:text-emerald-300',
+    stickerBg: 'bg-[#D7FF4A]',
   },
   {
     id: 'Competition',
     slug: 'competitions',
     label: 'Competitions',
+    heroNoun: 'competitions',
     subtitle: 'Contests & CTFs',
     description: 'Rated coding rounds, algorithmic challenges, case studies, and CTFs.',
     icon: Trophy,
-    accent: 'text-[#C5221F] bg-[#FCE8E6] dark:bg-rose-500/15 dark:text-rose-300',
+    stickerBg: 'bg-[#FF5A36]',
   },
   {
     id: 'Tech Event',
     slug: 'events',
     label: 'Tech Events',
+    heroNoun: 'tech events',
     subtitle: 'Summits & meetups',
     description: 'Developer conferences, workshops, community days, and tech fests.',
     icon: Calendar,
-    accent: 'text-[#7627BB] bg-[#F3E8FD] dark:bg-purple-500/15 dark:text-purple-300',
+    stickerBg: 'bg-[#FFB8E6]',
   },
   {
     id: 'All',
     slug: 'all',
     label: 'All Radar',
+    heroNoun: 'opportunities',
     subtitle: 'Everything live',
     description: 'Browse every live hackathon, competition, and tech event in one unified feed.',
     icon: Compass,
-    accent: 'text-[#1A73E8] bg-[#E8F0FE] dark:bg-sky-500/15 dark:text-sky-300',
+    stickerBg: 'bg-[#D7FF4A]',
   },
   {
     id: 'Tracked',
     slug: 'tracker',
     label: 'My Tracker',
+    heroNoun: 'tracked picks',
     subtitle: 'Saved wishlist',
     description: 'Your bookmarked opportunities, application statuses, and custom imports.',
     icon: Bookmark,
-    accent: 'text-[#B06000] bg-[#FEF7E0] dark:bg-amber-500/15 dark:text-amber-300',
+    stickerBg: 'bg-[#FFB8E6]',
   },
 ];
 
@@ -349,13 +354,18 @@ export const RadarPage: React.FC = () => {
     setIndiaOnly(false);
   };
 
+  const currentCardMeta = CHOOSE_CARDS.find((c) => c.id === tab) ?? CHOOSE_CARDS[0];
+
   const renderSidebarContent = (collapsed: boolean) => (
     <div className="flex flex-col h-full justify-between p-3">
       <div className="space-y-6">
         {/* Brand + Collapse Toggle */}
-        <div className="flex items-center justify-between px-1.5 pt-1">
+        <div className="flex items-center justify-between px-1 pt-1">
           {!collapsed && (
-            <Link to="/" className="hover:opacity-90 transition-opacity">
+            <Link
+              to="/"
+              className="rounded-xl focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] dark:focus-visible:outline-[#D7FF4A]"
+            >
               <HackRadarLogo size="sm" tone={theme} />
             </Link>
           )}
@@ -363,7 +373,7 @@ export const RadarPage: React.FC = () => {
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden lg:inline-flex p-2 rounded-xl text-[#5F6368] dark:text-zinc-400 hover:bg-[#F1F3F4] dark:hover:bg-white/10 hover:text-[#111315] dark:hover:text-white cursor-pointer"
+            className="hidden lg:inline-flex min-w-[44px] min-h-[44px] items-center justify-center rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] text-[#10102B] dark:text-[#EEF0FF] hover:bg-[#D7FF4A] hover:text-[#10102B] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] dark:focus-visible:outline-[#D7FF4A] cursor-pointer transition-colors"
           >
             {collapsed ? (
               <PanelLeftOpen className="w-4 h-4" />
@@ -374,9 +384,9 @@ export const RadarPage: React.FC = () => {
         </div>
 
         {/* Category Nav */}
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           {!collapsed && (
-            <div className="px-2.5 pb-1 text-[10px] font-mono-tech uppercase tracking-widest text-[#80868B]">
+            <div className="px-3 pb-1 text-[10px] font-mono-tech font-bold uppercase tracking-widest text-[#10102B]/60 dark:text-[#EEF0FF]/60">
               Discover
             </div>
           )}
@@ -386,11 +396,11 @@ export const RadarPage: React.FC = () => {
               navigate('/dashboard');
               setMobileMenuOpen(false);
             }}
-            title="Choose Category"
-            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            title="Home"
+            className={`w-full min-h-[44px] flex items-center gap-2.5 px-3.5 rounded-full text-xs font-bold border-2 transition-all focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] dark:focus-visible:outline-[#D7FF4A] cursor-pointer ${
               isChooseHub
-                ? 'bg-[#111315] dark:bg-white text-white dark:text-[#111315]'
-                : 'text-[#5F6368] dark:text-zinc-400 hover:bg-[#F1F3F4] dark:hover:bg-white/[0.06] hover:text-[#111315] dark:hover:text-white'
+                ? 'bg-[#2F35E8] text-white border-[#10102B] dark:border-[#EEF0FF]'
+                : 'border-transparent text-[#10102B] dark:text-[#EEF0FF] hover:border-[#10102B] dark:hover:border-[#EEF0FF] hover:bg-[#EEF0FF] dark:hover:bg-[#10102B]'
             }`}
           >
             <Compass className="w-4 h-4 shrink-0" />
@@ -408,10 +418,10 @@ export const RadarPage: React.FC = () => {
                   setMobileMenuOpen(false);
                 }}
                 title={item.label}
-                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3.5 rounded-full text-xs font-bold border-2 transition-all focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] dark:focus-visible:outline-[#D7FF4A] cursor-pointer ${
                   active
-                    ? 'bg-[#111315] dark:bg-white text-white dark:text-[#111315]'
-                    : 'text-[#5F6368] dark:text-zinc-400 hover:bg-[#F1F3F4] dark:hover:bg-white/[0.06] hover:text-[#111315] dark:hover:text-white'
+                    ? 'bg-[#2F35E8] text-white border-[#10102B] dark:border-[#EEF0FF]'
+                    : 'border-transparent text-[#10102B] dark:text-[#EEF0FF] hover:border-[#10102B] dark:hover:border-[#EEF0FF] hover:bg-[#EEF0FF] dark:hover:bg-[#10102B]'
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -419,7 +429,7 @@ export const RadarPage: React.FC = () => {
                   {!collapsed && <span className="truncate">{item.label}</span>}
                 </div>
                 {!collapsed && (
-                  <span className="text-[10px] font-mono-tech opacity-75">
+                  <span className="text-[11px] font-mono-tech font-bold">
                     {counts[item.id]}
                   </span>
                 )}
@@ -428,10 +438,10 @@ export const RadarPage: React.FC = () => {
           })}
         </div>
 
-        {/* Quick Actions */}
-        <div className="space-y-1 pt-2 border-t border-[#E3E5E8] dark:border-white/10">
+        {/* Tools */}
+        <div className="space-y-1.5 pt-3 border-t-[3px] border-[#10102B]/15 dark:border-[#EEF0FF]/20">
           {!collapsed && (
-            <div className="px-2.5 pb-1 text-[10px] font-mono-tech uppercase tracking-widest text-[#80868B]">
+            <div className="px-3 pb-1 text-[10px] font-mono-tech font-bold uppercase tracking-widest text-[#10102B]/60 dark:text-[#EEF0FF]/60">
               Tools
             </div>
           )}
@@ -442,7 +452,7 @@ export const RadarPage: React.FC = () => {
               setMobileMenuOpen(false);
             }}
             title="New Hackathon"
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#5F6368] dark:text-zinc-400 hover:bg-[#F1F3F4] dark:hover:bg-white/[0.06] hover:text-[#111315] dark:hover:text-white cursor-pointer"
+            className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 rounded-full text-xs font-semibold text-[#10102B] dark:text-[#EEF0FF] border-2 border-transparent hover:border-[#10102B] dark:hover:border-[#EEF0FF] hover:bg-[#D7FF4A] hover:text-[#10102B] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] cursor-pointer transition-colors"
           >
             <Plus className="w-4 h-4 shrink-0" />
             {!collapsed && <span>New Hackathon</span>}
@@ -454,7 +464,7 @@ export const RadarPage: React.FC = () => {
               setMobileMenuOpen(false);
             }}
             title="Upload CSV"
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#5F6368] dark:text-zinc-400 hover:bg-[#F1F3F4] dark:hover:bg-white/[0.06] hover:text-[#111315] dark:hover:text-white cursor-pointer"
+            className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 rounded-full text-xs font-semibold text-[#10102B] dark:text-[#EEF0FF] border-2 border-transparent hover:border-[#10102B] dark:hover:border-[#EEF0FF] hover:bg-[#FFB8E6] hover:text-[#10102B] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] cursor-pointer transition-colors"
           >
             <Upload className="w-4 h-4 shrink-0" />
             {!collapsed && <span>Upload CSV</span>}
@@ -463,7 +473,7 @@ export const RadarPage: React.FC = () => {
             type="button"
             onClick={() => downloadEventsCsv(filteredEvents, tracker)}
             title="Export CSV"
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#5F6368] dark:text-zinc-400 hover:bg-[#F1F3F4] dark:hover:bg-white/[0.06] hover:text-[#111315] dark:hover:text-white cursor-pointer"
+            className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 rounded-full text-xs font-semibold text-[#10102B] dark:text-[#EEF0FF] border-2 border-transparent hover:border-[#10102B] dark:hover:border-[#EEF0FF] hover:bg-[#EEF0FF] dark:hover:bg-[#10102B] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] cursor-pointer transition-colors"
           >
             <Download className="w-4 h-4 shrink-0" />
             {!collapsed && <span>Export CSV</span>}
@@ -471,16 +481,16 @@ export const RadarPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Bottom Controls: Theme + HackLab Portal + Auth */}
-      <div className="space-y-1.5 pt-3 border-t border-[#E3E5E8] dark:border-white/10">
+      {/* Bottom Controls */}
+      <div className="space-y-1.5 pt-3 border-t-[3px] border-[#10102B]/15 dark:border-[#EEF0FF]/20">
         <button
           type="button"
           onClick={toggleTheme}
           title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#5F6368] dark:text-zinc-300 hover:bg-[#F1F3F4] dark:hover:bg-white/[0.06] cursor-pointer"
+          className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 rounded-full text-xs font-semibold text-[#10102B] dark:text-[#EEF0FF] border-2 border-transparent hover:border-[#10102B] dark:hover:border-[#EEF0FF] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] cursor-pointer"
         >
           {theme === 'dark' ? (
-            <Sun className="w-4 h-4 text-amber-400 shrink-0" />
+            <Sun className="w-4 h-4 text-[#D7FF4A] shrink-0" />
           ) : (
             <Moon className="w-4 h-4 shrink-0" />
           )}
@@ -492,7 +502,7 @@ export const RadarPage: React.FC = () => {
         <a
           href="https://hacklab.scalyth.tech/team"
           title="HackLab Portal"
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#5F6368] dark:text-zinc-400 hover:bg-[#F1F3F4] dark:hover:bg-white/[0.06] hover:text-[#111315] dark:hover:text-white"
+          className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 rounded-full text-xs font-semibold text-[#10102B] dark:text-[#EEF0FF] border-2 border-transparent hover:border-[#10102B] dark:hover:border-[#EEF0FF] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8]"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" />
           {!collapsed && <span>HackLab Portal</span>}
@@ -503,7 +513,7 @@ export const RadarPage: React.FC = () => {
             type="button"
             onClick={signOut}
             title="Sign out"
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#C5221F] dark:text-rose-400 hover:bg-[#FCE8E6] dark:hover:bg-rose-500/10 cursor-pointer"
+            className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 rounded-full text-xs font-bold text-[#FF5A36] border-2 border-transparent hover:border-[#10102B] dark:hover:border-[#EEF0FF] hover:bg-[#FF5A36] hover:text-[#10102B] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] cursor-pointer transition-colors"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             {!collapsed && <span>Sign out</span>}
@@ -511,7 +521,7 @@ export const RadarPage: React.FC = () => {
         ) : (
           <Link
             to="/auth"
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#1A73E8] hover:bg-[#E8F0FE]"
+            className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 rounded-full text-xs font-bold text-[#2F35E8] dark:text-[#D7FF4A]"
           >
             <LogIn className="w-4 h-4 shrink-0" />
             {!collapsed && <span>Log In</span>}
@@ -522,11 +532,11 @@ export const RadarPage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#0B0D10] text-[#111315] dark:text-white flex transition-colors duration-200">
-      {/* Collapsible Desktop Sidebar */}
+    <div className="min-h-screen bg-[#EEF0FF] dark:bg-[#10102B] text-[#10102B] dark:text-[#EEF0FF] flex transition-colors duration-200">
+      {/* Sidebar: White, 3px right border */}
       <aside
-        className={`hidden lg:block sticky top-0 h-screen shrink-0 border-r border-[#E3E5E8] dark:border-white/10 bg-white dark:bg-[#121418] transition-all duration-200 ${
-          sidebarOpen ? 'w-64' : 'w-[72px]'
+        className={`hidden lg:block sticky top-0 h-screen shrink-0 border-r-[3px] border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#1B1B40] transition-all duration-200 ${
+          sidebarOpen ? 'w-64' : 'w-[80px]'
         }`}
       >
         {renderSidebarContent(!sidebarOpen)}
@@ -536,10 +546,10 @@ export const RadarPage: React.FC = () => {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#10102B]/70"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative z-10 w-64 h-full bg-white dark:bg-[#121418] border-r border-[#E3E5E8] dark:border-white/10">
+          <aside className="relative z-10 w-64 h-full bg-white dark:bg-[#1B1B40] border-r-[3px] border-[#10102B] dark:border-[#EEF0FF]">
             {renderSidebarContent(false)}
           </aside>
         </div>
@@ -548,24 +558,23 @@ export const RadarPage: React.FC = () => {
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-[#E3E5E8] dark:border-white/10 bg-white/90 dark:bg-[#121418]/90 backdrop-blur-md">
+        <header className="sticky top-0 z-30 border-b-[3px] border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#1B1B40]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open menu"
-                className="lg:hidden p-2 rounded-xl border border-[#E3E5E8] dark:border-white/10 text-[#111315] dark:text-white cursor-pointer"
+                className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] text-[#10102B] dark:text-[#EEF0FF] cursor-pointer"
               >
                 <Menu className="w-4 h-4" />
               </button>
 
               <div className="flex items-center gap-2.5">
-                <h1 className="text-lg sm:text-xl font-display font-extrabold tracking-tight">
-                  Live Radar
-                </h1>
-                <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono-tech px-2.5 py-1 rounded-full bg-[#E6F4EA] dark:bg-emerald-500/15 text-[#137333] dark:text-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#1E8E3E] animate-pulse" />
+                <span className="font-bricolage text-lg sm:text-xl tracking-tight">
+                  HackRadar
+                </span>
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono-tech font-bold px-3 py-1 rounded-full border-2 border-[#10102B] bg-[#D7FF4A] text-[#10102B]">
                   SYNC {countdownLabel}
                 </span>
               </div>
@@ -575,13 +584,13 @@ export const RadarPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleToggleSignal}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                className={`min-h-[44px] inline-flex items-center gap-1.5 px-4 rounded-full text-xs font-bold border-2 border-[#10102B] dark:border-[#EEF0FF] transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] dark:focus-visible:outline-[#D7FF4A] cursor-pointer ${
                   signalOn
-                    ? 'bg-[#1A73E8] text-white border-[#1A73E8]'
-                    : 'bg-[#F8F9FA] dark:bg-white/5 text-[#5F6368] dark:text-zinc-300 border-[#E3E5E8] dark:border-white/10'
+                    ? 'bg-[#D7FF4A] text-[#10102B]'
+                    : 'bg-white dark:bg-[#10102B] text-[#10102B] dark:text-[#EEF0FF] hover:bg-[#FFB8E6] hover:text-[#10102B]'
                 }`}
               >
-                {signalOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                {signalOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
                 <span className="hidden sm:inline">Signal</span>
               </button>
 
@@ -589,9 +598,9 @@ export const RadarPage: React.FC = () => {
                 type="button"
                 onClick={() => loadFeed(true)}
                 disabled={refreshing}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8F9FA] dark:bg-white/5 hover:bg-[#F1F3F4] dark:hover:bg-white/10 border border-[#E3E5E8] dark:border-white/10 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-4 rounded-full bg-white dark:bg-[#10102B] hover:bg-[#D7FF4A] hover:text-[#10102B] border-2 border-[#10102B] dark:border-[#EEF0FF] text-xs font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] dark:focus-visible:outline-[#D7FF4A] cursor-pointer disabled:opacity-60 transition-colors"
               >
-                <RefreshCw className={`w-3.5 h-3.5 text-[#1A73E8] ${refreshing ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
                 <span>{refreshing ? 'Scanning...' : 'Refresh'}</span>
               </button>
 
@@ -599,7 +608,7 @@ export const RadarPage: React.FC = () => {
                 type="button"
                 onClick={toggleTheme}
                 aria-label="Toggle dark/light mode"
-                className="p-2 rounded-full bg-[#F8F9FA] dark:bg-white/5 hover:bg-[#F1F3F4] dark:hover:bg-white/10 border border-[#E3E5E8] dark:border-white/10 text-[#5F6368] dark:text-amber-400 cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white dark:bg-[#10102B] hover:bg-[#D7FF4A] hover:text-[#10102B] border-2 border-[#10102B] dark:border-[#EEF0FF] text-[#10102B] dark:text-[#D7FF4A] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] dark:focus-visible:outline-[#D7FF4A] cursor-pointer transition-colors"
               >
                 {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
@@ -607,21 +616,21 @@ export const RadarPage: React.FC = () => {
           </div>
         </header>
 
-        <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 space-y-6">
+        <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 space-y-7">
           {isChooseHub ? (
-            <section className="max-w-4xl mx-auto py-8 sm:py-14 space-y-8">
+            <section className="max-w-5xl mx-auto py-4 sm:py-10 space-y-8">
               <div className="space-y-2 text-center">
-                <span className="inline-block text-[11px] font-mono-tech uppercase tracking-[0.18em] text-[#5F6368] dark:text-zinc-400">
-                  CHOOSE ONE
+                <span className="inline-block rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] bg-[#D7FF4A] text-[#10102B] px-3.5 py-1 text-[11px] font-mono-tech font-bold uppercase tracking-widest">
+                  Choose one
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight">
+                <h1 className="font-bricolage text-3xl sm:text-5xl tracking-tight">
                   What are you looking for today?
-                </h2>
-                <p className="text-sm text-[#5F6368] dark:text-zinc-400">
+                </h1>
+                <p className="text-sm font-medium text-[#10102B]/75 dark:text-[#EEF0FF]/75">
                   Pick a category to open its dedicated radar feed.
                   {refreshedAt && (
                     <span className="ml-2 font-mono-tech text-xs">
-                      • Synced{' '}
+                      Synced{' '}
                       {new Date(refreshedAt).toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit',
@@ -631,8 +640,7 @@ export const RadarPage: React.FC = () => {
                 </p>
               </div>
 
-              {/* Primary 3 Choose-One Cards: Hackathons, Competitions, Tech Events */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {CHOOSE_CARDS.slice(0, 3).map((card) => {
                   const Icon = card.icon;
                   return (
@@ -640,40 +648,34 @@ export const RadarPage: React.FC = () => {
                       key={card.id}
                       type="button"
                       onClick={() => navigate(`/dashboard/${card.slug}`)}
-                      className="group text-left rounded-[28px] border border-[#E3E5E8] dark:border-white/10 bg-white dark:bg-[#121418] hover:border-[#111315] dark:hover:border-white p-6 flex flex-col justify-between gap-6 hover:-translate-y-1 hover:shadow-[0_18px_40px_-16px_rgba(17,19,21,0.14)] transition-all cursor-pointer"
+                      className="group text-left rounded-[24px] border-[3px] border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#1B1B40] shadow-[8px_8px_0_#10102B] dark:shadow-[8px_8px_0_#EEF0FF] hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[10px_10px_0_#10102B] dark:hover:shadow-[10px_10px_0_#EEF0FF] motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 overflow-hidden flex flex-col justify-between transition-all cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8]"
                     >
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between">
-                          <span
-                            className={`w-11 h-11 rounded-2xl flex items-center justify-center ${card.accent}`}
-                          >
-                            <Icon className="w-5 h-5" />
-                          </span>
-                          <span className="text-2xl font-display font-extrabold text-[#111315] dark:text-white">
-                            {loading ? '—' : counts[card.id]}
-                          </span>
-                        </div>
+                      <div className={`${card.stickerBg} text-[#10102B] px-5 py-4 border-b-[3px] border-[#10102B] dark:border-[#EEF0FF] flex items-center justify-between`}>
+                        <span className="w-10 h-10 rounded-full border-2 border-[#10102B] bg-white flex items-center justify-center">
+                          <Icon className="w-5 h-5 text-[#10102B]" />
+                        </span>
+                        <span className="font-bricolage text-3xl text-[#10102B]">
+                          {loading ? '--' : counts[card.id]}
+                        </span>
+                      </div>
+                      <div className="p-5 space-y-4">
                         <div>
-                          <h3 className="text-xl font-display font-bold text-[#111315] dark:text-white">
-                            {card.label}
-                          </h3>
-                          <p className="text-xs text-[#5F6368] dark:text-zinc-400 mt-1.5 leading-relaxed">
+                          <h2 className="font-bricolage text-xl">{card.label}</h2>
+                          <p className="text-xs text-[#10102B]/75 dark:text-[#EEF0FF]/75 mt-1.5 leading-relaxed">
                             {card.description}
                           </p>
                         </div>
-                      </div>
-
-                      <div className="pt-4 border-t border-[#F1F3F4] dark:border-white/10 flex items-center justify-between text-xs font-semibold text-[#111315] dark:text-white">
-                        <span>Open {card.label}</span>
-                        <ArrowUpRight className="w-4 h-4 text-[#5F6368] group-hover:text-[#1A73E8] transition-colors" />
+                        <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] bg-[#10102B] dark:bg-[#EEF0FF] text-white dark:text-[#10102B] px-4 py-2 text-xs font-bold">
+                          <span>Open {card.label}</span>
+                          <ArrowUpRight className="w-4 h-4" />
+                        </div>
                       </div>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Secondary 2 Cards: All Radar & My Tracker */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {CHOOSE_CARDS.slice(3).map((card) => {
                   const Icon = card.icon;
                   return (
@@ -681,28 +683,24 @@ export const RadarPage: React.FC = () => {
                       key={card.id}
                       type="button"
                       onClick={() => navigate(`/dashboard/${card.slug}`)}
-                      className="group text-left rounded-[22px] border border-[#E3E5E8] dark:border-white/10 bg-white dark:bg-[#121418] hover:border-[#111315] dark:hover:border-white p-5 flex items-center justify-between gap-4 transition-all cursor-pointer"
+                      className="group text-left rounded-[24px] border-[3px] border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#1B1B40] shadow-[8px_8px_0_#10102B] dark:shadow-[8px_8px_0_#EEF0FF] hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[10px_10px_0_#10102B] dark:hover:shadow-[10px_10px_0_#EEF0FF] motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 p-5 flex items-center justify-between gap-4 transition-all cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8]"
                     >
                       <div className="flex items-center gap-3.5">
-                        <span
-                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${card.accent}`}
-                        >
+                        <span className={`w-11 h-11 rounded-full border-2 border-[#10102B] ${card.stickerBg} text-[#10102B] flex items-center justify-center shrink-0`}>
                           <Icon className="w-5 h-5" />
                         </span>
                         <div>
-                          <div className="text-sm font-display font-bold text-[#111315] dark:text-white">
-                            {card.label}
-                          </div>
-                          <div className="text-xs text-[#5F6368] dark:text-zinc-400">
+                          <div className="font-bricolage text-base">{card.label}</div>
+                          <div className="text-xs text-[#10102B]/70 dark:text-[#EEF0FF]/70">
                             {card.subtitle}
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-lg font-display font-extrabold text-[#111315] dark:text-white">
-                          {loading ? '—' : counts[card.id]}
+                        <span className="font-bricolage text-2xl">
+                          {loading ? '--' : counts[card.id]}
                         </span>
-                        <ArrowUpRight className="w-4 h-4 text-[#5F6368] group-hover:text-[#1A73E8]" />
+                        <ArrowUpRight className="w-5 h-5" />
                       </div>
                     </button>
                   );
@@ -711,229 +709,328 @@ export const RadarPage: React.FC = () => {
             </section>
           ) : (
             <>
-              {/* Dedicated Section Header + Back to Choose */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => navigate('/dashboard')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#121418] border border-[#E3E5E8] dark:border-white/10 text-xs font-semibold text-[#5F6368] dark:text-zinc-300 hover:text-[#111315] dark:hover:text-white cursor-pointer"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>All Categories</span>
-                  </button>
-                  <h2 className="text-xl sm:text-2xl font-display font-extrabold">
-                    {CHOOSE_CARDS.find((c) => c.id === tab)?.label}{' '}
-                    <span className="text-sm font-mono-tech font-medium text-[#5F6368] dark:text-zinc-400">
-                      ({filteredEvents.length})
-                    </span>
-                  </h2>
+              {/* Solid Blue Sticker Hero Band + SVG Radar */}
+              <section className="rounded-[24px] border-[3px] border-[#10102B] dark:border-[#EEF0FF] bg-[#2F35E8] text-white shadow-[8px_8px_0_#10102B] dark:shadow-[8px_8px_0_#EEF0FF] p-6 sm:p-8">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                  <div className="lg:col-span-8 space-y-5">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => navigate('/dashboard')}
+                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full border-2 border-[#10102B] bg-white px-4 text-xs font-bold text-[#10102B] hover:bg-[#D7FF4A] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#D7FF4A] transition-colors cursor-pointer"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <span>All Categories</span>
+                      </button>
+                      {refreshedAt && (
+                        <span className="rounded-full border-2 border-[#10102B] bg-[#D7FF4A] px-3 py-1 text-[11px] font-mono-tech font-bold text-[#10102B]">
+                          LIVE • SYNCED{' '}
+                          {new Date(refreshedAt).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      )}
+                    </div>
+
+                    <div>
+                      <h1 className="font-bricolage text-4xl sm:text-5xl lg:text-6xl leading-[0.98] tracking-tight text-white">
+                        {filteredEvents.length} {currentCardMeta.heroNoun}.
+                        <br />
+                        Pick your fight.
+                      </h1>
+                      <p className="mt-3 text-sm sm:text-base font-medium text-white/90">
+                        India first, closing soonest on top.
+                      </p>
+                    </div>
+
+                    {/* Big Pill Search Bar with Hard Shadow */}
+                    <div className="relative max-w-2xl">
+                      <Search className="w-5 h-5 text-[#10102B] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search hackathons, platforms, cities, or themes..."
+                        className="w-full min-h-[52px] rounded-full border-[3px] border-[#10102B] bg-white pl-12 pr-12 py-3 text-sm font-semibold text-[#10102B] placeholder:text-[#10102B]/50 shadow-[6px_6px_0_#10102B] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#D7FF4A]"
+                      />
+                      {search && (
+                        <button
+                          type="button"
+                          onClick={() => setSearch('')}
+                          aria-label="Clear search"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full text-[#10102B] hover:bg-[#EEF0FF] cursor-pointer"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right SVG Radar (Hidden on Mobile) */}
+                  <div className="hidden lg:flex lg:col-span-4 items-center justify-center">
+                    <div className="relative w-52 h-52 flex items-center justify-center">
+                      <svg
+                        viewBox="0 0 220 220"
+                        className="w-full h-full"
+                        aria-hidden="true"
+                      >
+                        <circle
+                          cx="110"
+                          cy="110"
+                          r="98"
+                          fill="#10102B"
+                          stroke="#D7FF4A"
+                          strokeWidth="3"
+                        />
+                        {/* 3 Concentric Rings */}
+                        <circle
+                          cx="110"
+                          cy="110"
+                          r="74"
+                          fill="none"
+                          stroke="#D7FF4A"
+                          strokeOpacity="0.45"
+                          strokeWidth="2"
+                        />
+                        <circle
+                          cx="110"
+                          cy="110"
+                          r="48"
+                          fill="none"
+                          stroke="#D7FF4A"
+                          strokeOpacity="0.45"
+                          strokeWidth="2"
+                        />
+                        <circle
+                          cx="110"
+                          cy="110"
+                          r="22"
+                          fill="none"
+                          stroke="#D7FF4A"
+                          strokeOpacity="0.6"
+                          strokeWidth="2"
+                        />
+                        {/* Crosshairs */}
+                        <line x1="12" y1="110" x2="208" y2="110" stroke="#D7FF4A" strokeOpacity="0.25" strokeWidth="1.5" />
+                        <line x1="110" y1="12" x2="110" y2="208" stroke="#D7FF4A" strokeOpacity="0.25" strokeWidth="1.5" />
+
+                        {/* Lime Sweep Wedge */}
+                        <g className="animate-radar-spin" style={{ transformOrigin: '110px 110px' }}>
+                          <path
+                            d="M110 110 L110 12 A98 98 0 0 1 195 61 Z"
+                            fill="#D7FF4A"
+                            fillOpacity="0.28"
+                          />
+                          <line
+                            x1="110"
+                            y1="110"
+                            x2="110"
+                            y2="12"
+                            stroke="#D7FF4A"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                          />
+                        </g>
+
+                        {/* Lime Blips */}
+                        <circle cx="152" cy="64" r="6" fill="#D7FF4A" />
+                        <circle cx="66" cy="82" r="5" fill="#D7FF4A" />
+                        <circle cx="144" cy="154" r="5" fill="#D7FF4A" />
+                        <circle cx="110" cy="110" r="6" fill="#D7FF4A" />
+                      </svg>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </section>
 
-          {/* Platform Health Strip */}
-          {sources.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-tech">
-              <span className="text-[#80868B] mr-1">SOURCES:</span>
-              {sources.map((s) => (
-                <button
-                  key={s.platform}
-                  type="button"
-                  onClick={() =>
-                    setPlatform((prev) => (prev === s.platform ? 'All' : s.platform))
-                  }
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border transition-colors cursor-pointer ${
-                    platform === s.platform
-                      ? 'bg-[#111315] dark:bg-white border-[#111315] dark:border-white text-white dark:text-[#111315]'
-                      : 'bg-white dark:bg-[#121418] border-[#E3E5E8] dark:border-white/10 text-[#5F6368] dark:text-zinc-300 hover:border-[#C4C7C5]'
-                  }`}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      s.ok && s.count > 0 ? 'bg-[#1E8E3E]' : 'bg-[#F59E0B]'
-                    }`}
-                  />
-                  <span>{s.platform}</span>
-                  <span className="opacity-70">({s.count})</span>
-                </button>
-              ))}
-            </div>
-          )}
+              {/* Source Chips & Filters */}
+              <section className="space-y-4">
+                {sources.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-mono-tech font-bold uppercase tracking-wider mr-1">
+                      Sources:
+                    </span>
+                    {sources.map((s) => {
+                      const active = platform === s.platform;
+                      return (
+                        <button
+                          key={s.platform}
+                          type="button"
+                          onClick={() =>
+                            setPlatform((prev) => (prev === s.platform ? 'All' : s.platform))
+                          }
+                          className={`min-h-[44px] inline-flex items-center gap-2 px-4 rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] text-xs font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] dark:focus-visible:outline-[#D7FF4A] cursor-pointer ${
+                            active
+                              ? 'bg-[#10102B] text-white dark:bg-[#EEF0FF] dark:text-[#10102B]'
+                              : 'bg-white dark:bg-[#1B1B40] text-[#10102B] dark:text-[#EEF0FF] hover:bg-[#D7FF4A] hover:text-[#10102B]'
+                          }`}
+                        >
+                          <span
+                            className={`w-2 h-2 rounded-full border border-[#10102B] ${
+                              s.ok && s.count > 0 ? 'bg-[#D7FF4A]' : 'bg-[#FF5A36]'
+                            }`}
+                          />
+                          <span>{s.platform}</span>
+                          <span className="font-mono-tech">({s.count})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
 
-          {/* Search + Multi-Platform Filters */}
-          <section className="rounded-[24px] border border-[#E3E5E8] dark:border-white/10 bg-white dark:bg-[#121418] p-4 sm:p-5 space-y-3.5">
-            <div className="flex flex-col lg:flex-row gap-3">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-[#80868B] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search hackathons, competitions, tech events, platforms, prizes, or cities..."
-                  className="w-full rounded-full bg-[#F8F9FA] dark:bg-[#0B0D10] border border-[#E3E5E8] dark:border-white/10 pl-10 pr-9 py-2.5 text-sm text-[#111315] dark:text-white placeholder:text-[#80868B] focus:outline-none focus:border-[#1A73E8]"
-                />
-                {search && (
+                {/* Filter Pills + Dropdowns */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIndiaOnly((v) => !v)}
+                      className={`min-h-[44px] px-4 rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] text-xs font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] cursor-pointer ${
+                        indiaOnly
+                          ? 'bg-[#10102B] text-white dark:bg-[#EEF0FF] dark:text-[#10102B]'
+                          : 'bg-white dark:bg-[#1B1B40] text-[#10102B] dark:text-[#EEF0FF] hover:bg-[#FFB8E6] hover:text-[#10102B]'
+                      }`}
+                    >
+                      India First
+                    </button>
+
+                    {(['Online', 'In-Person', 'Hybrid'] as EventMode[]).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setModeFilter((prev) => (prev === m ? 'All' : m))}
+                        className={`min-h-[44px] px-4 rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] text-xs font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] cursor-pointer ${
+                          modeFilter === m
+                            ? 'bg-[#10102B] text-white dark:bg-[#EEF0FF] dark:text-[#10102B]'
+                            : 'bg-white dark:bg-[#1B1B40] text-[#10102B] dark:text-[#EEF0FF] hover:bg-[#D7FF4A] hover:text-[#10102B]'
+                        }`}
+                      >
+                        {m}
+                      </button>
+                    ))}
+
+                    {(['Live', 'Closing Soon'] as EventStatus[]).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setStatusFilter((prev) => (prev === st ? 'All' : st))}
+                        className={`min-h-[44px] px-4 rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] text-xs font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] cursor-pointer ${
+                          statusFilter === st
+                            ? 'bg-[#10102B] text-white dark:bg-[#EEF0FF] dark:text-[#10102B]'
+                            : 'bg-white dark:bg-[#1B1B40] text-[#10102B] dark:text-[#EEF0FF] hover:bg-[#FF5A36] hover:text-[#10102B]'
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    ))}
+
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="min-h-[44px] inline-flex items-center gap-1 px-4 rounded-full border-2 border-[#10102B] bg-[#FF5A36] text-[#10102B] text-xs font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        <span>Reset</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label="Filter by platform"
+                      value={platform}
+                      onChange={(e) => setPlatform(e.target.value as 'All' | EventPlatform)}
+                      className="min-h-[44px] rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#1B1B40] px-4 text-xs font-bold text-[#10102B] dark:text-[#EEF0FF] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] cursor-pointer"
+                    >
+                      {PLATFORMS.map((p) => (
+                        <option key={p} value={p} className="dark:bg-[#1B1B40]">
+                          {p === 'All' ? 'All Platforms' : p}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Filter by theme"
+                      value={themeFilter}
+                      onChange={(e) => setThemeFilter(e.target.value)}
+                      className="min-h-[44px] rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#1B1B40] px-4 text-xs font-bold text-[#10102B] dark:text-[#EEF0FF] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] cursor-pointer"
+                    >
+                      {allThemes.map((t) => (
+                        <option key={t} value={t} className="dark:bg-[#1B1B40]">
+                          {t === 'All' ? 'All Themes' : t}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Sort events"
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value as SortOption)}
+                      className="min-h-[44px] rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#1B1B40] px-4 text-xs font-bold text-[#10102B] dark:text-[#EEF0FF] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] cursor-pointer"
+                    >
+                      <option value="urgency" className="dark:bg-[#1B1B40]">Sort: Urgency &amp; India First</option>
+                      <option value="title" className="dark:bg-[#1B1B40]">Sort: A to Z</option>
+                      <option value="participants" className="dark:bg-[#1B1B40]">Sort: Most Builders</option>
+                    </select>
+                  </div>
+                </div>
+              </section>
+
+              {/* Error Banner */}
+              {error && (
+                <div className="rounded-[24px] border-[3px] border-[#10102B] bg-[#FF5A36] px-5 py-4 text-xs font-bold text-[#10102B] shadow-[6px_6px_0_#10102B] flex items-center justify-between">
+                  <span>{error}</span>
                   <button
                     type="button"
-                    onClick={() => setSearch('')}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#80868B] hover:text-[#111315] dark:hover:text-white cursor-pointer"
+                    onClick={() => loadFeed(true)}
+                    className="underline font-extrabold cursor-pointer"
                   >
-                    <X className="w-4 h-4" />
+                    Retry
                   </button>
-                )}
-              </div>
-
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                <select
-                  aria-label="Filter by platform"
-                  value={platform}
-                  onChange={(e) => setPlatform(e.target.value as 'All' | EventPlatform)}
-                  className="rounded-full bg-[#F8F9FA] dark:bg-[#0B0D10] border border-[#E3E5E8] dark:border-white/10 px-3.5 py-2.5 text-xs font-medium text-[#111315] dark:text-white focus:outline-none focus:border-[#1A73E8] cursor-pointer"
-                >
-                  {PLATFORMS.map((p) => (
-                    <option key={p} value={p} className="dark:bg-[#121418]">
-                      {p === 'All' ? 'All Platforms' : p}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  aria-label="Filter by theme"
-                  value={themeFilter}
-                  onChange={(e) => setThemeFilter(e.target.value)}
-                  className="rounded-full bg-[#F8F9FA] dark:bg-[#0B0D10] border border-[#E3E5E8] dark:border-white/10 px-3.5 py-2.5 text-xs font-medium text-[#111315] dark:text-white focus:outline-none focus:border-[#1A73E8] cursor-pointer"
-                >
-                  {allThemes.map((t) => (
-                    <option key={t} value={t} className="dark:bg-[#121418]">
-                      {t === 'All' ? 'All Themes' : t}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  aria-label="Sort events"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="rounded-full bg-[#F8F9FA] dark:bg-[#0B0D10] border border-[#E3E5E8] dark:border-white/10 px-3.5 py-2.5 text-xs font-medium text-[#111315] dark:text-white focus:outline-none focus:border-[#1A73E8] cursor-pointer"
-                >
-                  <option value="urgency" className="dark:bg-[#121418]">Sort: Urgency &amp; India First</option>
-                  <option value="title" className="dark:bg-[#121418]">Sort: A → Z</option>
-                  <option value="participants" className="dark:bg-[#121418]">Sort: Most Builders</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setIndiaOnly((v) => !v)}
-                className={`px-3 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
-                  indiaOnly
-                    ? 'bg-[#FEF7E0] border-[#F9AB00] text-[#B06000] dark:bg-amber-500/20 dark:text-amber-300'
-                    : 'bg-white dark:bg-white/5 border-[#E3E5E8] dark:border-white/10 text-[#5F6368] dark:text-zinc-300'
-                }`}
-              >
-                India First
-              </button>
-
-              {(['Online', 'In-Person', 'Hybrid'] as EventMode[]).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setModeFilter((prev) => (prev === m ? 'All' : m))}
-                  className={`px-3 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
-                    modeFilter === m
-                      ? 'bg-[#E8F0FE] border-[#1A73E8] text-[#1967D2] dark:bg-sky-500/20 dark:text-sky-300'
-                      : 'bg-white dark:bg-white/5 border-[#E3E5E8] dark:border-white/10 text-[#5F6368] dark:text-zinc-300'
-                  }`}
-                >
-                  {m}
-                </button>
-              ))}
-
-              {(['Live', 'Closing Soon'] as EventStatus[]).map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setStatusFilter((prev) => (prev === st ? 'All' : st))}
-                  className={`px-3 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
-                    statusFilter === st
-                      ? 'bg-[#E6F4EA] border-[#1E8E3E] text-[#137333] dark:bg-emerald-500/20 dark:text-emerald-300'
-                      : 'bg-white dark:bg-white/5 border-[#E3E5E8] dark:border-white/10 text-[#5F6368] dark:text-zinc-300'
-                  }`}
-                >
-                  {st}
-                </button>
-              ))}
-
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-[#C5221F] dark:text-rose-400 hover:bg-[#FCE8E6] dark:hover:bg-rose-500/10 cursor-pointer"
-                >
-                  <X className="w-3 h-3" />
-                  <span>Reset</span>
-                </button>
+                </div>
               )}
-            </div>
-          </section>
 
-          {/* Error Banner */}
-          {error && (
-            <div className="rounded-2xl border border-[#F28B82] bg-[#FCE8E6] dark:bg-rose-500/10 px-4 py-3 text-xs text-[#C5221F] dark:text-rose-300 flex items-center justify-between">
-              <span>{error}</span>
-              <button
-                type="button"
-                onClick={() => loadFeed(true)}
-                className="underline font-semibold cursor-pointer"
-              >
-                Retry
-              </button>
-            </div>
-          )}
-
-          {/* Results Grid */}
-          {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {Array.from({ length: 6 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="h-64 rounded-[24px] border border-[#E3E5E8] dark:border-white/10 bg-white dark:bg-[#121418] animate-pulse"
-                />
-              ))}
-            </div>
-          ) : filteredEvents.length === 0 ? (
-            <div className="rounded-[24px] border border-[#E3E5E8] dark:border-white/10 bg-white dark:bg-[#121418] p-12 text-center space-y-3">
-              <Filter className="w-8 h-8 text-[#1A73E8] mx-auto opacity-80" />
-              <h3 className="text-base font-display font-bold">
-                No matching events on radar
-              </h3>
-              <p className="text-xs text-[#5F6368] dark:text-zinc-400 max-w-md mx-auto">
-                Try clearing your search or platform filters, or add a custom hackathon / upload a CSV.
-              </p>
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111315] dark:bg-white text-white dark:text-[#111315] text-xs font-semibold cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Show all events</span>
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredEvents.map((ev) => (
-                <EventCard
-                  key={ev.id}
-                  event={ev}
-                  trackerStatus={tracker[ev.id]?.status}
-                  onSetTracker={handleSetTracker}
-                  onDeleteCustom={ev.isCustom ? handleDeleteCustom : undefined}
-                />
-              ))}
-            </div>
-          )}
+              {/* Results Grid: 3 cols desktop, 2 tablet, 1 mobile */}
+              {loading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {Array.from({ length: 6 }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className="h-72 rounded-[24px] border-[3px] border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#1B1B40] shadow-[8px_8px_0_#10102B] dark:shadow-[8px_8px_0_#EEF0FF] animate-pulse"
+                    />
+                  ))}
+                </div>
+              ) : filteredEvents.length === 0 ? (
+                <div className="rounded-[24px] border-[3px] border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#1B1B40] shadow-[8px_8px_0_#10102B] dark:shadow-[8px_8px_0_#EEF0FF] p-12 text-center space-y-4">
+                  <Filter className="w-8 h-8 text-[#2F35E8] dark:text-[#D7FF4A] mx-auto" />
+                  <h2 className="font-bricolage text-xl">
+                    No matching events on radar
+                  </h2>
+                  <p className="text-xs text-[#10102B]/75 dark:text-[#EEF0FF]/75 max-w-md mx-auto">
+                    Try clearing your search or platform filters, or add a custom hackathon / upload a CSV.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="min-h-[44px] inline-flex items-center gap-2 px-5 rounded-full border-2 border-[#10102B] bg-[#D7FF4A] text-[#10102B] text-xs font-bold cursor-pointer"
+                  >
+                    <span>Show all events</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredEvents.map((ev) => (
+                    <EventCard
+                      key={ev.id}
+                      event={ev}
+                      trackerStatus={tracker[ev.id]?.status}
+                      onSetTracker={handleSetTracker}
+                      onDeleteCustom={ev.isCustom ? handleDeleteCustom : undefined}
+                    />
+                  ))}
+                </div>
+              )}
             </>
           )}
         </main>

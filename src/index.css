@@ -23,8 +23,31 @@
   font-family: var(--font-display);
 }
 
+.font-bricolage {
+  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-weight: 800;
+}
+
 .font-mono-tech {
   font-family: var(--font-mono);
+}
+
+@keyframes radar-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-radar-spin {
+  animation: radar-spin 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-radar-spin,
+  .animate-cursor-1,
+  .animate-cursor-2,
+  .animate-cursor-3 {
+    animation: none !important;
+  }
 }
 
 @keyframes cursor-glide-1 {
