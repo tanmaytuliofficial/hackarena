@@ -3,7 +3,7 @@ import { Bell, Calendar, Check, Copy, Mail, MessageCircle, Send, X } from 'lucid
 import type { RadarEvent } from '@/types/radar';
 
 interface AlertPrefs {
-  channel: 'email' | 'telegram' | 'whatsapp';
+  channel: 'email' | 'telegram';
   contact: string;
   remind48h: boolean;
   remind6h: boolean;
@@ -25,7 +25,7 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
   onClose,
 }) => {
   const [prefs, setPrefs] = useState<AlertPrefs>({
-    channel: 'whatsapp',
+    channel: 'email',
     contact: '',
     remind48h: true,
     remind6h: true,
@@ -36,7 +36,15 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
   useEffect(() => {
     try {
       const raw = localStorage.getItem(ALERT_PREFS_KEY);
-      if (raw) setPrefs(JSON.parse(raw) as AlertPrefs);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<AlertPrefs>;
+        setPrefs({
+          channel: parsed.channel === 'telegram' ? 'telegram' : 'email',
+          contact: parsed.contact || '',
+          remind48h: parsed.remind48h ?? true,
+          remind6h: parsed.remind6h ?? true,
+        });
+      }
     } catch {
       // ignore
     }
@@ -44,7 +52,8 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
 
   if (!open) return null;
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://hackarena.pages.dev';
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : 'https://hackarena.pages.dev';
   const trackedIds = trackedEvents.map((e) => e.id).join(',');
   const icsUrl = trackedIds
     ? `${origin}/api/calendar?ids=${encodeURIComponent(trackedIds)}`
@@ -78,7 +87,7 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
 
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
   const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(focusEvent?.url || origin)}&text=${encodeURIComponent(shareText)}`;
-  const mailtoUrl = `mailto:${encodeURIComponent(prefs.contact || '')}?subject=${encodeURIComponent('HackRadar Deadline Reminder')}&body=${encodeURIComponent(shareText)}`;
+  const mailtoUrl = `mailto:${encodeURIComponent(prefs.channel === 'email' ? prefs.contact : '')}?subject=${encodeURIComponent('HackRadar Deadline Reminder')}&body=${encodeURIComponent(shareText)}`;
 
   return (
     <div
@@ -89,8 +98,8 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
     >
       <div className="fixed inset-0 bg-black/70 backdrop-blur-xs" onClick={onClose} />
 
-      <div className="relative z-10 w-full max-w-lg rounded-3xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0A0A0A] shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 px-6 py-4">
+      <div className="relative z-10 w-full max-w-lg max-h-[90vh] flex flex-col rounded-3xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0A0A0A] shadow-2xl overflow-hidden">
+        <div className="shrink-0 flex items-center justify-between border-b border-slate-200 dark:border-white/10 px-6 py-4">
           <div className="flex items-center gap-2.5">
             <Bell className="w-4 h-4 text-blue-500" />
             <h2 className="font-bricolage text-base font-bold text-slate-900 dark:text-white">
@@ -107,13 +116,15 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {focusEvent && (
             <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111111] p-3.5 text-xs">
               <div className="text-[10px] font-mono-tech uppercase tracking-wider text-blue-500">
                 Alert target
               </div>
-              <div className="font-bold text-slate-900 dark:text-white mt-0.5">{focusEvent.title}</div>
+              <div className="font-bold text-slate-900 dark:text-white mt-0.5">
+                {focusEvent.title}
+              </div>
               <div className="text-slate-500 dark:text-neutral-400 mt-0.5">
                 {focusEvent.deadlineLabel} • {focusEvent.platform}
               </div>
@@ -151,13 +162,13 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
             </div>
           </div>
 
-          {/* Channel Selector */}
+          {/* Preferred Channel (Telegram & Email only — no WhatsApp Business API required) */}
           <div className="space-y-2">
             <div className="text-[11px] font-mono-tech uppercase tracking-wider text-slate-400 dark:text-neutral-500">
               Preferred channel
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              {(['whatsapp', 'telegram', 'email'] as const).map((ch) => (
+            <div className="grid grid-cols-2 gap-2">
+              {(['email', 'telegram'] as const).map((ch) => (
                 <button
                   key={ch}
                   type="button"
@@ -176,13 +187,7 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
               type="text"
               value={prefs.contact}
               onChange={(e) => setPrefs((p) => ({ ...p, contact: e.target.value }))}
-              placeholder={
-                prefs.channel === 'email'
-                  ? 'you@college.edu'
-                  : prefs.channel === 'telegram'
-                    ? '@yourhandle'
-                    : '+91 98xxxxxxxx'
-              }
+              placeholder={prefs.channel === 'email' ? 'you@college.edu' : '@yourhandle'}
               className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#111111] px-3.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <button
@@ -192,12 +197,15 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
             >
               {saved ? 'Saved locally ✓' : 'Save alert preferences'}
             </button>
+            <p className="text-[11px] text-slate-500 dark:text-neutral-400">
+              Preferences save locally. For automatic reminders today, subscribe to the live <code className="font-mono-tech">.ics</code> feed below in Google Calendar.
+            </p>
           </div>
 
-          {/* Instant 1-Click Send */}
+          {/* Instant 1-Click Share Links (no API needed) */}
           <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10">
             <div className="text-[11px] font-mono-tech uppercase tracking-wider text-slate-400 dark:text-neutral-500">
-              Send reminder right now
+              Quick share reminder (no API needed)
             </div>
             <div className="grid grid-cols-3 gap-2">
               <a
