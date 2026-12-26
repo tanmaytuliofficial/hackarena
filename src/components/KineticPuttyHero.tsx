@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { HackLabMark } from '@/components/HackLabMark';
+import { FallingHardwareProps } from '@/components/FallingHardwareProps';
 
 interface KineticPuttyHeroProps {
   isLoggedIn: boolean;
@@ -151,7 +152,8 @@ export const KineticPuttyHero: React.FC<KineticPuttyHeroProps> = ({
 
   return (
     <section className="relative bg-white pt-14 sm:pt-24 pb-12 px-4 sm:px-6 text-center overflow-hidden">
-      <div className="max-w-4xl mx-auto flex flex-col items-center">
+      <FallingHardwareProps />
+      <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
         {/* Giant Interactive Kinetic Putty Title */}
         <h1
           aria-label="HACK RADAR"
