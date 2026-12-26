@@ -44,6 +44,11 @@ import type {
 import { EventCard, parseDaysLeft } from '@/components/EventCard';
 import { AddEventModal } from '@/components/AddEventModal';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
+import {
+  CompetitionsMotionArt,
+  HackathonsMotionArt,
+  TechEventsMotionArt,
+} from '@/components/CategoryMotionArt';
 
 type TabFilter = 'All' | EventCategory | 'Tracked';
 type SortOption = 'urgency' | 'deadline' | 'prize' | 'title' | 'participants';
@@ -693,31 +698,22 @@ export const RadarPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* 3 Expanded Visual Category Cards with 3D hardware renders */}
+              {/* 3 Expanded Visual Category Cards with custom motion graphics */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {[
                   {
                     card: CHOOSE_CARDS[0],
-                    img: '/props/keyboard.png',
-                    imgAlt: '3D mechanical keyboard',
-                    imgClass: 'w-48 sm:w-52 -rotate-3 group-hover:-rotate-6 group-hover:-translate-y-2',
-                    glowClass: 'bg-indigo-500/12 dark:bg-indigo-500/20',
+                    art: <HackathonsMotionArt />,
                   },
                   {
                     card: CHOOSE_CARDS[1],
-                    img: '/props/microchip.png',
-                    imgAlt: '3D AI microchip processor',
-                    imgClass: 'w-40 sm:w-44 rotate-2 group-hover:rotate-6 group-hover:-translate-y-2',
-                    glowClass: 'bg-cyan-500/12 dark:bg-cyan-400/15',
+                    art: <CompetitionsMotionArt />,
                   },
                   {
                     card: CHOOSE_CARDS[2],
-                    img: '/props/raspberry-pi.png',
-                    imgAlt: '3D Raspberry Pi board',
-                    imgClass: 'w-48 sm:w-52 -rotate-2 group-hover:rotate-2 group-hover:-translate-y-2',
-                    glowClass: 'bg-emerald-500/12 dark:bg-emerald-400/15',
+                    art: <TechEventsMotionArt />,
                   },
-                ].map(({ card, img, imgAlt, imgClass, glowClass }) => {
+                ].map(({ card, art }) => {
                   const Icon = card.icon;
                   return (
                     <button
@@ -726,16 +722,11 @@ export const RadarPage: React.FC = () => {
                       onClick={() => navigate(`/dashboard/${card.slug}`)}
                       className="group text-left rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] shadow-sm hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/40 hover:border-slate-300 dark:hover:border-white/25 overflow-hidden flex flex-col justify-between transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35]"
                     >
-                      {/* Visual 3D Stage */}
-                      <div className="relative h-48 sm:h-52 w-full bg-slate-50/90 dark:bg-[#0B0F1E] border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-center overflow-hidden p-4">
-                        <div className={`pointer-events-none w-36 h-36 rounded-full blur-2xl absolute ${glowClass}`} />
-                        <img
-                          src={img}
-                          alt={imgAlt}
-                          loading="eager"
-                          className={`relative z-10 h-auto object-contain drop-shadow-[0_18px_24px_rgba(15,23,42,0.22)] transition-transform duration-300 ease-out motion-reduce:transform-none ${imgClass}`}
-                        />
-                        <span className="absolute top-3.5 right-3.5 z-20 inline-flex items-center rounded-full bg-white/90 dark:bg-[#11162B]/90 backdrop-blur-sm border border-slate-200/80 dark:border-white/10 px-2.5 py-1 text-xs font-mono-tech font-bold text-slate-900 dark:text-white shadow-xs">
+                      {/* Animated Motion Graphics Stage */}
+                      <div className="relative w-full overflow-hidden border-b border-slate-100 dark:border-white/[0.06]">
+                        {art}
+                        <span className="absolute top-3.5 right-3.5 z-20 inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-2.5 py-1 text-xs font-mono-tech font-bold text-white shadow-xs">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                           {loading ? '--' : `${counts[card.id]} live`}
                         </span>
                       </div>
