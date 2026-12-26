@@ -2,12 +2,10 @@ import React, { useEffect, useState } from 'react';
 import {
   Bell,
   CalendarPlus,
-  Check,
   ExternalLink,
   GitCompare,
   Globe,
   MapPin,
-  Share2,
   Trophy,
   Users,
   X,
@@ -37,12 +35,10 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
 }) => {
   const [imgError, setImgError] = useState(false);
   const [bannerError, setBannerError] = useState(false);
-  const [copiedLfg, setCopiedLfg] = useState(false);
 
   useEffect(() => {
     setImgError(false);
     setBannerError(false);
-    setCopiedLfg(false);
   }, [event?.id]);
 
   useEffect(() => {
@@ -72,19 +68,6 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() || '')
     .join('');
-
-  const teamFinderUrl = `https://hacklab.scalyth.tech/team?event=${encodeURIComponent(event.title)}&platform=${encodeURIComponent(event.platform)}&url=${encodeURIComponent(event.url)}`;
-
-  const handleCopyLfg = async () => {
-    const text = `Looking for teammates for ${event.title} (${event.platform})!\nMode: ${event.mode} • Location: ${event.location}\nPrize: ${event.prizePool || 'Not listed'}\nDeadline: ${event.deadlineLabel}\nApply: ${event.url}\nLet's squad up on HackLab: ${teamFinderUrl}`;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedLfg(true);
-      setTimeout(() => setCopiedLfg(false), 2000);
-    } catch {
-      // ignore clipboard errors
-    }
-  };
 
   return (
     <div
@@ -324,37 +307,6 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
             <p className="text-sm text-slate-600 dark:text-neutral-300 leading-relaxed">
               {event.description || 'Not listed'}
             </p>
-          </div>
-
-          {/* HackLab Team Finder Box */}
-          <div className="rounded-2xl border border-blue-500/25 bg-blue-50/70 dark:bg-blue-500/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <div className="text-xs font-bold text-slate-900 dark:text-white">
-                Looking for teammates?
-              </div>
-              <div className="text-[11px] text-slate-600 dark:text-neutral-300 mt-0.5">
-                Find builders via HackLab SSO or copy a ready-to-post invite.
-              </div>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleCopyLfg}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-white/20 bg-white dark:bg-[#111111] px-3 py-2 text-[11px] font-semibold text-slate-800 dark:text-white cursor-pointer"
-              >
-                {copiedLfg ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5" />}
-                <span>{copiedLfg ? 'Copied' : 'Copy LFG'}</span>
-              </button>
-              <a
-                href={teamFinderUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 px-3 py-2 text-[11px] font-semibold text-white transition-colors"
-              >
-                <Users className="w-3.5 h-3.5" />
-                <span>HackLab</span>
-              </a>
-            </div>
           </div>
         </div>
 

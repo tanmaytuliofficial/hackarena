@@ -9,7 +9,6 @@ import {
   MapPin,
   Trash2,
   Trophy,
-  UserPlus,
   Users,
 } from 'lucide-react';
 import type { RadarEvent, TrackerStatus } from '@/types/radar';
@@ -142,8 +141,6 @@ export const EventCard: React.FC<EventCardProps> = ({
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() || '')
     .join('');
-
-  const teamFinderUrl = `https://hacklab.scalyth.tech/team?event=${encodeURIComponent(event.title)}&platform=${encodeURIComponent(event.platform)}&url=${encodeURIComponent(event.url)}`;
 
   return (
     <article
@@ -315,17 +312,6 @@ export const EventCard: React.FC<EventCardProps> = ({
               <GitCompare className="h-3.5 w-3.5" />
             </button>
           )}
-
-          <a
-            href={teamFinderUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Looking for teammates (HackLab)"
-            aria-label={`Find teammates for ${event.title} on HackLab`}
-            className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0A0A0A] text-slate-600 dark:text-neutral-300 hover:border-blue-500 hover:text-blue-500 transition-colors"
-          >
-            <UserPlus className="h-3.5 w-3.5" />
-          </a>
 
           <button
             type="button"
