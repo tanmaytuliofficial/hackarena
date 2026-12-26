@@ -333,7 +333,7 @@ export const AdRequestPage: React.FC = () => {
 
                   <div>
                     <label className="block text-[11px] font-medium text-[#5F6368] mb-1">
-                      Destination URL
+                      Destination Link
                     </label>
                     <input
                       type="url"

@@ -146,7 +146,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 { label: 'Competitions', icon: Compass, action: () => onNavigate('/dashboard/competitions') },
                 { label: 'Tech Events', icon: Compass, action: () => onNavigate('/dashboard/events') },
                 { label: 'Submit Event', icon: PlusCircle, action: () => onNavigate('/submit') },
-                { label: 'Deadline Alerts & .ics', icon: Bell, action: onOpenAlerts },
+                { label: 'Reminders & Calendar', icon: Bell, action: onOpenAlerts },
                 { label: 'Toggle Dark / Light', icon: Moon, action: onToggleTheme },
               ].map((item) => {
                 const Icon = item.icon;

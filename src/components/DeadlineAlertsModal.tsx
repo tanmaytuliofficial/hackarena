@@ -103,7 +103,7 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
           <div className="flex items-center gap-2.5">
             <Bell className="w-4 h-4 text-blue-500" />
             <h2 className="font-bricolage text-base font-bold text-slate-900 dark:text-white">
-              Deadline Alerts &amp; Calendar Sync
+              Reminders &amp; Calendar
             </h2>
           </div>
           <button
@@ -195,17 +195,17 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
               onClick={savePrefs}
               className="w-full min-h-[40px] rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer transition-colors"
             >
-              {saved ? 'Saved locally ✓' : 'Save alert preferences'}
+              {saved ? 'Saved ✓' : 'Save reminder preferences'}
             </button>
             <p className="text-[11px] text-slate-500 dark:text-neutral-400">
-              Preferences save locally. For automatic reminders today, subscribe to the live <code className="font-mono-tech">.ics</code> feed below in Google Calendar.
+              Your preferences are saved on this device. For automatic reminders, add the calendar link below to Google Calendar.
             </p>
           </div>
 
           {/* Instant 1-Click Share Links (no API needed) */}
           <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10">
             <div className="text-[11px] font-mono-tech uppercase tracking-wider text-slate-400 dark:text-neutral-500">
-              Quick share reminder (no API needed)
+              Send yourself a reminder now
             </div>
             <div className="grid grid-cols-3 gap-2">
               <a
@@ -240,7 +240,7 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
           <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10">
             <div className="flex items-center gap-1.5 text-[11px] font-mono-tech uppercase tracking-wider text-slate-400 dark:text-neutral-500">
               <Calendar className="w-3.5 h-3.5 text-blue-500" />
-              <span>Live .ics Calendar Subscription URL</span>
+              <span>Auto-Updating Calendar Link</span>
             </div>
             <div className="flex items-center gap-2">
               <input

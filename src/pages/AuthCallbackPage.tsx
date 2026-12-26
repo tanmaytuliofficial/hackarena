@@ -52,7 +52,7 @@ export function AuthCallbackPage() {
       return;
     }
 
-    setError('Missing HackLab SSO session tokens.');
+    setError('Could not complete HackLab sign-in. Please try again.');
   }, [searchParams, navigate]);
 
   if (error) {

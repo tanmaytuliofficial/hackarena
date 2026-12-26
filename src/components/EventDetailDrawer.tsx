@@ -343,7 +343,7 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
             <button
               type="button"
               onClick={() => downloadEventIcs(event)}
-              title="Download .ics calendar event"
+              title="Add to calendar"
               className="min-h-[42px] min-w-[42px] rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#111111] text-slate-700 dark:text-neutral-200 hover:border-blue-500 flex items-center justify-center cursor-pointer transition-colors"
             >
               <CalendarPlus className="w-4 h-4" />

@@ -138,7 +138,7 @@ export function AuthPage() {
           </h2>
           <p className="text-xs text-[#5F6368] mt-1 mb-6">
             {mode === 'login'
-              ? 'Enter your credentials or use HackLab SSO to sync your tracker.'
+              ? 'Sign in with your email or continue with HackLab to sync your tracker.'
               : 'Join HackLab to save and track hackathons across devices.'}
           </p>
 

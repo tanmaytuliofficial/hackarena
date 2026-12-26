@@ -320,7 +320,7 @@ export const EventCard: React.FC<EventCardProps> = ({
           <button
             type="button"
             onClick={() => downloadEventIcs(event)}
-            title="Add to calendar (.ics)"
+            title="Add to calendar"
             aria-label={`Add ${event.title} to calendar`}
             className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0A0A0A] text-slate-600 dark:text-neutral-300 hover:border-blue-500 hover:text-blue-500 transition-colors cursor-pointer"
           >

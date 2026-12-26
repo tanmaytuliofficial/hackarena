@@ -30,7 +30,7 @@ const LISTING_PLANS: Array<{
     perks: [
       'Appears in normal category feed',
       'Standard review queue (24–48h)',
-      'HackLab tag / backlink required',
+      'Tag @teamhacklab on Instagram',
     ],
   },
   {
@@ -207,7 +207,7 @@ export const SubmitEventPage: React.FC = () => {
                 <strong className="text-slate-900 dark:text-white">{submittedEvent.title}</strong>{' '}
                 {isPaidPlan
                   ? `is saved for ${activePlan.name} (${activePlan.price}${activePlan.cadence}). Finish payment & campaign setup on HackLab Ads.`
-                  : 'is now saved in your local dashboard. Copy the JSON payload below to send to HackLab moderators for public listing.'}
+                  : 'is now saved in your dashboard. Copy the event details below to share with our team for public listing.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -236,7 +236,7 @@ export const SubmitEventPage: React.FC = () => {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/15 px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-white cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" />
-                <span>{copied ? 'Payload copied!' : 'Copy listing JSON'}</span>
+                <span>{copied ? 'Details copied!' : 'Copy event details'}</span>
               </button>
               <button
                 type="button"
@@ -430,7 +430,7 @@ export const SubmitEventPage: React.FC = () => {
               </div>
 
               <label className="block space-y-1.5 text-xs font-semibold">
-                <span>Official Apply URL *</span>
+                <span>Official Apply Link *</span>
                 <input
                   required
                   type="url"
@@ -443,7 +443,7 @@ export const SubmitEventPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="space-y-1.5 text-xs font-semibold">
-                  <span>Logo URL (optional)</span>
+                  <span>Logo Link (optional)</span>
                   <input
                     type="url"
                     value={thumbnailUrl}
@@ -454,7 +454,7 @@ export const SubmitEventPage: React.FC = () => {
                 </label>
 
                 <label className="space-y-1.5 text-xs font-semibold">
-                  <span>Banner URL (optional)</span>
+                  <span>Banner Link (optional)</span>
                   <input
                     type="url"
                     value={bannerUrl}

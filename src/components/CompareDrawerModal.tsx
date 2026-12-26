@@ -170,11 +170,11 @@ export const CompareDrawerModal: React.FC<CompareDrawerModalProps> = ({
                 <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
                   {analysis.winner.reasons.length > 0
                     ? `Leads on ${analysis.winner.reasons.join(', ')}.`
-                    : 'Edges out the others on available live metadata.'}
+                    : 'Edges out the others based on the details available.'}
                   {analysis.winner.missing.length > 0 && (
                     <span className="text-neutral-400">
                       {' '}
-                      Note: {analysis.winner.missing.join(', ')} not listed in source API.
+                      Note: {analysis.winner.missing.join(', ')} not listed by the organizer.
                     </span>
                   )}
                 </p>

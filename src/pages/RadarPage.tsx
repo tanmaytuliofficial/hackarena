@@ -702,7 +702,7 @@ export const RadarPage: React.FC = () => {
                   setAlertsOpen(true);
                 }}
                 aria-label="Deadline Alerts & Calendar"
-                title="Deadline Alerts & Live .ics Calendar"
+                title="Reminders & Calendar"
                 className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-white dark:bg-[#111111] hover:bg-slate-50 dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer transition-colors"
               >
                 <Bell className="w-4 h-4" />
@@ -779,7 +779,7 @@ export const RadarPage: React.FC = () => {
                       Pick your next arena.
                     </h1>
                     <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-sm">
-                      India&apos;s First Live Hackathon, Coding Competition, and Tech Summit Aggregator &amp; Tracker — refreshed hourly.
+                      India&apos;s First Live Hackathon, Coding Competition &amp; Tech Summit Hub — refreshed hourly.
                     </p>
                   </div>
 
@@ -890,7 +890,7 @@ export const RadarPage: React.FC = () => {
                       </button>
                       {refreshedAt && (
                         <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-mono-tech font-medium text-neutral-300">
-                          SYNCED{' '}
+                          UPDATED{' '}
                           {new Date(refreshedAt).toLocaleTimeString([], {
                             hour: '2-digit',
                             minute: '2-digit',
