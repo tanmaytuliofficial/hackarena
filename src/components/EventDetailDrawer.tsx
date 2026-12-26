@@ -90,6 +90,8 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
             <img
               src={event.bannerUrl}
               alt={`${event.title} banner`}
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setBannerError(true)}
               className="w-full h-full object-cover opacity-85"
@@ -120,6 +122,10 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
                 <img
                   src={event.thumbnailUrl}
                   alt={`${event.title} logo`}
+                  width={56}
+                  height={56}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => setImgError(true)}
                   className="w-full h-full object-cover"

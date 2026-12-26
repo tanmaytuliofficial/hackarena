@@ -1,74 +1,117 @@
 import { getAggregatedRadarFeed, RADAR_TTL_SECONDS } from '../../shared/radarAggregator';
 import type { RadarFeedResponse } from '../../src/types/radar';
+import {
+  checkRateLimit,
+  getClientIp,
+  logEvent,
+  redisGet,
+  redisSet,
+  type EdgeEnv,
+} from '../_lib/edgeUtils';
 
-interface PagesEnv {
-  ASSETS?: { fetch: (input: RequestInfo | URL) => Promise<Response> };
-  RADAR_KV?: {
-    get: (key: string) => Promise<string | null>;
-    put: (key: string, value: string) => Promise<void>;
-  };
-}
-
-const KV_KEY = 'hackradar_feed_v2';
+const CACHE_KEY = 'hackradar_feed_v2';
 const FORCE_REFRESH_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes
 let lastEdgeRefreshMs = 0;
 
-async function loadSnapshot(request: Request, env: PagesEnv): Promise<RadarFeedResponse | null> {
-  if (env.RADAR_KV) {
+async function loadSnapshot(
+  request: Request,
+  env: EdgeEnv
+): Promise<{ data: RadarFeedResponse | null; source: string }> {
+  // 1. Upstash Redis (when UPSTASH_REDIS_REST_URL/TOKEN secrets are configured)
+  const redisRaw = await redisGet(env, CACHE_KEY);
+  if (redisRaw) {
     try {
-      const raw = await env.RADAR_KV.get(KV_KEY);
-      if (raw) return JSON.parse(raw) as RadarFeedResponse;
+      return { data: JSON.parse(redisRaw) as RadarFeedResponse, source: 'redis' };
     } catch {
-      // fall through to static asset snapshot
+      // fall through
     }
   }
 
+  // 2. Cloudflare KV (when RADAR_KV binding is attached)
+  if (env.RADAR_KV) {
+    try {
+      const raw = await env.RADAR_KV.get(CACHE_KEY);
+      if (raw) return { data: JSON.parse(raw) as RadarFeedResponse, source: 'kv' };
+    } catch {
+      // fall through
+    }
+  }
+
+  // 3. Pre-synced static asset snapshot (generated hourly by GitHub Actions)
   if (env.ASSETS) {
     try {
       const assetUrl = new URL('/data/radar.json', request.url);
       const res = await env.ASSETS.fetch(assetUrl);
-      if (res.ok) return (await res.json()) as RadarFeedResponse;
+      if (res.ok) return { data: (await res.json()) as RadarFeedResponse, source: 'asset' };
     } catch {
-      // ignore if not present
+      // ignore if missing
     }
   }
 
-  return null;
+  return { data: null, source: 'none' };
 }
 
-export async function onRequestGet(context: { request: Request; env: PagesEnv }) {
+export async function onRequestGet(context: { request: Request; env: EdgeEnv }) {
+  const startedAt = Date.now();
+  const requestId = crypto.randomUUID();
+  const ip = getClientIp(context.request);
   const url = new URL(context.request.url);
   const forceRefresh = url.searchParams.get('refresh') === '1';
 
-  const snapshot = await loadSnapshot(context.request, context.env || {});
+  // Rate limit: 60 req/min per IP (stricter on forced refresh)
+  const rl = await checkRateLimit(context.env || {}, `radar:${ip}`, 60, 60);
+  if (!rl.allowed) {
+    logEvent('warn', 'radar.rate_limited', { requestId, ip });
+    return new Response(JSON.stringify({ error: 'Too many requests. Please try again shortly.' }), {
+      status: 429,
+      headers: {
+        'Content-Type': 'application/json',
+        'Retry-After': String(rl.resetInSeconds),
+      },
+    });
+  }
+
+  const { data: snapshot, source } = await loadSnapshot(context.request, context.env || {});
   const snapshotAgeMs = snapshot?.refreshedAt
     ? Date.now() - new Date(snapshot.refreshedAt).getTime()
     : Number.POSITIVE_INFINITY;
 
-  let data: RadarFeedResponse;
-
-  // Serve pre-synced snapshot instantly when fresh (or during forced refresh cooldown)
   const allowLiveRefresh =
     forceRefresh && Date.now() - lastEdgeRefreshMs >= FORCE_REFRESH_COOLDOWN_MS;
 
-  if (!allowLiveRefresh && snapshot && snapshot.events.length > 0 && (forceRefresh || snapshotAgeMs < 2 * RADAR_TTL_SECONDS * 1000)) {
-    data = {
-      ...snapshot,
-      cached: true,
-    };
+  let data: RadarFeedResponse;
+  let cacheStatus = source;
+
+  if (
+    !allowLiveRefresh &&
+    snapshot &&
+    snapshot.events.length > 0 &&
+    (forceRefresh || snapshotAgeMs < 2 * RADAR_TTL_SECONDS * 1000)
+  ) {
+    data = { ...snapshot, cached: true };
   } else {
     lastEdgeRefreshMs = Date.now();
-    // Refresh live from edge while keeping snapshot as per-source fallback (e.g., if Unstop returns 403 on CF edge)
+    cacheStatus = 'live-refresh';
     data = await getAggregatedRadarFeed(forceRefresh, snapshot);
 
-    if (context.env?.RADAR_KV) {
-      try {
-        await context.env.RADAR_KV.put(KV_KEY, JSON.stringify(data));
-      } catch {
-        // ignore KV write errors
-      }
-    }
+    const serialized = JSON.stringify(data);
+    await Promise.all([
+      redisSet(context.env || {}, CACHE_KEY, serialized, RADAR_TTL_SECONDS),
+      context.env?.RADAR_KV
+        ? context.env.RADAR_KV.put(CACHE_KEY, serialized, {
+            expirationTtl: RADAR_TTL_SECONDS,
+          }).catch(() => {})
+        : Promise.resolve(),
+    ]);
   }
+
+  logEvent('info', 'radar.served', {
+    requestId,
+    cacheStatus,
+    forceRefresh,
+    count: data.events.length,
+    durationMs: Date.now() - startedAt,
+  });
 
   return new Response(JSON.stringify(data), {
     status: 200,
@@ -77,6 +120,8 @@ export async function onRequestGet(context: { request: Request; env: PagesEnv })
       'Cache-Control': forceRefresh
         ? 'no-store'
         : 'public, max-age=60, s-maxage=300, must-revalidate',
+      'X-Request-Id': requestId,
+      'X-Cache-Source': cacheStatus,
       'Access-Control-Allow-Origin': '*',
     },
   });

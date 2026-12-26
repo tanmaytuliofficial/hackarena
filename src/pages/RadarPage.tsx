@@ -194,6 +194,13 @@ export const RadarPage: React.FC = () => {
 
   // Filters
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  // 200ms search debounce so typing across 800+ events stays silky-smooth
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 200);
+    return () => clearTimeout(timer);
+  }, [search]);
   const [platform, setPlatform] = useState<'All' | EventPlatform>('All');
   const [modeFilter, setModeFilter] = useState<'All' | EventMode>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | EventStatus>('All');
@@ -284,7 +291,7 @@ export const RadarPage: React.FC = () => {
   }, [allEvents, tracker]);
 
   const filteredEvents = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     const list = allEvents.filter((ev) => {
       if (tab === 'Tracked' && !tracker[ev.id]) return false;
       if (tab !== 'All' && tab !== 'Tracked' && ev.category !== tab) return false;
@@ -366,7 +373,7 @@ export const RadarPage: React.FC = () => {
     cashOnly,
     cityFilter,
     themeFilter,
-    search,
+    debouncedSearch,
     sortBy,
   ]);
 
@@ -736,7 +743,10 @@ export const RadarPage: React.FC = () => {
           </div>
         </header>
 
-        <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 space-y-7">
+        <main
+          key={isChooseHub ? 'hub' : tab}
+          className="animate-page-enter flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 space-y-7"
+        >
           {isChooseHub ? (
             <section className="max-w-5xl mx-auto py-1 sm:py-2 space-y-6">
               {/* Taller Hero with faint radar rings, peeking thumbs-up buddy & 2x2 stats */}
@@ -1041,8 +1051,24 @@ export const RadarPage: React.FC = () => {
                   {Array.from({ length: 6 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="h-64 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] animate-pulse"
-                    />
+                      className="h-[296px] rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] p-5 flex flex-col justify-between animate-pulse"
+                    >
+                      <div className="space-y-4">
+                        <div className="flex justify-between">
+                          <div className="h-5 w-20 rounded-full bg-slate-200 dark:bg-white/10" />
+                          <div className="h-5 w-16 rounded-full bg-slate-200 dark:bg-white/10" />
+                        </div>
+                        <div className="flex gap-3">
+                          <div className="w-12 h-12 rounded-xl bg-slate-200 dark:bg-white/10 shrink-0" />
+                          <div className="flex-1 space-y-2">
+                            <div className="h-4 w-3/4 rounded bg-slate-200 dark:bg-white/10" />
+                            <div className="h-3 w-1/2 rounded bg-slate-200 dark:bg-white/10" />
+                          </div>
+                        </div>
+                        <div className="h-20 rounded-xl bg-slate-100 dark:bg-white/[0.05]" />
+                      </div>
+                      <div className="h-9 rounded-xl bg-slate-200 dark:bg-white/10" />
+                    </div>
                   ))}
                 </div>
               ) : filteredEvents.length === 0 ? (

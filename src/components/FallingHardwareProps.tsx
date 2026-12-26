@@ -18,7 +18,7 @@ const FALLING_PROPS: PropConfig[] = [
   {
     id: 'mouse',
     alt: 'Wireless gaming mouse',
-    src: '/props/mouse.png',
+    src: '/props/mouse.webp',
     sideClass: 'left-[-8px] sm:left-[1%] lg:left-[2.5%]',
     sizeClass: 'w-28 sm:w-40 lg:w-52',
     duration: '13s',
@@ -30,7 +30,7 @@ const FALLING_PROPS: PropConfig[] = [
   {
     id: 'esp32',
     alt: 'ESP32 microcontroller board',
-    src: '/props/esp32.png',
+    src: '/props/esp32.webp',
     sideClass: 'left-[2%] sm:left-[6%] lg:left-[9%]',
     sizeClass: 'hidden sm:block sm:w-36 lg:w-48',
     duration: '15.5s',
@@ -42,7 +42,7 @@ const FALLING_PROPS: PropConfig[] = [
   {
     id: 'arduino',
     alt: 'Arduino Uno board',
-    src: '/props/arduino.png',
+    src: '/props/arduino.webp',
     sideClass: 'left-[-6px] lg:left-[1.5%]',
     sizeClass: 'hidden md:block md:w-44 lg:w-56',
     duration: '17s',
@@ -55,7 +55,7 @@ const FALLING_PROPS: PropConfig[] = [
   {
     id: 'keyboard',
     alt: 'Custom mechanical keyboard',
-    src: '/props/keyboard.png',
+    src: '/props/keyboard.webp',
     sideClass: 'right-[-12px] sm:right-[0.5%] lg:right-[1.5%]',
     sizeClass: 'w-32 sm:w-48 lg:w-64',
     duration: '14s',
@@ -67,7 +67,7 @@ const FALLING_PROPS: PropConfig[] = [
   {
     id: 'raspberry-pi',
     alt: 'Raspberry Pi board',
-    src: '/props/raspberry-pi.png',
+    src: '/props/raspberry-pi.webp',
     sideClass: 'right-[1%] sm:right-[5%] lg:right-[8.5%]',
     sizeClass: 'hidden sm:block sm:w-40 lg:w-52',
     duration: '16s',
@@ -79,7 +79,7 @@ const FALLING_PROPS: PropConfig[] = [
   {
     id: 'microchip',
     alt: 'AI microchip processor',
-    src: '/props/microchip.png',
+    src: '/props/microchip.webp',
     sideClass: 'right-[-4px] lg:right-[2%]',
     sizeClass: 'hidden md:block md:w-36 lg:w-48',
     duration: '12.5s',

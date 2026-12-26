@@ -1,0 +1,27 @@
+name: Daily HackRadar Data Backup
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create timestamped radar snapshot archive
+        run: |
+          mkdir -p backups
+          STAMP=$(date -u +%Y%m%d-%H%M%S)
+          gzip -c public/data/radar.json > "backups/radar-${STAMP}.json.gz"
+          ls -lh backups/
+
+      - name: Upload backup artifact (30-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: hackradar-snapshot-${{ github.run_id }}
+          path: backups/*.json.gz
+          retention-days: 30

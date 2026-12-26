@@ -192,6 +192,10 @@ export const EventCard: React.FC<EventCardProps> = ({
               <img
                 src={event.thumbnailUrl ?? undefined}
                 alt={`${event.title} logo`}
+                width={48}
+                height={48}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
                 className="w-full h-full object-cover"
