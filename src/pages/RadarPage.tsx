@@ -692,8 +692,8 @@ export const RadarPage: React.FC = () => {
         <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 space-y-7">
           {isChooseHub ? (
             <section className="max-w-5xl mx-auto py-1 sm:py-2 space-y-6">
-              {/* Compact Hero (~40% shorter) with faint radar rings & larger mascot */}
-              <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-white/10 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white px-5 py-4 sm:px-7 sm:py-5 shadow-lg">
+              {/* Compact Hero (~40% shorter) with faint radar rings & peeking buddy */}
+              <div className="group relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-white/10 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white px-5 py-4 sm:px-7 sm:py-5 shadow-lg">
                 {/* Faint concentric radar rings */}
                 <svg
                   viewBox="0 0 360 360"
@@ -707,6 +707,14 @@ export const RadarPage: React.FC = () => {
                   <line x1="20" y1="180" x2="340" y2="180" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.2" />
                   <line x1="180" y1="20" x2="180" y2="340" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.2" />
                 </svg>
+
+                {/* Peeking HackRadar Buddy sneaking in from bottom edge */}
+                <img
+                  src="/hackradar-buddy-peek.svg?v=1"
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none select-none hidden lg:block absolute bottom-0 left-[46%] -translate-x-1/2 w-24 translate-y-2 group-hover:translate-y-0 motion-reduce:translate-y-0 transition-transform duration-300 z-20 drop-shadow-[0_6px_14px_rgba(34,211,238,0.28)]"
+                />
 
                 <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div className="space-y-1 min-w-0">
