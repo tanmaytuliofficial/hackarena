@@ -11,9 +11,12 @@ const CUSTOM_EVENTS_KEY = 'hackradar_custom_events_v1';
 const TRACKER_KEY = 'hackradar_tracker_v1';
 
 export async function fetchRadarFeed(forceRefresh = false): Promise<RadarFeedResponse> {
-  const endpoint = forceRefresh ? '/api/radar?refresh=1' : '/api/radar';
+  const endpoint = forceRefresh
+    ? `/api/radar?refresh=1&t=${Date.now()}`
+    : '/api/radar';
   try {
     const res = await fetch(endpoint, {
+      cache: forceRefresh ? 'no-store' : 'no-cache',
       headers: { Accept: 'application/json' },
     });
     if (res.ok) {
@@ -24,6 +27,7 @@ export async function fetchRadarFeed(forceRefresh = false): Promise<RadarFeedRes
   }
 
   const fallbackRes = await fetch('/data/radar.json', {
+    cache: 'no-cache',
     headers: { Accept: 'application/json' },
   });
   if (!fallbackRes.ok) {

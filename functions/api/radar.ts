@@ -70,7 +70,7 @@ export async function onRequestGet(context: { request: Request; env: PagesEnv })
       'Content-Type': 'application/json',
       'Cache-Control': forceRefresh
         ? 'no-store'
-        : `public, max-age=300, s-maxage=${RADAR_TTL_SECONDS}`,
+        : 'public, max-age=60, s-maxage=300, must-revalidate',
       'Access-Control-Allow-Origin': '*',
     },
   });
