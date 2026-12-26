@@ -692,13 +692,13 @@ export const RadarPage: React.FC = () => {
         <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 space-y-7">
           {isChooseHub ? (
             <section className="max-w-5xl mx-auto py-1 sm:py-2 space-y-6">
-              {/* Compact Hero (~40% shorter) with faint radar rings & peeking buddy */}
-              <div className="group relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-white/10 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white px-5 py-4 sm:px-7 sm:py-5 shadow-lg">
+              {/* Taller Hero with faint radar rings, peeking thumbs-up buddy & 2x2 stats */}
+              <div className="group relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-white/10 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white px-6 py-7 sm:px-8 sm:py-9 min-h-[196px] sm:min-h-[214px] flex items-center shadow-lg">
                 {/* Faint concentric radar rings */}
                 <svg
                   viewBox="0 0 360 360"
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-14 top-1/2 -translate-y-1/2 w-72 h-72 opacity-20"
+                  className="pointer-events-none absolute -right-14 top-1/2 -translate-y-1/2 w-80 h-80 opacity-20"
                 >
                   <circle cx="180" cy="180" r="160" fill="none" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.45" />
                   <circle cx="180" cy="180" r="120" fill="none" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.4" />
@@ -708,47 +708,47 @@ export const RadarPage: React.FC = () => {
                   <line x1="180" y1="20" x2="180" y2="340" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.2" />
                 </svg>
 
-                {/* Peeking HackRadar Buddy sneaking in from bottom edge */}
+                {/* Peeking HackRadar Buddy giving thumbs up from bottom edge */}
                 <img
-                  src="/hackradar-buddy-peek.svg?v=1"
+                  src="/hackradar-buddy-peek.svg?v=2"
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none select-none hidden lg:block absolute bottom-0 left-[46%] -translate-x-1/2 w-24 translate-y-2 group-hover:translate-y-0 motion-reduce:translate-y-0 transition-transform duration-300 z-20 drop-shadow-[0_6px_14px_rgba(34,211,238,0.28)]"
+                  className="pointer-events-none select-none hidden md:block absolute bottom-0 left-[55%] lg:left-[54%] -translate-x-1/2 w-36 lg:w-44 translate-y-2 group-hover:translate-y-0 motion-reduce:translate-y-0 transition-transform duration-300 z-20 drop-shadow-[0_6px_16px_rgba(34,211,238,0.3)]"
                 />
 
-                <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div className="space-y-1 min-w-0">
-                    <h1 className="font-bricolage text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+                <div className="relative z-10 w-full flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                  <div className="space-y-2 min-w-0 max-w-md">
+                    <h1 className="font-bricolage text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-tight text-white">
                       Pick your next arena.
                     </h1>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md">
+                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-sm">
                       Every live hackathon, coding competition, and tech summit aggregated hourly — India first.
                     </p>
                   </div>
 
-                  {/* Compact Quick Stats */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
-                    <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2">
-                      <div className="text-[10px] text-slate-300">Live Radar</div>
-                      <div className="font-bricolage text-lg sm:text-xl font-bold text-white leading-tight mt-0.5">
+                  {/* 2x2 Quick Stats Grid */}
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3 shrink-0 w-full md:w-[272px] lg:w-[296px]">
+                    <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3.5 py-3">
+                      <div className="text-[11px] text-slate-300">Live Radar</div>
+                      <div className="font-bricolage text-xl sm:text-2xl font-bold text-white leading-tight mt-0.5">
                         {loading ? '--' : counts.All}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2" title={`Approx ₹${totalPrizePoolInr.toLocaleString('en-IN')}`}>
-                      <div className="text-[10px] text-slate-300">Prize Pool</div>
-                      <div className="font-bricolage text-lg sm:text-xl font-bold text-white leading-tight mt-0.5">
+                    <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3.5 py-3" title={`Approx ₹${totalPrizePoolInr.toLocaleString('en-IN')}`}>
+                      <div className="text-[11px] text-slate-300">Prize Pool</div>
+                      <div className="font-bricolage text-xl sm:text-2xl font-bold text-white leading-tight mt-0.5">
                         {loading ? '--' : totalPrizePoolInr > 0 ? formatInrCompact(totalPrizePoolInr) : 'N/A'}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2">
-                      <div className="text-[10px] text-slate-300">In India</div>
-                      <div className="font-bricolage text-lg sm:text-xl font-bold text-white leading-tight mt-0.5">
+                    <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3.5 py-3">
+                      <div className="text-[11px] text-slate-300">In India</div>
+                      <div className="font-bricolage text-xl sm:text-2xl font-bold text-white leading-tight mt-0.5">
                         {loading ? '--' : indiaTotalCount}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2">
-                      <div className="text-[10px] text-slate-300">Tracked</div>
-                      <div className="font-bricolage text-lg sm:text-xl font-bold text-white leading-tight mt-0.5">
+                    <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3.5 py-3">
+                      <div className="text-[11px] text-slate-300">Tracked</div>
+                      <div className="font-bricolage text-xl sm:text-2xl font-bold text-white leading-tight mt-0.5">
                         {counts.Tracked}
                       </div>
                     </div>
