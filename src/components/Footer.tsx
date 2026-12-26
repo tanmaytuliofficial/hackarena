@@ -76,12 +76,6 @@ function SculptedTrophy() {
       <rect x="63" y="90" width="14" height="20" rx="4" fill="url(#trophyGold)" />
       <rect x="44" y="108" width="52" height="10" rx="5" fill="url(#trophyGold)" />
       <rect x="34" y="118" width="72" height="10" rx="5" fill="#242629" />
-
-      {/* Sparkle */}
-      <path
-        d="M112 14 L115 21 L122 24 L115 27 L112 34 L109 27 L102 24 L109 21 Z"
-        fill="#2CE574"
-      />
     </svg>
   );
 }

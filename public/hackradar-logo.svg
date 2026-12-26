@@ -54,7 +54,4 @@
   <!-- Cute Blue Hands Gripping Radar -->
   <ellipse cx="38" cy="69" rx="9" ry="7" transform="rotate(-24 38 69)" fill="url(#cloudBlue)" />
   <ellipse cx="90" cy="84" rx="8.5" ry="7.5" transform="rotate(15 90 84)" fill="url(#cloudBlue)" />
-
-  <!-- Top-Right Sparkle -->
-  <path d="M106 16 L108.5 22.5 L115 25 L108.5 27.5 L106 34 L103.5 27.5 L97 25 L103.5 22.5 Z" fill="#0EA5E9" />
 </svg>
