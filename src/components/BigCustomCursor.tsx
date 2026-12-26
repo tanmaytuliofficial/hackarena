@@ -77,17 +77,17 @@ export const BigCustomCursor: React.FC = () => {
     >
       <svg
         viewBox="0 0 36 36"
-        className="w-10 h-10 -ml-1 -mt-0.5 drop-shadow-[0_6px_14px_rgba(17,19,21,0.28)]"
+        className="w-16 h-16 -ml-[9px] -mt-[5px] drop-shadow-[0_10px_20px_rgba(17,19,21,0.3)]"
         fill="none"
       >
         <path
-          d="M5 3 L30 16 L18 19.5 L14 31.5 Z"
+          d="M5 3 L31 16 L18 19.5 L14 32 Z"
           fill="#111315"
           stroke="#FFFFFF"
-          strokeWidth="2.8"
+          strokeWidth="2.4"
           strokeLinejoin="round"
         />
-        <circle cx="18" cy="19.5" r="2.2" fill="#22D3EE" />
+        <circle cx="17.5" cy="18.8" r="2.2" fill="#22D3EE" />
       </svg>
     </div>
   );
