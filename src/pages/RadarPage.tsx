@@ -710,7 +710,7 @@ export const RadarPage: React.FC = () => {
 
                 {/* Peeking HackRadar Buddy giving thumbs up from bottom edge */}
                 <img
-                  src="/hackradar-buddy-peek.svg?v=2"
+                  src="/hackradar-buddy-peek.svg?v=3"
                   alt=""
                   aria-hidden="true"
                   className="pointer-events-none select-none hidden md:block absolute bottom-0 left-[55%] lg:left-[54%] -translate-x-1/2 w-36 lg:w-44 translate-y-2 group-hover:translate-y-0 motion-reduce:translate-y-0 transition-transform duration-300 z-20 drop-shadow-[0_6px_16px_rgba(34,211,238,0.3)]"
@@ -722,7 +722,7 @@ export const RadarPage: React.FC = () => {
                       Pick your next arena.
                     </h1>
                     <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-sm">
-                      Every live hackathon, coding competition, and tech summit aggregated hourly — India first.
+                      India&apos;s First Live Hackathon, Coding Competition, and Tech Summit Aggregator &amp; Tracker — refreshed hourly.
                     </p>
                   </div>
 
