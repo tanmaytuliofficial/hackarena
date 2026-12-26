@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  ArrowUpRight,
   Bookmark,
   Calendar,
   Compass,
@@ -66,47 +67,67 @@ const PLATFORMS: Array<'All' | EventPlatform> = [
 
 const CHOOSE_CARDS: Array<{
   id: TabFilter;
+  slug: string;
   label: string;
   subtitle: string;
+  description: string;
   icon: React.ComponentType<{ className?: string }>;
   accent: string;
 }> = [
   {
-    id: 'All',
-    label: 'All Radar',
-    subtitle: 'Everything live',
-    icon: Compass,
-    accent: 'text-[#1A73E8] bg-[#E8F0FE] dark:bg-sky-500/15 dark:text-sky-300',
-  },
-  {
     id: 'Hackathon',
+    slug: 'hackathons',
     label: 'Hackathons',
     subtitle: '24h–48h builds',
+    description: 'Live national & global hackathons from Unstop, Devfolio, Devpost & HackerEarth.',
     icon: Terminal,
     accent: 'text-[#137333] bg-[#E6F4EA] dark:bg-emerald-500/15 dark:text-emerald-300',
   },
   {
     id: 'Competition',
+    slug: 'competitions',
     label: 'Competitions',
     subtitle: 'Contests & CTFs',
+    description: 'Rated coding rounds, algorithmic challenges, case studies, and CTFs.',
     icon: Trophy,
     accent: 'text-[#C5221F] bg-[#FCE8E6] dark:bg-rose-500/15 dark:text-rose-300',
   },
   {
     id: 'Tech Event',
+    slug: 'events',
     label: 'Tech Events',
     subtitle: 'Summits & meetups',
+    description: 'Developer conferences, workshops, community days, and tech fests.',
     icon: Calendar,
     accent: 'text-[#7627BB] bg-[#F3E8FD] dark:bg-purple-500/15 dark:text-purple-300',
   },
   {
+    id: 'All',
+    slug: 'all',
+    label: 'All Radar',
+    subtitle: 'Everything live',
+    description: 'Browse every live hackathon, competition, and tech event in one unified feed.',
+    icon: Compass,
+    accent: 'text-[#1A73E8] bg-[#E8F0FE] dark:bg-sky-500/15 dark:text-sky-300',
+  },
+  {
     id: 'Tracked',
+    slug: 'tracker',
     label: 'My Tracker',
     subtitle: 'Saved wishlist',
+    description: 'Your bookmarked opportunities, application statuses, and custom imports.',
     icon: Bookmark,
     accent: 'text-[#B06000] bg-[#FEF7E0] dark:bg-amber-500/15 dark:text-amber-300',
   },
 ];
+
+const SLUG_TO_TAB: Record<string, TabFilter> = {
+  hackathons: 'Hackathon',
+  competitions: 'Competition',
+  events: 'Tech Event',
+  all: 'All',
+  tracker: 'Tracked',
+};
 
 function playRadarPing() {
   try {
@@ -135,6 +156,11 @@ function playRadarPing() {
 export const RadarPage: React.FC = () => {
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { section } = useParams<{ section?: string }>();
+  const navigate = useNavigate();
+
+  const activeSectionTab: TabFilter | null = section ? (SLUG_TO_TAB[section] ?? 'All') : null;
+  const isChooseHub = activeSectionTab === null;
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -156,13 +182,14 @@ export const RadarPage: React.FC = () => {
 
   // Filters
   const [search, setSearch] = useState('');
-  const [tab, setTab] = useState<TabFilter>('All');
   const [platform, setPlatform] = useState<'All' | EventPlatform>('All');
   const [modeFilter, setModeFilter] = useState<'All' | EventMode>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | EventStatus>('All');
   const [themeFilter, setThemeFilter] = useState<string>('All');
   const [indiaOnly, setIndiaOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>('urgency');
+
+  const tab: TabFilter = activeSectionTab ?? 'All';
 
   const loadFeed = useCallback(async (force = false) => {
     if (force) setRefreshing(true);
@@ -307,7 +334,6 @@ export const RadarPage: React.FC = () => {
 
   const hasActiveFilters =
     search !== '' ||
-    tab !== 'All' ||
     platform !== 'All' ||
     modeFilter !== 'All' ||
     statusFilter !== 'All' ||
@@ -316,7 +342,6 @@ export const RadarPage: React.FC = () => {
 
   const clearFilters = () => {
     setSearch('');
-    setTab('All');
     setPlatform('All');
     setModeFilter('All');
     setStatusFilter('All');
@@ -355,15 +380,31 @@ export const RadarPage: React.FC = () => {
               Discover
             </div>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              navigate('/dashboard');
+              setMobileMenuOpen(false);
+            }}
+            title="Choose Category"
+            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              isChooseHub
+                ? 'bg-[#111315] dark:bg-white text-white dark:text-[#111315]'
+                : 'text-[#5F6368] dark:text-zinc-400 hover:bg-[#F1F3F4] dark:hover:bg-white/[0.06] hover:text-[#111315] dark:hover:text-white'
+            }`}
+          >
+            <Compass className="w-4 h-4 shrink-0" />
+            {!collapsed && <span>Home</span>}
+          </button>
           {CHOOSE_CARDS.map((item) => {
             const Icon = item.icon;
-            const active = tab === item.id;
+            const active = !isChooseHub && tab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => {
-                  setTab(item.id);
+                  navigate(`/dashboard/${item.slug}`);
                   setMobileMenuOpen(false);
                 }}
                 title={item.label}
@@ -566,60 +607,129 @@ export const RadarPage: React.FC = () => {
           </div>
         </header>
 
-        <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
-          {/* "Choose one" Tactile Category Selector Buttons */}
-          <section className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono-tech uppercase tracking-widest text-[#5F6368] dark:text-zinc-400">
-                CHOOSE CATEGORY
-              </span>
-              {refreshedAt && (
-                <span className="text-[11px] font-mono-tech text-[#80868B]">
-                  Last synced{' '}
-                  {new Date(refreshedAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+        <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 space-y-6">
+          {isChooseHub ? (
+            <section className="max-w-4xl mx-auto py-8 sm:py-14 space-y-8">
+              <div className="space-y-2 text-center">
+                <span className="inline-block text-[11px] font-mono-tech uppercase tracking-[0.18em] text-[#5F6368] dark:text-zinc-400">
+                  CHOOSE ONE
                 </span>
-              )}
-            </div>
+                <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight">
+                  What are you looking for today?
+                </h2>
+                <p className="text-sm text-[#5F6368] dark:text-zinc-400">
+                  Pick a category to open its dedicated radar feed.
+                  {refreshedAt && (
+                    <span className="ml-2 font-mono-tech text-xs">
+                      • Synced{' '}
+                      {new Date(refreshedAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  )}
+                </p>
+              </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              {CHOOSE_CARDS.map((card) => {
-                const Icon = card.icon;
-                const active = tab === card.id;
-                return (
+              {/* Primary 3 Choose-One Cards: Hackathons, Competitions, Tech Events */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {CHOOSE_CARDS.slice(0, 3).map((card) => {
+                  const Icon = card.icon;
+                  return (
+                    <button
+                      key={card.id}
+                      type="button"
+                      onClick={() => navigate(`/dashboard/${card.slug}`)}
+                      className="group text-left rounded-[28px] border border-[#E3E5E8] dark:border-white/10 bg-white dark:bg-[#121418] hover:border-[#111315] dark:hover:border-white p-6 flex flex-col justify-between gap-6 hover:-translate-y-1 hover:shadow-[0_18px_40px_-16px_rgba(17,19,21,0.14)] transition-all cursor-pointer"
+                    >
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <span
+                            className={`w-11 h-11 rounded-2xl flex items-center justify-center ${card.accent}`}
+                          >
+                            <Icon className="w-5 h-5" />
+                          </span>
+                          <span className="text-2xl font-display font-extrabold text-[#111315] dark:text-white">
+                            {loading ? '—' : counts[card.id]}
+                          </span>
+                        </div>
+                        <div>
+                          <h3 className="text-xl font-display font-bold text-[#111315] dark:text-white">
+                            {card.label}
+                          </h3>
+                          <p className="text-xs text-[#5F6368] dark:text-zinc-400 mt-1.5 leading-relaxed">
+                            {card.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-[#F1F3F4] dark:border-white/10 flex items-center justify-between text-xs font-semibold text-[#111315] dark:text-white">
+                        <span>Open {card.label}</span>
+                        <ArrowUpRight className="w-4 h-4 text-[#5F6368] group-hover:text-[#1A73E8] transition-colors" />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Secondary 2 Cards: All Radar & My Tracker */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {CHOOSE_CARDS.slice(3).map((card) => {
+                  const Icon = card.icon;
+                  return (
+                    <button
+                      key={card.id}
+                      type="button"
+                      onClick={() => navigate(`/dashboard/${card.slug}`)}
+                      className="group text-left rounded-[22px] border border-[#E3E5E8] dark:border-white/10 bg-white dark:bg-[#121418] hover:border-[#111315] dark:hover:border-white p-5 flex items-center justify-between gap-4 transition-all cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3.5">
+                        <span
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${card.accent}`}
+                        >
+                          <Icon className="w-5 h-5" />
+                        </span>
+                        <div>
+                          <div className="text-sm font-display font-bold text-[#111315] dark:text-white">
+                            {card.label}
+                          </div>
+                          <div className="text-xs text-[#5F6368] dark:text-zinc-400">
+                            {card.subtitle}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg font-display font-extrabold text-[#111315] dark:text-white">
+                          {loading ? '—' : counts[card.id]}
+                        </span>
+                        <ArrowUpRight className="w-4 h-4 text-[#5F6368] group-hover:text-[#1A73E8]" />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ) : (
+            <>
+              {/* Dedicated Section Header + Back to Choose */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
                   <button
-                    key={card.id}
                     type="button"
-                    onClick={() => setTab(card.id)}
-                    className={`text-left rounded-2xl border p-4 transition-all cursor-pointer ${
-                      active
-                        ? 'border-[#111315] dark:border-white bg-white dark:bg-[#161920] shadow-[0_10px_28px_-14px_rgba(17,19,21,0.18)] -translate-y-0.5'
-                        : 'border-[#E3E5E8] dark:border-white/10 bg-white dark:bg-[#121418] hover:border-[#C4C7C5] dark:hover:border-white/25'
-                    }`}
+                    onClick={() => navigate('/dashboard')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#121418] border border-[#E3E5E8] dark:border-white/10 text-xs font-semibold text-[#5F6368] dark:text-zinc-300 hover:text-[#111315] dark:hover:text-white cursor-pointer"
                   >
-                    <div className="flex items-center justify-between mb-2.5">
-                      <span
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center ${card.accent}`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </span>
-                      <span className="text-lg font-display font-extrabold text-[#111315] dark:text-white">
-                        {counts[card.id]}
-                      </span>
-                    </div>
-                    <div className="text-xs font-display font-bold text-[#111315] dark:text-white">
-                      {card.label}
-                    </div>
-                    <div className="text-[10px] text-[#5F6368] dark:text-zinc-400 mt-0.5">
-                      {card.subtitle}
-                    </div>
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>All Categories</span>
                   </button>
-                );
-              })}
-            </div>
-          </section>
+                  <h2 className="text-xl sm:text-2xl font-display font-extrabold">
+                    {CHOOSE_CARDS.find((c) => c.id === tab)?.label}{' '}
+                    <span className="text-sm font-mono-tech font-medium text-[#5F6368] dark:text-zinc-400">
+                      ({filteredEvents.length})
+                    </span>
+                  </h2>
+                </div>
+              </div>
 
           {/* Platform Health Strip */}
           {sources.length > 0 && (
@@ -823,6 +933,8 @@ export const RadarPage: React.FC = () => {
                 />
               ))}
             </div>
+          )}
+            </>
           )}
         </main>
       </div>

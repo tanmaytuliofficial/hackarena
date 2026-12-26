@@ -46,6 +46,14 @@ export function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/dashboard/:section"
+              element={
+                <ProtectedRoute>
+                  <RadarPage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
