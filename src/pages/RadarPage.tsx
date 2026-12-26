@@ -5,11 +5,14 @@ import {
   ArrowUpRight,
   Bookmark,
   Calendar,
+  Clock,
   Compass,
   Download,
+  ExternalLink,
   Filter,
   LogIn,
   LogOut,
+  MapPin,
   Menu,
   Moon,
   PanelLeftClose,
@@ -415,32 +418,19 @@ export const RadarPage: React.FC = () => {
     return `₹${amount.toLocaleString('en-IN')}`;
   };
 
-  const nextClosingByTab = useMemo(() => {
-    const map: Partial<Record<TabFilter, RadarEvent>> = {};
-    const pickBest = (items: RadarEvent[]) => {
-      let best: RadarEvent | null = null;
-      let bestDays = Number.POSITIVE_INFINITY;
-      for (const ev of items) {
-        const d = parseDaysLeft(ev.endDate, ev.deadlineLabel);
-        if (d !== null && d >= 0 && d < bestDays) {
-          bestDays = d;
-          best = ev;
-        }
-      }
-      return best ?? items[0];
-    };
-    for (const card of CHOOSE_CARDS) {
-      const subset =
-        card.id === 'All'
-          ? allEvents
-          : card.id === 'Tracked'
-            ? allEvents.filter((ev) => Boolean(tracker[ev.id]))
-            : allEvents.filter((ev) => ev.category === card.id);
-      const picked = pickBest(subset);
-      if (picked) map[card.id] = picked;
-    }
-    return map;
-  }, [allEvents, tracker]);
+  const [failedHomeLogoIds, setFailedHomeLogoIds] = useState<Record<string, boolean>>({});
+
+  const closingSoonEvents = useMemo(() => {
+    const withDays = allEvents
+      .map((ev) => ({ ev, days: parseDaysLeft(ev.endDate, ev.deadlineLabel) }))
+      .filter((x): x is { ev: RadarEvent; days: number } => x.days !== null && x.days >= 0)
+      .sort((a, b) => {
+        if (a.days !== b.days) return a.days - b.days;
+        if (a.ev.indiaFirst !== b.ev.indiaFirst) return a.ev.indiaFirst ? -1 : 1;
+        return (b.ev.participantsCount || 0) - (a.ev.participantsCount || 0);
+      });
+    return withDays.slice(0, 4);
+  }, [allEvents]);
 
   const renderSidebarContent = (collapsed: boolean) => (
     <div className="flex flex-col h-full justify-between p-3.5">
@@ -711,47 +701,63 @@ export const RadarPage: React.FC = () => {
 
         <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 space-y-7">
           {isChooseHub ? (
-            <section className="max-w-5xl mx-auto py-2 sm:py-6 space-y-8">
-              {/* Hero Header */}
-              <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-white/10 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-7 sm:p-10 shadow-xl">
-                <div className="pointer-events-none absolute -right-12 -top-12 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl" />
-                <div className="relative z-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-                  <div className="space-y-3 max-w-xl">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[11px] font-mono-tech uppercase tracking-widest text-indigo-200">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Live Opportunity Radar
-                    </span>
-                    <h1 className="font-bricolage text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
-                      Pick your next arena.
-                    </h1>
-                    <p className="text-sm text-slate-300 leading-relaxed">
-                      Every live hackathon, coding competition, and tech summit aggregated hourly — India first.
-                    </p>
+            <section className="max-w-5xl mx-auto py-1 sm:py-2 space-y-6">
+              {/* Compact Hero (~40% shorter) with faint radar rings & larger mascot */}
+              <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-white/10 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white px-5 py-4 sm:px-7 sm:py-5 shadow-lg">
+                {/* Faint concentric radar rings */}
+                <svg
+                  viewBox="0 0 360 360"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-14 top-1/2 -translate-y-1/2 w-72 h-72 opacity-20"
+                >
+                  <circle cx="180" cy="180" r="160" fill="none" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.45" />
+                  <circle cx="180" cy="180" r="120" fill="none" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.4" />
+                  <circle cx="180" cy="180" r="80" fill="none" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.35" />
+                  <circle cx="180" cy="180" r="40" fill="none" stroke="#FF6B35" strokeWidth="1" strokeOpacity="0.5" />
+                  <line x1="20" y1="180" x2="340" y2="180" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.2" />
+                  <line x1="180" y1="20" x2="180" y2="340" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.2" />
+                </svg>
+
+                <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <img
+                      src="/hackradar-logo.svg?v=7"
+                      alt="HackRadar mascot"
+                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl shrink-0 shadow-lg ring-1 ring-white/15 bg-white/5"
+                    />
+                    <div className="space-y-1 min-w-0">
+                      <h1 className="font-bricolage text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+                        Pick your next arena.
+                      </h1>
+                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md">
+                        Every live hackathon, coding competition, and tech summit aggregated hourly — India first.
+                      </p>
+                    </div>
                   </div>
 
-                  {/* Quick Stats Strip */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-                    <div className="rounded-2xl bg-white/[0.07] border border-white/10 px-4 py-3">
-                      <div className="text-[11px] text-slate-300">Live Radar</div>
-                      <div className="font-bricolage text-xl sm:text-2xl font-bold text-white mt-0.5">
+                  {/* Compact Quick Stats */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+                    <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2">
+                      <div className="text-[10px] text-slate-300">Live Radar</div>
+                      <div className="font-bricolage text-lg sm:text-xl font-bold text-white leading-tight mt-0.5">
                         {loading ? '--' : counts.All}
                       </div>
                     </div>
-                    <div className="rounded-2xl bg-white/[0.07] border border-white/10 px-4 py-3" title={`Approx ₹${totalPrizePoolInr.toLocaleString('en-IN')}`}>
-                      <div className="text-[11px] text-slate-300">Prize Pool</div>
-                      <div className="font-bricolage text-xl sm:text-2xl font-bold text-amber-300 mt-0.5">
+                    <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2" title={`Approx ₹${totalPrizePoolInr.toLocaleString('en-IN')}`}>
+                      <div className="text-[10px] text-slate-300">Prize Pool</div>
+                      <div className="font-bricolage text-lg sm:text-xl font-bold text-white leading-tight mt-0.5">
                         {loading ? '--' : totalPrizePoolInr > 0 ? formatInrCompact(totalPrizePoolInr) : 'N/A'}
                       </div>
                     </div>
-                    <div className="rounded-2xl bg-white/[0.07] border border-white/10 px-4 py-3">
-                      <div className="text-[11px] text-slate-300">In India</div>
-                      <div className="font-bricolage text-xl sm:text-2xl font-bold text-emerald-300 mt-0.5">
+                    <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2">
+                      <div className="text-[10px] text-slate-300">In India</div>
+                      <div className="font-bricolage text-lg sm:text-xl font-bold text-white leading-tight mt-0.5">
                         {loading ? '--' : indiaTotalCount}
                       </div>
                     </div>
-                    <div className="rounded-2xl bg-white/[0.07] border border-white/10 px-4 py-3">
-                      <div className="text-[11px] text-slate-300">Tracked</div>
-                      <div className="font-bricolage text-xl sm:text-2xl font-bold text-indigo-300 mt-0.5">
+                    <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2">
+                      <div className="text-[10px] text-slate-300">Tracked</div>
+                      <div className="font-bricolage text-lg sm:text-xl font-bold text-white leading-tight mt-0.5">
                         {counts.Tracked}
                       </div>
                     </div>
@@ -759,67 +765,138 @@ export const RadarPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* 3 Primary Bento Category Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {CHOOSE_CARDS.slice(0, 3).map((card, idx) => {
+              {/* Closing soon: 4 real events */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-bricolage text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-[#FF6B35]" />
+                    <span>Closing soon</span>
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/dashboard/all')}
+                    className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#FF6B35] dark:hover:text-[#FF6B35] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <span>View all</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {loading ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    {Array.from({ length: 4 }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className="h-44 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] animate-pulse"
+                      />
+                    ))}
+                  </div>
+                ) : closingSoonEvents.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    {closingSoonEvents.map(({ ev, days }) => {
+                      const cityLabel = ev.city || ev.location || ev.mode || 'Not listed';
+                      const prizeLabel = ev.prizePool || 'Not listed';
+                      const showLogo = Boolean(ev.thumbnailUrl && !failedHomeLogoIds[ev.id]);
+                      const initials = ev.title
+                        .split(/\s+/)
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .map((w) => w[0]?.toUpperCase() || '')
+                        .join('');
+
+                      return (
+                        <article
+                          key={ev.id}
+                          className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] p-4 shadow-sm hover:shadow-md transition-shadow"
+                        >
+                          <div className="space-y-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="w-10 h-10 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-[#0B0F1E] flex items-center justify-center overflow-hidden shrink-0">
+                                {showLogo ? (
+                                  <img
+                                    src={ev.thumbnailUrl ?? undefined}
+                                    alt={`${ev.title} logo`}
+                                    referrerPolicy="no-referrer"
+                                    onError={() =>
+                                      setFailedHomeLogoIds((prev) => ({ ...prev, [ev.id]: true }))
+                                    }
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <span className="font-bricolage text-xs font-bold text-slate-600 dark:text-slate-300">
+                                    {initials || 'HR'}
+                                  </span>
+                                )}
+                              </div>
+
+                              <span className="inline-flex items-center rounded-full bg-[#FF6B35]/12 text-[#FF6B35] border border-[#FF6B35]/25 px-2.5 py-0.5 text-[11px] font-semibold shrink-0">
+                                {days === 0 ? 'Today' : `${days}d left`}
+                              </span>
+                            </div>
+
+                            <div className="space-y-1">
+                              <h3 className="font-bricolage text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
+                                {ev.title}
+                              </h3>
+                              <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 min-w-0">
+                                <MapPin className="w-3 h-3 shrink-0" />
+                                <span className="truncate">{cityLabel}</span>
+                              </div>
+                              <div className="flex items-center gap-1 text-[11px] font-medium text-slate-700 dark:text-slate-300 min-w-0">
+                                <Trophy className="w-3 h-3 shrink-0 text-slate-400" />
+                                <span className="truncate">{prizeLabel}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <a
+                            href={ev.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex w-full min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-[#FF6B35] hover:bg-[#E85A26] text-white text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#11162B]"
+                          >
+                            <span>Apply</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </article>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
+
+              {/* One slim row of 3 category cards (name + count, no coloured top stripes) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {CHOOSE_CARDS.slice(0, 3).map((card) => {
                   const Icon = card.icon;
-                  const nextEv = nextClosingByTab[card.id];
-                  const accent =
-                    idx === 0
-                      ? 'from-indigo-500 to-blue-500'
-                      : idx === 1
-                        ? 'from-orange-500 to-rose-500'
-                        : 'from-emerald-500 to-teal-500';
                   return (
                     <button
                       key={card.id}
                       type="button"
                       onClick={() => navigate(`/dashboard/${card.slug}`)}
-                      className="group text-left rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 dark:hover:shadow-indigo-950/50 hover:border-indigo-300 dark:hover:border-indigo-400/35 hover:-translate-y-1 motion-reduce:hover:translate-y-0 overflow-hidden flex flex-col justify-between transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                      className="group rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] hover:border-slate-300 dark:hover:border-white/25 px-4 py-3.5 flex items-center justify-between gap-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35]"
                     >
-                      <div className={`h-1.5 w-full bg-gradient-to-r ${accent}`} />
-                      <div className="p-5 flex-1 flex flex-col justify-between space-y-5">
-                        <div className="flex items-start justify-between gap-3">
-                          <span className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/[0.07] border border-slate-200/70 dark:border-white/10 flex items-center justify-center text-slate-800 dark:text-white group-hover:scale-105 transition-transform">
-                            <Icon className="w-5 h-5" />
-                          </span>
-                          <span className="font-bricolage text-3xl font-extrabold text-slate-900 dark:text-white">
-                            {loading ? '--' : counts[card.id]}
-                          </span>
-                        </div>
-
-                        <div>
-                          <h2 className="font-bricolage text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">
-                            {card.label}
-                          </h2>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-                            {card.description}
-                          </p>
-                        </div>
-
-                        {nextEv && (
-                          <div className="rounded-xl bg-slate-50 dark:bg-[#0B0F1E] border border-slate-200/70 dark:border-white/[0.07] px-3 py-2">
-                            <div className="text-[10px] font-mono-tech uppercase tracking-wider text-rose-600 dark:text-rose-400 font-semibold">
-                              Closing next
-                            </div>
-                            <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate mt-0.5">
-                              {nextEv.title}
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-300">
-                          <span>Explore {card.label}</span>
-                          <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                        </div>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/[0.07] border border-slate-200/70 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0">
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <span className="font-bricolage text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                          {card.label}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="font-bricolage text-xl font-bold text-slate-900 dark:text-white">
+                          {loading ? '--' : counts[card.id]}
+                        </span>
+                        <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF6B35] transition-colors" />
                       </div>
                     </button>
                   );
                 })}
               </div>
 
-              {/* 2 Secondary Bento Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {/* 2 Secondary Slim Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {CHOOSE_CARDS.slice(3).map((card) => {
                   const Icon = card.icon;
                   return (
@@ -827,26 +904,26 @@ export const RadarPage: React.FC = () => {
                       key={card.id}
                       type="button"
                       onClick={() => navigate(`/dashboard/${card.slug}`)}
-                      className="group text-left rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] shadow-sm hover:shadow-lg hover:border-indigo-300 dark:hover:border-indigo-400/35 hover:-translate-y-0.5 p-5 flex items-center justify-between gap-4 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                      className="group rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] hover:border-slate-300 dark:hover:border-white/25 px-4 py-3.5 flex items-center justify-between gap-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35]"
                     >
-                      <div className="flex items-center gap-3.5">
-                        <span className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/[0.07] border border-slate-200/70 dark:border-white/10 text-slate-800 dark:text-white flex items-center justify-center shrink-0">
-                          <Icon className="w-5 h-5" />
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/[0.07] border border-slate-200/70 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+                          <Icon className="w-4 h-4" />
                         </span>
-                        <div>
-                          <div className="font-bricolage text-base font-bold text-slate-900 dark:text-white">
+                        <div className="text-left min-w-0">
+                          <div className="font-bricolage text-sm font-bold text-slate-900 dark:text-white truncate">
                             {card.label}
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                             {card.subtitle}
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bricolage text-2xl font-bold text-slate-900 dark:text-white">
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="font-bricolage text-xl font-bold text-slate-900 dark:text-white">
                           {loading ? '--' : counts[card.id]}
                         </span>
-                        <ArrowUpRight className="w-5 h-5 text-slate-400 group-hover:text-indigo-500 transition-colors" />
+                        <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF6B35] transition-colors" />
                       </div>
                     </button>
                   );
