@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import {
-  ArrowUpRight,
-  Bookmark,
   CalendarPlus,
-  Check,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
   Globe,
   MapPin,
-  Ticket,
   Trash2,
   Trophy,
   Users,
@@ -22,9 +21,9 @@ interface EventCardProps {
 }
 
 interface DeadlineDisplay {
-  bigText: string;
+  badgeText: string;
   subText: string;
-  bgClass: string;
+  tone: 'urgent' | 'soon' | 'normal' | 'muted';
 }
 
 export function parseDaysLeft(endDate: string | null, deadlineLabel: string): number | null {
@@ -68,50 +67,56 @@ function getDeadlineDisplay(event: RadarEvent): DeadlineDisplay {
 
   if (days === null) {
     return {
-      bigText: 'TBD',
-      subText: 'DEADLINE OPEN',
-      bgClass: 'bg-[#FFB8E6]',
+      badgeText: event.deadlineLabel || 'Open',
+      subText: 'Deadline open',
+      tone: 'muted',
     };
   }
-
   if (days < 0) {
     return {
-      bigText: 'ENDED',
-      subText: 'EXPIRED',
-      bgClass: 'bg-[#FF5A36]',
+      badgeText: 'Closed',
+      subText: 'Submissions ended',
+      tone: 'muted',
     };
   }
-
   if (days === 0) {
     return {
-      bigText: 'TODAY',
-      subText: 'CLOSING TODAY',
-      bgClass: 'bg-[#FF5A36]',
+      badgeText: 'Closing today',
+      subText: 'Ends today',
+      tone: 'urgent',
     };
   }
-
-  if (days < 30) {
+  if (days < 14) {
     return {
-      bigText: String(days),
-      subText: days === 1 ? 'DAY LEFT' : 'DAYS LEFT',
-      bgClass: 'bg-[#FF5A36]',
+      badgeText: `${days}d left`,
+      subText: 'Closing soon',
+      tone: 'urgent',
     };
   }
-
-  if (days <= 40) {
+  if (days <= 30) {
     return {
-      bigText: String(days),
-      subText: 'DAYS LEFT',
-      bgClass: 'bg-[#D7FF4A]',
+      badgeText: `${days}d left`,
+      subText: 'This month',
+      tone: 'soon',
     };
   }
-
   return {
-    bigText: String(days),
-    subText: 'DAYS LEFT',
-    bgClass: 'bg-[#FFB8E6]',
+    badgeText: `${days}d left`,
+    subText: event.endDate ? event.endDate.slice(0, 10) : 'Open',
+    tone: 'normal',
   };
 }
+
+const URGENCY_STYLES: Record<DeadlineDisplay['tone'], string> = {
+  urgent:
+    'bg-rose-500/10 text-rose-600 border-rose-500/25 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30',
+  soon:
+    'bg-amber-500/10 text-amber-700 border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+  normal:
+    'bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+  muted:
+    'bg-slate-500/10 text-slate-600 border-slate-500/20 dark:bg-slate-400/10 dark:text-slate-300 dark:border-slate-400/20',
+};
 
 export const EventCard: React.FC<EventCardProps> = ({
   event,
@@ -123,189 +128,180 @@ export const EventCard: React.FC<EventCardProps> = ({
   const showLogo = Boolean(event.thumbnailUrl && !imgError);
   const deadline = getDeadlineDisplay(event);
 
+  const initials = event.title
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('');
+
   return (
-    <article className="group rounded-[24px] border-[3px] border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#1B1B40] text-[#10102B] dark:text-[#EEF0FF] shadow-[8px_8px_0_#10102B] dark:shadow-[8px_8px_0_#EEF0FF] hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[10px_10px_0_#10102B] dark:hover:shadow-[10px_10px_0_#EEF0FF] motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 transition-all duration-150 overflow-hidden flex flex-col justify-between">
-      {/* Top Coloured Block with HUGE Days Left */}
-      <div
-        className={`${deadline.bgClass} text-[#10102B] px-5 py-4 border-b-[3px] border-[#10102B] dark:border-[#EEF0FF] flex items-end justify-between gap-3`}
-      >
-        <div>
-          <div className="font-bricolage text-4xl sm:text-5xl leading-none tracking-tight">
-            {deadline.bigText}
+    <article className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] p-5 shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 dark:hover:shadow-indigo-950/50 hover:border-indigo-300/80 dark:hover:border-indigo-400/35 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200">
+      <div>
+        {/* Top Row: Platform + Badges + Urgency Pill */}
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-white/[0.07] px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+              {event.platform}
+            </span>
+            {event.indiaFirst && (
+              <span className="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/70 dark:border-indigo-400/25 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+                India
+              </span>
+            )}
           </div>
-          <div className="font-mono-tech text-[11px] font-bold uppercase tracking-wider mt-1">
-            {deadline.subText}
+
+          <span
+            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold shrink-0 ${URGENCY_STYLES[deadline.tone]}`}
+            title={deadline.subText}
+          >
+            <Clock className="w-3 h-3" />
+            <span>{deadline.badgeText}</span>
+          </span>
+        </div>
+
+        {/* Logo + Title + Organizer */}
+        <div className="flex items-start gap-3.5 mb-3.5">
+          <div className="w-12 h-12 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-[#0B0F1E] flex items-center justify-center overflow-hidden shrink-0">
+            {showLogo ? (
+              <img
+                src={event.thumbnailUrl ?? undefined}
+                alt={`${event.title} logo`}
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="font-bricolage text-sm font-bold text-indigo-600 dark:text-indigo-300">
+                {initials || 'HR'}
+              </span>
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h3 className="font-bricolage text-base font-bold leading-snug text-slate-900 dark:text-white line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">
+              {event.title}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+              {event.organizer}
+            </p>
           </div>
         </div>
 
-        <div className="text-right space-y-1">
-          <span className="inline-block rounded-full border-2 border-[#10102B] bg-white px-2.5 py-0.5 text-[10px] font-mono-tech font-bold uppercase text-[#10102B]">
-            {event.platform}
-          </span>
-          {event.prizePool && (
-            <div className="flex items-center justify-end gap-1 text-xs font-extrabold text-[#10102B]">
+        {/* Themes */}
+        {event.themes.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            {event.themes.slice(0, 3).map((t) => (
+              <span
+                key={t}
+                className="rounded-md bg-slate-100/90 dark:bg-white/[0.05] px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Metadata Grid */}
+        <div className="grid grid-cols-2 gap-y-2 gap-x-3 rounded-xl bg-slate-50/90 dark:bg-[#0B0F1E]/70 border border-slate-200/60 dark:border-white/[0.06] p-3 text-xs text-slate-600 dark:text-slate-300 mb-4">
+          <div className="flex items-center gap-1.5 min-w-0">
+            {event.mode === 'Online' ? (
+              <Globe className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" />
+            ) : (
+              <MapPin className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" />
+            )}
+            <span className="truncate">{event.location || event.mode}</span>
+          </div>
+
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <span className="truncate">
+              {event.participantsCount !== null && event.participantsCount > 0
+                ? `${event.participantsCount.toLocaleString()} builders`
+                : 'Open entry'}
+            </span>
+          </div>
+
+          {event.prizePool ? (
+            <div className="flex items-center gap-1.5 min-w-0 col-span-2 text-amber-700 dark:text-amber-300 font-semibold">
               <Trophy className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate max-w-[120px]">{event.prizePool}</span>
+              <span className="truncate">{event.prizePool}</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5 min-w-0 col-span-2 text-slate-500 dark:text-slate-400">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <span className="truncate">
+                {event.registrationFee || 'Free'} •{' '}
+                {event.deadlineVerified ? 'Deadline verified' : event.status}
+              </span>
             </div>
           )}
         </div>
       </div>
 
-      {/* Card Body */}
-      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-        <div className="space-y-3">
-          {/* Logo + Organizer + Title */}
-          <div className="flex items-start gap-3">
-            {showLogo ? (
-              <img
-                src={event.thumbnailUrl!}
-                alt={event.organizer}
-                referrerPolicy="no-referrer"
-                onError={() => setImgError(true)}
-                className="w-12 h-12 rounded-2xl border-2 border-[#10102B] dark:border-[#EEF0FF] object-contain bg-white p-0.5 shrink-0"
-              />
-            ) : (
-              <div className="w-12 h-12 rounded-2xl border-2 border-[#10102B] dark:border-[#EEF0FF] bg-[#EEF0FF] dark:bg-[#10102B] flex items-center justify-center font-bricolage text-lg text-[#10102B] dark:text-[#EEF0FF] shrink-0">
-                {event.title.charAt(0).toUpperCase()}
-              </div>
-            )}
-
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#10102B]/70 dark:text-[#EEF0FF]/75 truncate">
-                {event.organizer}
-              </p>
-              <h3 className="font-bricolage text-lg leading-snug text-[#10102B] dark:text-[#EEF0FF] line-clamp-2 mt-0.5">
-                {event.title}
-              </h3>
-            </div>
-          </div>
-
-          {/* Badges: Deadline Verified + India + Themes */}
-          <div className="flex flex-wrap gap-1.5">
-            {event.deadlineVerified && (
-              <span className="inline-flex items-center gap-1 rounded-full border-2 border-[#10102B] bg-[#D7FF4A] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#10102B]">
-                <Check className="w-3 h-3 stroke-[3]" />
-                Deadline verified
-              </span>
-            )}
-            {event.indiaFirst && (
-              <span className="rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] bg-[#EEF0FF] dark:bg-[#10102B] px-2.5 py-0.5 text-[10px] font-bold uppercase">
-                India First
-              </span>
-            )}
-            {(event.eligibility && event.eligibility.length > 0
-              ? event.eligibility
-              : event.themes
-            )
-              .slice(0, 2)
-              .map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border-2 border-[#10102B]/25 dark:border-[#EEF0FF]/30 px-2.5 py-0.5 text-[10px] font-semibold"
-                >
-                  {tag}
-                </span>
-              ))}
-          </div>
-
-          {/* Metadata: Mode, City, Fee, Builder Count */}
-          <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-medium text-[#10102B]/80 dark:text-[#EEF0FF]/80">
-            <div className="flex items-center gap-1.5 truncate">
-              {event.mode === 'Online' ? (
-                <Globe className="w-3.5 h-3.5 shrink-0" />
-              ) : (
-                <MapPin className="w-3.5 h-3.5 shrink-0" />
-              )}
-              <span className="truncate">
-                {event.mode} • {event.location}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5 truncate">
-              <Ticket className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Fee: {event.registrationFee || 'Free'}</span>
-            </div>
-
-            {typeof event.participantsCount === 'number' && event.participantsCount > 0 && (
-              <div className="flex items-center gap-1.5 truncate col-span-2">
-                <Users className="w-3.5 h-3.5 shrink-0" />
-                <span>{event.participantsCount.toLocaleString()} builders</span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Actions: Black Apply Now, Outlined Track, Calendar, Bookmark */}
-        <div className="pt-3 border-t-2 border-[#10102B]/15 dark:border-[#EEF0FF]/20 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <select
-              aria-label={`Track ${event.title}`}
-              value={trackerStatus || ''}
-              onChange={(e) =>
-                onSetTracker(
-                  event.id,
-                  (e.target.value || null) as TrackerStatus | null
-                )
-              }
-              className="min-h-[44px] rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#10102B] px-3 text-xs font-semibold text-[#10102B] dark:text-[#EEF0FF] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] dark:focus-visible:outline-[#D7FF4A] cursor-pointer"
-            >
-              <option value="">Track</option>
-              {TRACKER_STATUSES.map((st) => (
-                <option key={st} value={st}>
-                  {st}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              title="Add to Calendar (.ics)"
-              aria-label={`Add ${event.title} to calendar`}
-              onClick={() => downloadEventIcs(event)}
-              className="min-w-[44px] min-h-[44px] rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#10102B] flex items-center justify-center text-[#10102B] dark:text-[#EEF0FF] hover:bg-[#D7FF4A] hover:text-[#10102B] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] dark:focus-visible:outline-[#D7FF4A] transition-colors cursor-pointer"
-            >
-              <CalendarPlus className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              title={trackerStatus ? `Bookmarked: ${trackerStatus}` : 'Bookmark'}
-              aria-label={`Bookmark ${event.title}`}
-              onClick={() =>
-                onSetTracker(event.id, trackerStatus ? null : 'Interested')
-              }
-              className={`min-w-[44px] min-h-[44px] rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] flex items-center justify-center focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] dark:focus-visible:outline-[#D7FF4A] transition-colors cursor-pointer ${
-                trackerStatus
-                  ? 'bg-[#D7FF4A] text-[#10102B]'
-                  : 'bg-white dark:bg-[#10102B] text-[#10102B] dark:text-[#EEF0FF] hover:bg-[#FFB8E6] hover:text-[#10102B]'
-              }`}
-            >
-              <Bookmark className={`w-4 h-4 ${trackerStatus ? 'fill-[#10102B]' : ''}`} />
-            </button>
-
-            {event.isCustom && onDeleteCustom && (
-              <button
-                type="button"
-                title="Remove custom event"
-                aria-label={`Delete ${event.title}`}
-                onClick={() => onDeleteCustom(event.id)}
-                className="min-w-[44px] min-h-[44px] rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] bg-white dark:bg-[#10102B] flex items-center justify-center text-[#FF5A36] hover:bg-[#FF5A36] hover:text-[#10102B] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] transition-colors cursor-pointer"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          <a
-            href={event.url}
-            target="_blank"
-            rel="noreferrer"
-            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full border-2 border-[#10102B] dark:border-[#EEF0FF] bg-[#10102B] dark:bg-[#EEF0FF] text-white dark:text-[#10102B] hover:bg-[#2F35E8] hover:text-white dark:hover:bg-[#D7FF4A] dark:hover:text-[#10102B] px-4 text-xs font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2F35E8] dark:focus-visible:outline-[#D7FF4A] transition-colors"
+      {/* Action Footer */}
+      <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-white/[0.07]">
+        <div className="flex items-center gap-1.5">
+          <label className="sr-only" htmlFor={`track-${event.id}`}>
+            Track {event.title}
+          </label>
+          <select
+            id={`track-${event.id}`}
+            value={trackerStatus ?? ''}
+            onChange={(e) =>
+              onSetTracker(
+                event.id,
+                (e.target.value || null) as TrackerStatus | null
+              )
+            }
+            className={`min-h-[40px] cursor-pointer rounded-xl border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+              trackerStatus
+                ? 'border-indigo-500/40 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200 dark:border-indigo-400/40'
+                : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0F1E] text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-white/25'
+            }`}
           >
-            <span>Apply now</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </a>
+            <option value="" className="bg-white dark:bg-[#11162B]">
+              + Track
+            </option>
+            {TRACKER_STATUSES.map((s) => (
+              <option key={s} value={s} className="bg-white dark:bg-[#11162B]">
+                {s}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => downloadEventIcs(event)}
+            title="Add to calendar (.ics)"
+            aria-label={`Add ${event.title} to calendar`}
+            className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0F1E] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.06] hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          >
+            <CalendarPlus className="h-4 w-4" />
+          </button>
+
+          {onDeleteCustom && (
+            <button
+              type="button"
+              onClick={() => onDeleteCustom(event.id)}
+              title="Delete custom event"
+              aria-label={`Delete ${event.title}`}
+              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0F1E] text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
         </div>
+
+        <a
+          href={event.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-indigo-500 px-4 text-xs font-semibold text-white hover:bg-indigo-600 dark:hover:bg-indigo-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+        >
+          <span>Apply</span>
+          <ExternalLink className="h-3.5 w-3.5" />
+        </a>
       </div>
     </article>
   );
