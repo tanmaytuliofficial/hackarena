@@ -773,8 +773,7 @@ export const RadarPage: React.FC = () => {
                         <span>All Categories</span>
                       </button>
                       {refreshedAt && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-[11px] font-mono-tech font-medium text-emerald-300">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-mono-tech font-medium text-neutral-300">
                           SYNCED{' '}
                           {new Date(refreshedAt).toLocaleTimeString([], {
                             hour: '2-digit',

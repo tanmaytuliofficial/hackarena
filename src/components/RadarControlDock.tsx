@@ -210,9 +210,9 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
       )}
 
       {/* Bottom Band: Unified Control Deck */}
-      <div className="px-4 sm:px-5 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 bg-slate-50/60 dark:bg-[#0A0A0A]">
+      <div className="px-4 sm:px-5 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 bg-slate-50/60 dark:bg-[#0A0A0A]">
         {/* Left: Segmented Mode Switcher + Tactile Toggles */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {/* Segmented Format Track */}
           <div
             role="group"
@@ -245,26 +245,26 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
           <button
             type="button"
             onClick={onToggleIndia}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
               indiaOnly
                 ? 'bg-blue-600 border-blue-600 text-white shadow-xs shadow-blue-500/25'
                 : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-slate-300 dark:hover:border-white/25'
             }`}
           >
-            <Globe2 className="w-3.5 h-3.5" />
+            <Globe2 className="w-3 h-3" />
             <span>India First</span>
           </button>
 
           <button
             type="button"
             onClick={onToggleCash}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
               cashOnly
                 ? 'bg-amber-500 border-amber-500 text-slate-950 shadow-xs shadow-amber-500/25'
                 : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-amber-400/60'
             }`}
           >
-            <Trophy className="w-3.5 h-3.5" />
+            <Trophy className="w-3 h-3" />
             <span>Cash Only</span>
           </button>
 
@@ -273,30 +273,25 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
             onClick={() =>
               onStatusChange(statusFilter === 'Closing Soon' ? 'All' : 'Closing Soon')
             }
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35] ${
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35] ${
               statusFilter === 'Closing Soon'
                 ? 'bg-[#FF6B35] border-[#FF6B35] text-white shadow-xs shadow-orange-500/25'
                 : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-[#FF6B35]/50'
             }`}
           >
-            <Flame className="w-3.5 h-3.5" />
+            <Flame className="w-3 h-3" />
             <span>Closing Soon</span>
           </button>
 
           <button
             type="button"
             onClick={() => onStatusChange(statusFilter === 'Live' ? 'All' : 'Live')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
               statusFilter === 'Live'
                 ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs shadow-emerald-500/25'
                 : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-emerald-400/60'
             }`}
           >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                statusFilter === 'Live' ? 'bg-white' : 'bg-emerald-500'
-              }`}
-            />
             <span>Live</span>
           </button>
         </div>
