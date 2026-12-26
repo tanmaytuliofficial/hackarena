@@ -6,13 +6,15 @@ import { KineticPuttyHero } from '@/components/KineticPuttyHero';
 import { RevolvingRadarArc } from '@/components/RevolvingRadarArc';
 import { HackathonPhoneShowcase } from '@/components/HackathonPhoneShowcase';
 import { Footer } from '@/components/Footer';
+import { BigCustomCursor } from '@/components/BigCustomCursor';
 
 export const LandingPage: React.FC = () => {
   const { user, signInWithHackLab } = useAuth();
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-white text-[#111315] flex flex-col overflow-x-hidden">
+    <div className="min-h-screen bg-white text-[#111315] flex flex-col overflow-x-hidden md:cursor-none [&_*]:md:cursor-none">
+      <BigCustomCursor />
       {/* Minimal Google Labs Style Top Bar */}
       <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/90 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
