@@ -1,9 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="hrBg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0B132B" />
-      <stop offset="100%" stop-color="#050811" />
-    </linearGradient>
     <radialGradient id="cloudBlue" cx="45%" cy="30%" r="70%">
       <stop offset="0%" stop-color="#60A5FA" />
       <stop offset="55%" stop-color="#2563EB" />
@@ -14,15 +10,15 @@
       <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.05" />
     </linearGradient>
     <linearGradient id="orbitBlue" x1="16" y1="86" x2="114" y2="44" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1D4ED8" stop-opacity="0.2" />
-      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.9" />
-      <stop offset="100%" stop-color="#1D4ED8" stop-opacity="0.2" />
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.2" />
+      <stop offset="50%" stop-color="#0EA5E9" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.2" />
     </linearGradient>
   </defs>
 
-  <!-- Squircle Container -->
-  <rect x="4" y="4" width="120" height="120" rx="32" fill="url(#hrBg)" />
-  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="31.25" stroke="#3B82F6" stroke-opacity="0.28" stroke-width="1.5" />
+  <!-- Crisp White Squircle Container -->
+  <rect x="4" y="4" width="120" height="120" rx="32" fill="#FFFFFF" />
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="31.25" stroke="#E2E8F0" stroke-width="1.5" />
 
   <!-- Back Orbital Ring -->
   <ellipse cx="64" cy="68" rx="48" ry="18" transform="rotate(-14 64 68)" stroke="url(#orbitBlue)" stroke-width="2.2" fill="none" />
@@ -36,18 +32,18 @@
 
   <!-- Visor Face -->
   <rect x="37" y="34" width="54" height="34" rx="15" fill="url(#cloudBlue)" />
-  <rect x="42" y="38" width="44" height="26" rx="11" fill="#050914" stroke="#60A5FA" stroke-opacity="0.35" stroke-width="1.2" />
+  <rect x="42" y="38" width="44" height="26" rx="11" fill="#0F172A" stroke="#93C5FD" stroke-opacity="0.45" stroke-width="1.2" />
 
   <!-- Glowing >_ Eyes -->
   <path d="M51 46 L59 50.5 L51 55" stroke="#22D3EE" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
   <path d="M68 54.5 H78" stroke="#22D3EE" stroke-width="3.2" stroke-linecap="round" />
 
   <!-- Radar Disc -->
-  <circle cx="64" cy="88" r="30" fill="#070E1F" stroke="#93C5FD" stroke-width="2.2" />
-  <circle cx="64" cy="88" r="20" stroke="#3B82F6" stroke-opacity="0.35" stroke-width="1.2" />
-  <circle cx="64" cy="88" r="10" stroke="#3B82F6" stroke-opacity="0.35" stroke-width="1.2" />
-  <line x1="64" y1="58" x2="64" y2="118" stroke="#3B82F6" stroke-opacity="0.25" stroke-width="1" />
-  <line x1="34" y1="88" x2="94" y2="88" stroke="#3B82F6" stroke-opacity="0.25" stroke-width="1" />
+  <circle cx="64" cy="88" r="30" fill="#0F172A" stroke="#3B82F6" stroke-width="2.2" />
+  <circle cx="64" cy="88" r="20" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.2" />
+  <circle cx="64" cy="88" r="10" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.2" />
+  <line x1="64" y1="58" x2="64" y2="118" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="1" />
+  <line x1="34" y1="88" x2="94" y2="88" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="1" />
 
   <!-- Radar Sweep Wedge + Ping -->
   <path d="M64 88 L85 67 A30 30 0 0 1 92 78 Z" fill="url(#radarSweep)" />
@@ -60,5 +56,5 @@
   <ellipse cx="90" cy="84" rx="8.5" ry="7.5" transform="rotate(15 90 84)" fill="url(#cloudBlue)" />
 
   <!-- Top-Right Sparkle -->
-  <path d="M106 16 L108.5 22.5 L115 25 L108.5 27.5 L106 34 L103.5 27.5 L97 25 L103.5 22.5 Z" fill="#38BDF8" />
+  <path d="M106 16 L108.5 22.5 L115 25 L108.5 27.5 L106 34 L103.5 27.5 L97 25 L103.5 22.5 Z" fill="#0EA5E9" />
 </svg>
