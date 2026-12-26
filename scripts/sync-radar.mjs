@@ -40,7 +40,18 @@ console.log('\n--- By Category ---');
 console.log(byCategory);
 
 console.log('\n--- 3 Sample Records Per Source ---');
-for (const platform of ['Unstop', 'Devpost', 'Devfolio', 'HackerEarth', 'Codeforces']) {
+for (const platform of [
+  'Unstop',
+  'Devpost',
+  'Devfolio',
+  'Hack2Skill',
+  'Dyso Medias',
+  'HackerEarth',
+  'Codeforces',
+  'CodeChef',
+  'LeetCode',
+  'CTFtime',
+]) {
   const items = feed.events.filter((e) => e.platform === platform).slice(0, 3);
   console.log(`\n[${platform}] (${items.length} shown):`);
   for (const e of items) {

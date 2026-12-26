@@ -89,10 +89,10 @@ function parsePrizeString(raw: string | null | undefined): {
   inr: number | null;
 } {
   const clean = stripHtml(raw);
-  if (!clean) return { label: null, amount: null, currency: null, inr: null };
+  if (!clean || clean.length > 80) return { label: null, amount: null, currency: null, inr: null };
 
   let currency: string | null = null;
-  if (clean.includes('₹') || /\bINR\b/i.test(clean) || /Rs\.?/i.test(clean)) currency = 'INR';
+  if (clean.includes('₹') || /\bINR\b/i.test(clean) || /\bRs\.?\s*\d/i.test(clean)) currency = 'INR';
   else if (clean.includes('€') || /\bEUR\b/i.test(clean)) currency = 'EUR';
   else if (clean.includes('£') || /\bGBP\b/i.test(clean)) currency = 'GBP';
   else if (/\bCAD\b/i.test(clean) || /CA\$/i.test(clean)) currency = 'CAD';
@@ -100,14 +100,17 @@ function parsePrizeString(raw: string | null | undefined): {
   else if (/\bSGD\b/i.test(clean) || /S\$/i.test(clean)) currency = 'SGD';
   else if (clean.includes('$') || /\bUSD\b/i.test(clean)) currency = 'USD';
 
+  // Require an explicit currency marker so text like "1st Place" is never parsed as ₹1
+  if (!currency) return { label: null, amount: null, currency: null, inr: null };
+
   const numMatch = clean.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
   const amount = numMatch ? Number.parseFloat(numMatch[1]) : null;
-  if (amount !== null && amount <= 0) {
+  if (amount === null || amount <= 0) {
     return { label: null, amount: null, currency: null, inr: null };
   }
 
-  const rate = currency ? INR_RATES[currency] : null;
-  const inr = amount !== null && rate ? Math.round(amount * rate) : null;
+  const rate = INR_RATES[currency] ?? null;
+  const inr = rate ? Math.round(amount * rate) : null;
 
   return { label: clean, amount, currency, inr };
 }
@@ -806,6 +809,333 @@ async function fetchCodeforces(): Promise<RadarEvent[]> {
   });
 }
 
+async function fetchHack2Skill(): Promise<RadarEvent[]> {
+  interface H2SItem {
+    _id: string;
+    eventUrl?: string;
+    customEventUrl?: string;
+    title: string;
+    thumbnail?: string;
+    registrationStart?: string;
+    registrationEnd?: string;
+    tags?: {
+      mode?: { value?: string };
+      ticket?: { value?: string };
+      teamSize?: { min?: number; max?: number };
+      registrations?: { value?: number };
+      technology?: { value?: string[] };
+      region?: { value?: string[] };
+    };
+  }
+  const payload = await fetchJsonWithTimeout<{
+    data?: { flagshipEvents?: H2SItem[]; communityEvents?: H2SItem[] };
+  }>('https://vision.hack2skill.com/api/v1/innovator/public/event/list');
+
+  const raw = [
+    ...(payload?.data?.flagshipEvents || []),
+    ...(payload?.data?.communityEvents || []),
+  ];
+
+  const nowMs = Date.now() - 86400000;
+  return raw
+    .filter((item) => {
+      if (!item.title) return false;
+      if (!item.registrationEnd) return false;
+      const ms = new Date(item.registrationEnd).getTime();
+      return !Number.isNaN(ms) && ms >= nowMs;
+    })
+    .map((item) => {
+      const title = stripHtml(item.title);
+      const modeRaw = (item.tags?.mode?.value || '').toUpperCase();
+      const mode: EventMode =
+        modeRaw === 'HYBRID'
+          ? 'Hybrid'
+          : modeRaw === 'IN_PERSON' || modeRaw === 'OFFLINE'
+            ? 'In-Person'
+            : modeRaw === 'ONLINE' || modeRaw === 'VIRTUAL'
+              ? 'Online'
+              : 'Not listed';
+      const regions = (item.tags?.region?.value || []).filter(Boolean);
+      const loc = regions.length > 0 ? regions.join(', ') : mode === 'Online' ? 'Online' : NOT_LISTED;
+      const ticket = (item.tags?.ticket?.value || '').toUpperCase();
+      const fee = ticket === 'FREE' ? 'Free' : ticket === 'PAID' ? 'Paid' : NOT_LISTED;
+      const teamSize = formatTeamSize(item.tags?.teamSize?.min, item.tags?.teamSize?.max);
+      const url = item.customEventUrl?.startsWith('http')
+        ? item.customEventUrl
+        : item.eventUrl
+          ? `https://vision.hack2skill.com/event/${item.eventUrl}`
+          : 'https://hack2skill.com/';
+      const techs = (item.tags?.technology?.value || []).filter(Boolean);
+      const endIso = item.registrationEnd || null;
+      const startIso = item.registrationStart || null;
+      const thumb = normalizeImageUrl(item.thumbnail);
+
+      return {
+        id: `h2s-${item._id}`,
+        title,
+        organizer: 'Hack2Skill',
+        platform: 'Hack2Skill',
+        category: inferCategory(`${title} ${techs.join(' ')}`, 'Hackathon'),
+        themes: inferThemes(`${title}`, techs),
+        mode,
+        location: loc,
+        city: regions[0] || null,
+        country: 'India',
+        indiaFirst: true,
+        status: inferStatus(endIso, startIso, 'open'),
+        startDate: startIso,
+        endDate: endIso,
+        deadlineLabel: endIso ? endIso.slice(0, 10) : NOT_LISTED,
+        prizePool: null,
+        prizeAmount: null,
+        prizeCurrency: null,
+        prizePoolInr: null,
+        cashVerified: false,
+        deadlineVerified: Boolean(endIso),
+        registrationFee: fee,
+        teamSize,
+        participantsCount:
+          typeof item.tags?.registrations?.value === 'number'
+            ? item.tags.registrations.value
+            : null,
+        url,
+        thumbnailUrl: thumb,
+        bannerUrl: thumb,
+        description: `Live hackathon hosted on Hack2Skill (${mode}).`,
+      };
+    });
+}
+
+async function fetchDysoMedias(): Promise<RadarEvent[]> {
+  interface DysoPost {
+    id: number;
+    date?: string;
+    link: string;
+    title?: { rendered?: string };
+    excerpt?: { rendered?: string };
+    _embedded?: {
+      'wp:featuredmedia'?: Array<{ source_url?: string }>;
+    };
+  }
+  const posts = await fetchJsonWithTimeout<DysoPost[]>(
+    'https://dyso.in/wp-json/wp/v2/posts?_embed=1&per_page=25'
+  );
+  if (!Array.isArray(posts)) return [];
+
+  const out: RadarEvent[] = [];
+  for (const p of posts) {
+    if (!p.title?.rendered || !p.link) continue;
+    const title = stripHtml(p.title?.rendered);
+    const excerpt = stripHtml(p.excerpt?.rendered);
+    const img = normalizeImageUrl(p._embedded?.['wp:featuredmedia']?.[0]?.source_url);
+    const prize = parsePrizeString(excerpt);
+    const isEvent = /\b(hackathon|hackfest|buildathon|ideathon|caddathon|challenge|contest|summit|launchpad|bootcamp|expo|workshop|quiz|ctf|competition)\b/i.test(
+      `${title} ${excerpt}`
+    );
+    if (!isEvent) continue;
+
+    out.push({
+      id: `dyso-${p.id}`,
+      title,
+      organizer: 'Dyso Medias',
+      platform: 'Dyso Medias',
+      category: inferCategory(`${title} ${excerpt}`, 'Hackathon'),
+      themes: inferThemes(`${title} ${excerpt}`),
+      mode: inferMode(excerpt),
+      location: 'India',
+      city: null,
+      country: 'India',
+      indiaFirst: true,
+      status: 'Live',
+      startDate: p.date || null,
+      endDate: null,
+      deadlineLabel: NOT_LISTED,
+      prizePool: prize.label,
+      prizeAmount: prize.amount,
+      prizeCurrency: prize.currency,
+      prizePoolInr: prize.inr,
+      cashVerified: Boolean(prize.amount && prize.amount > 0),
+      deadlineVerified: false,
+      registrationFee: NOT_LISTED,
+      teamSize: NOT_LISTED,
+      participantsCount: null,
+      url: p.link,
+      thumbnailUrl: img,
+      bannerUrl: img,
+      description: excerpt.slice(0, 260) || 'Featured opportunity on Dyso Medias.',
+    });
+  }
+  return out;
+}
+
+async function fetchCodeChef(): Promise<RadarEvent[]> {
+  interface CCContest {
+    contest_code: string;
+    contest_name: string;
+    contest_start_date_iso?: string;
+    contest_end_date_iso?: string;
+    contest_duration?: string;
+    distinct_users?: number;
+  }
+  const data = await fetchJsonWithTimeout<{
+    present_contests?: CCContest[];
+    future_contests?: CCContest[];
+  }>('https://www.codechef.com/api/list/contests/all?sort_by=START&sorting_order=asc&offset=0&mode=all');
+
+  const items = [
+    ...(data.present_contests || []).map((c) => ({ c, live: true })),
+    ...(data.future_contests || []).map((c) => ({ c, live: false })),
+  ];
+
+  return items.map(({ c, live }) => ({
+    id: `codechef-${c.contest_code}`,
+    title: stripHtml(c.contest_name),
+    organizer: 'CodeChef',
+    platform: 'CodeChef',
+    category: 'Competition',
+    themes: ['Competitive Programming'],
+    mode: 'Online',
+    location: 'Online',
+    city: null,
+    country: null,
+    indiaFirst: true,
+    status: live ? 'Live' : 'Upcoming',
+    startDate: c.contest_start_date_iso || null,
+    endDate: c.contest_end_date_iso || null,
+    deadlineLabel: c.contest_start_date_iso ? c.contest_start_date_iso.slice(0, 10) : NOT_LISTED,
+    prizePool: null,
+    prizeAmount: null,
+    prizeCurrency: null,
+    prizePoolInr: null,
+    cashVerified: false,
+    deadlineVerified: Boolean(c.contest_start_date_iso),
+    registrationFee: NOT_LISTED,
+    teamSize: '1',
+    participantsCount:
+      typeof c.distinct_users === 'number' && c.distinct_users > 0 ? c.distinct_users : null,
+    url: `https://www.codechef.com/${c.contest_code}`,
+    thumbnailUrl: 'https://www.codechef.com/favicon.ico',
+    bannerUrl: null,
+    description: `Rated coding contest on CodeChef (${c.contest_duration || 'timed'} mins).`,
+  }));
+}
+
+async function fetchLeetCode(): Promise<RadarEvent[]> {
+  interface LCContest {
+    title: string;
+    titleSlug: string;
+    startTime: number;
+    duration: number;
+  }
+  const data = await fetchJsonWithTimeout<{ data?: { topTwoContests?: LCContest[] } }>(
+    'https://leetcode.com/graphql',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: '{ topTwoContests { title startTime duration titleSlug } }',
+      }),
+    }
+  );
+  const contests = data?.data?.topTwoContests || [];
+  return contests.map((c) => {
+    const startIso = new Date(c.startTime * 1000).toISOString();
+    const endIso = new Date((c.startTime + c.duration) * 1000).toISOString();
+    return {
+      id: `leetcode-${c.titleSlug}`,
+      title: c.title,
+      organizer: 'LeetCode',
+      platform: 'LeetCode',
+      category: 'Competition',
+      themes: ['Competitive Programming'],
+      mode: 'Online',
+      location: 'Online (Global)',
+      city: null,
+      country: null,
+      indiaFirst: false,
+      status: 'Upcoming',
+      startDate: startIso,
+      endDate: endIso,
+      deadlineLabel: startIso.slice(0, 10),
+      prizePool: null,
+      prizeAmount: null,
+      prizeCurrency: null,
+      prizePoolInr: null,
+      cashVerified: false,
+      deadlineVerified: true,
+      registrationFee: NOT_LISTED,
+      teamSize: '1',
+      participantsCount: null,
+      url: `https://leetcode.com/contest/${c.titleSlug}/`,
+      thumbnailUrl: 'https://leetcode.com/favicon-96x96.png',
+      bannerUrl: null,
+      description: `Global rated algorithmic contest on LeetCode (${Math.round(c.duration / 60)} mins).`,
+    };
+  });
+}
+
+async function fetchCTFtime(): Promise<RadarEvent[]> {
+  interface CTFEvent {
+    id: number;
+    title: string;
+    url?: string;
+    ctftime_url: string;
+    start?: string;
+    finish?: string;
+    logo?: string;
+    participants?: number;
+    onsite?: boolean;
+    location?: string;
+    format?: string;
+    prizes?: string;
+    organizers?: Array<{ name?: string }>;
+  }
+  const startSec = Math.floor(Date.now() / 1000);
+  const list = await fetchJsonWithTimeout<CTFEvent[]>(
+    `https://ctftime.org/api/v1/events/?limit=25&start=${startSec}`
+  );
+  if (!Array.isArray(list)) return [];
+
+  return list.map((c) => {
+    const title = stripHtml(c.title);
+    const org = stripHtml(c.organizers?.[0]?.name) || 'CTFtime';
+    const rawPrize = stripHtml(c.prizes);
+    const prizeParsed = rawPrize && rawPrize.toUpperCase() !== 'TBD' ? parsePrizeString(rawPrize) : { label: null, amount: null, currency: null, inr: null };
+    const loc = c.onsite ? stripHtml(c.location) || 'In-Person' : 'Online';
+
+    return {
+      id: `ctftime-${c.id}`,
+      title,
+      organizer: org,
+      platform: 'CTFtime',
+      category: 'Competition',
+      themes: ['Cybersecurity'],
+      mode: c.onsite ? 'In-Person' : 'Online',
+      location: loc,
+      city: c.onsite && c.location ? c.location.split(',')[0]?.trim() || null : null,
+      country: null,
+      indiaFirst: detectIndiaFirst(`${title} ${loc} ${org}`, null, 'CTFtime'),
+      status: inferStatus(c.finish || null, c.start || null),
+      startDate: c.start || null,
+      endDate: c.finish || null,
+      deadlineLabel: c.start ? c.start.slice(0, 10) : NOT_LISTED,
+      prizePool: prizeParsed.label,
+      prizeAmount: prizeParsed.amount,
+      prizeCurrency: prizeParsed.currency,
+      prizePoolInr: prizeParsed.inr,
+      cashVerified: Boolean(prizeParsed.amount && prizeParsed.amount > 0),
+      deadlineVerified: Boolean(c.start),
+      registrationFee: NOT_LISTED,
+      teamSize: NOT_LISTED,
+      participantsCount: typeof c.participants === 'number' && c.participants > 0 ? c.participants : null,
+      url: c.url || c.ctftime_url,
+      thumbnailUrl: normalizeImageUrl(c.logo),
+      bannerUrl: null,
+      description: `${c.format || 'Jeopardy'} CTF cybersecurity competition tracked on CTFtime.`,
+    };
+  });
+}
+
 let cachedResponse: RadarFeedResponse | null = null;
 let cachedAtMs = 0;
 
@@ -829,8 +1159,13 @@ export async function getAggregatedRadarFeed(
     { platform: 'Unstop', fn: fetchUnstop },
     { platform: 'Devpost', fn: fetchDevpost },
     { platform: 'Devfolio', fn: fetchDevfolio },
+    { platform: 'Hack2Skill', fn: fetchHack2Skill },
+    { platform: 'Dyso Medias', fn: fetchDysoMedias },
     { platform: 'HackerEarth', fn: fetchHackerEarth },
     { platform: 'Codeforces', fn: fetchCodeforces },
+    { platform: 'CodeChef', fn: fetchCodeChef },
+    { platform: 'LeetCode', fn: fetchLeetCode },
+    { platform: 'CTFtime', fn: fetchCTFtime },
   ];
 
   const settled = await Promise.all(

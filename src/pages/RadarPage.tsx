@@ -3,16 +3,19 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowUpRight,
+  Bell,
   Bookmark,
   Calendar,
   Compass,
   Filter,
+  GitCompare,
   LogIn,
   LogOut,
   Menu,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  PlusCircle,
   RefreshCw,
   Search,
   Sun,
@@ -50,6 +53,21 @@ import {
   TechEventsMotionArt,
 } from '@/components/CategoryMotionArt';
 import { RadarControlDock } from '@/components/RadarControlDock';
+import { EventDetailDrawer } from '@/components/EventDetailDrawer';
+import { CompareDrawerModal } from '@/components/CompareDrawerModal';
+import { DeadlineAlertsModal } from '@/components/DeadlineAlertsModal';
+import { CommandPalette } from '@/components/CommandPalette';
+
+const CITY_ALIASES: Record<string, string[]> = {
+  bengaluru: ['bengaluru', 'bangalore', 'blr'],
+  'delhi ncr': ['delhi', 'new delhi', 'noida', 'gurugram', 'gurgaon', 'ghaziabad', 'faridabad', 'ncr'],
+  pune: ['pune'],
+  hyderabad: ['hyderabad'],
+  mumbai: ['mumbai', 'navi mumbai', 'thane'],
+  chennai: ['chennai'],
+  jaipur: ['jaipur'],
+  online: ['online', 'virtual', 'remote'],
+};
 
 type TabFilter = 'All' | EventCategory | 'Tracked';
 type SortOption = 'urgency' | 'deadline' | 'prize' | 'title' | 'participants';
@@ -182,8 +200,29 @@ export const RadarPage: React.FC = () => {
   const [themeFilter, setThemeFilter] = useState<string>('All');
   const [indiaOnly, setIndiaOnly] = useState(false);
   const [cashOnly, setCashOnly] = useState(false);
+  const [cityFilter, setCityFilter] = useState<string>('All');
   const [visibleCount, setVisibleCount] = useState(36);
   const [sortBy, setSortBy] = useState<SortOption>('urgency');
+
+  // Interactive drawers & tools
+  const [selectedEvent, setSelectedEvent] = useState<RadarEvent | null>(null);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [alertFocusEvent, setAlertFocusEvent] = useState<RadarEvent | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  // Global Cmd+K / Ctrl+K shortcut for Command Palette
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const tab: TabFilter = activeSectionTab ?? 'All';
 
@@ -254,6 +293,18 @@ export const RadarPage: React.FC = () => {
       if (statusFilter !== 'All' && ev.status !== statusFilter) return false;
       if (indiaOnly && !ev.indiaFirst) return false;
       if (cashOnly && !(ev.prizePoolInr && ev.prizePoolInr > 0)) return false;
+      if (cityFilter !== 'All') {
+        const key = cityFilter.toLowerCase();
+        const hay = `${ev.city || ''} ${ev.location || ''} ${ev.mode}`.toLowerCase();
+        if (key === 'online') {
+          if (ev.mode !== 'Online' && !hay.includes('online') && !hay.includes('virtual')) {
+            return false;
+          }
+        } else {
+          const aliases = CITY_ALIASES[key] || [key];
+          if (!aliases.some((alias) => hay.includes(alias))) return false;
+        }
+      }
       if (themeFilter !== 'All' && !ev.themes.includes(themeFilter)) return false;
 
       if (q) {
@@ -313,6 +364,7 @@ export const RadarPage: React.FC = () => {
     statusFilter,
     indiaOnly,
     cashOnly,
+    cityFilter,
     themeFilter,
     search,
     sortBy,
@@ -320,7 +372,25 @@ export const RadarPage: React.FC = () => {
 
   useEffect(() => {
     setVisibleCount(36);
-  }, [tab, platform, modeFilter, statusFilter, themeFilter, indiaOnly, cashOnly, search, sortBy]);
+  }, [tab, platform, modeFilter, statusFilter, themeFilter, indiaOnly, cashOnly, cityFilter, search, sortBy]);
+
+  const compareEvents = useMemo(
+    () => allEvents.filter((ev) => compareIds.includes(ev.id)),
+    [allEvents, compareIds]
+  );
+
+  const trackedEvents = useMemo(
+    () => allEvents.filter((ev) => Boolean(tracker[ev.id])),
+    [allEvents, tracker]
+  );
+
+  const handleToggleCompare = (eventId: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(eventId)) return prev.filter((id) => id !== eventId);
+      if (prev.length >= 3) return [...prev.slice(1), eventId];
+      return [...prev, eventId];
+    });
+  };
 
   const handleSetTracker = (eventId: string, status: TrackerStatus | null) => {
     setTracker((prev) => {
@@ -367,6 +437,7 @@ export const RadarPage: React.FC = () => {
     modeFilter !== 'All' ||
     statusFilter !== 'All' ||
     themeFilter !== 'All' ||
+    cityFilter !== 'All' ||
     indiaOnly ||
     cashOnly;
 
@@ -376,6 +447,7 @@ export const RadarPage: React.FC = () => {
     setModeFilter('All');
     setStatusFilter('All');
     setThemeFilter('All');
+    setCityFilter('All');
     setIndiaOnly(false);
     setCashOnly(false);
     setVisibleCount(36);
@@ -490,6 +562,15 @@ export const RadarPage: React.FC = () => {
 
       {/* Bottom Controls */}
       <div className="space-y-1 pt-3 border-t border-slate-200/80 dark:border-white/10">
+        <Link
+          to="/submit"
+          title="Submit Event"
+          className="w-full min-h-[42px] flex items-center gap-2.5 px-3.5 rounded-xl text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors"
+        >
+          <PlusCircle className="w-4 h-4 shrink-0" />
+          {!collapsed && <span>Submit Event</span>}
+        </Link>
+
         <button
           type="button"
           onClick={toggleTheme}
@@ -595,6 +676,31 @@ export const RadarPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                title="Command Palette (⌘K)"
+                className="min-h-[40px] hidden sm:inline-flex items-center gap-2 px-3 rounded-xl bg-white dark:bg-[#111111] hover:bg-slate-50 dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-500 dark:text-neutral-400 cursor-pointer transition-colors"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span className="font-mono-tech text-[10px] rounded border border-slate-200 dark:border-white/15 px-1.5 py-0.5">
+                  ⌘K
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAlertFocusEvent(null);
+                  setAlertsOpen(true);
+                }}
+                aria-label="Deadline Alerts & Calendar"
+                title="Deadline Alerts & Live .ics Calendar"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-white dark:bg-[#111111] hover:bg-slate-50 dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer transition-colors"
+              >
+                <Bell className="w-4 h-4" />
+              </button>
+
               <button
                 type="button"
                 onClick={handleToggleSignal}
@@ -900,6 +1006,8 @@ export const RadarPage: React.FC = () => {
                 onToggleIndia={() => setIndiaOnly((v) => !v)}
                 cashOnly={cashOnly}
                 onToggleCash={() => setCashOnly((v) => !v)}
+                cityFilter={cityFilter}
+                onCityChange={setCityFilter}
                 modeFilter={modeFilter}
                 onModeChange={setModeFilter}
                 statusFilter={statusFilter}
@@ -962,6 +1070,9 @@ export const RadarPage: React.FC = () => {
                         key={ev.id}
                         event={ev}
                         trackerStatus={tracker[ev.id]?.status}
+                        isCompared={compareIds.includes(ev.id)}
+                        onOpenDetail={setSelectedEvent}
+                        onToggleCompare={handleToggleCompare}
                         onSetTracker={handleSetTracker}
                         onDeleteCustom={ev.isCustom ? handleDeleteCustom : undefined}
                       />
@@ -990,6 +1101,84 @@ export const RadarPage: React.FC = () => {
         onClose={() => setModalMode(null)}
         onAddEvents={handleAddCustomEvents}
       />
+
+      <EventDetailDrawer
+        event={selectedEvent}
+        trackerStatus={selectedEvent ? tracker[selectedEvent.id]?.status : undefined}
+        isCompared={selectedEvent ? compareIds.includes(selectedEvent.id) : false}
+        onClose={() => setSelectedEvent(null)}
+        onSetTracker={handleSetTracker}
+        onToggleCompare={handleToggleCompare}
+        onOpenAlerts={(ev) => {
+          setAlertFocusEvent(ev);
+          setAlertsOpen(true);
+        }}
+      />
+
+      <CompareDrawerModal
+        events={compareEvents}
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        onRemove={(id) => setCompareIds((prev) => prev.filter((x) => x !== id))}
+        onClearAll={() => {
+          setCompareIds([]);
+          setCompareOpen(false);
+        }}
+      />
+
+      <DeadlineAlertsModal
+        open={alertsOpen}
+        focusEvent={alertFocusEvent}
+        trackedEvents={trackedEvents}
+        onClose={() => setAlertsOpen(false)}
+      />
+
+      <CommandPalette
+        open={paletteOpen}
+        events={allEvents}
+        themes={allThemes}
+        onClose={() => setPaletteOpen(false)}
+        onSelectEvent={(ev) => setSelectedEvent(ev)}
+        onNavigate={(path) => navigate(path)}
+        onSelectCity={(city) => {
+          setCityFilter(city);
+          if (isChooseHub) navigate('/dashboard/hackathons');
+        }}
+        onSelectTheme={(themeName) => {
+          setThemeFilter(themeName);
+          if (isChooseHub) navigate('/dashboard/hackathons');
+        }}
+        onToggleTheme={toggleTheme}
+        onOpenAlerts={() => {
+          setAlertFocusEvent(null);
+          setAlertsOpen(true);
+        }}
+      />
+
+      {/* Floating Bottom Compare Dock */}
+      {compareIds.length > 0 && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0A0A0A] text-white px-4 py-2.5 shadow-2xl">
+          <GitCompare className="w-4 h-4 text-blue-400 shrink-0" />
+          <span className="text-xs font-semibold">
+            {compareIds.length}/3 selected
+          </span>
+          <button
+            type="button"
+            onClick={() => setCompareOpen(true)}
+            className="rounded-xl bg-blue-600 hover:bg-blue-500 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer transition-colors"
+          >
+            Compare with Buddy
+          </button>
+          <button
+            type="button"
+            onClick={() => setCompareIds([])}
+            aria-label="Clear compare selection"
+            className="text-xs text-neutral-400 hover:text-white cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+      )}
     </div>
   );
 };

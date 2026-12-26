@@ -4,8 +4,13 @@ export type EventPlatform =
   | 'Devpost'
   | 'Unstop'
   | 'Devfolio'
+  | 'Hack2Skill'
+  | 'Dyso Medias'
   | 'HackerEarth'
   | 'Codeforces'
+  | 'CodeChef'
+  | 'LeetCode'
+  | 'CTFtime'
   | 'MLH'
   | 'Community'
   | 'Custom';

@@ -14,6 +14,18 @@ import type { EventMode, EventPlatform, EventStatus, PlatformHealth } from '@/ty
 
 export type DockSortOption = 'urgency' | 'deadline' | 'prize' | 'title' | 'participants';
 
+export const NEAR_ME_CITIES = [
+  'All',
+  'Bengaluru',
+  'Delhi NCR',
+  'Pune',
+  'Hyderabad',
+  'Mumbai',
+  'Chennai',
+  'Jaipur',
+  'Online',
+] as const;
+
 interface RadarControlDockProps {
   sources: PlatformHealth[];
   platform: 'All' | EventPlatform;
@@ -22,6 +34,8 @@ interface RadarControlDockProps {
   onToggleIndia: () => void;
   cashOnly: boolean;
   onToggleCash: () => void;
+  cityFilter: string;
+  onCityChange: (city: string) => void;
   modeFilter: 'All' | EventMode;
   onModeChange: (m: 'All' | EventMode) => void;
   statusFilter: 'All' | EventStatus;
@@ -51,15 +65,40 @@ const SOURCE_ACCENT: Record<string, { bar: string; dot: string; activeText: stri
     dot: 'bg-[#10B981]',
     activeText: 'text-[#059669] dark:text-emerald-400',
   },
+  Hack2Skill: {
+    bar: 'bg-[#14B8A6]',
+    dot: 'bg-[#14B8A6]',
+    activeText: 'text-teal-600 dark:text-teal-400',
+  },
+  'Dyso Medias': {
+    bar: 'bg-[#F43F5E]',
+    dot: 'bg-[#F43F5E]',
+    activeText: 'text-rose-600 dark:text-rose-400',
+  },
+  CTFtime: {
+    bar: 'bg-[#F59E0B]',
+    dot: 'bg-[#F59E0B]',
+    activeText: 'text-amber-600 dark:text-amber-400',
+  },
   HackerEarth: {
-    bar: 'bg-[#8B5CF6]',
-    dot: 'bg-[#8B5CF6]',
-    activeText: 'text-[#7C3AED] dark:text-violet-400',
+    bar: 'bg-[#64748B]',
+    dot: 'bg-[#64748B]',
+    activeText: 'text-slate-700 dark:text-slate-300',
   },
   Codeforces: {
     bar: 'bg-[#FF6B35]',
     dot: 'bg-[#FF6B35]',
     activeText: 'text-[#EA580C] dark:text-orange-400',
+  },
+  CodeChef: {
+    bar: 'bg-[#A16207]',
+    dot: 'bg-[#A16207]',
+    activeText: 'text-amber-800 dark:text-amber-300',
+  },
+  LeetCode: {
+    bar: 'bg-[#EAB308]',
+    dot: 'bg-[#EAB308]',
+    activeText: 'text-yellow-700 dark:text-yellow-400',
   },
 };
 
@@ -84,6 +123,8 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
   onToggleIndia,
   cashOnly,
   onToggleCash,
+  cityFilter,
+  onCityChange,
   modeFilter,
   onModeChange,
   statusFilter,
@@ -102,6 +143,7 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
     (platform !== 'All' ? 1 : 0) +
     (indiaOnly ? 1 : 0) +
     (cashOnly ? 1 : 0) +
+    (cityFilter !== 'All' ? 1 : 0) +
     (modeFilter !== 'All' ? 1 : 0) +
     (statusFilter !== 'All' ? 1 : 0) +
     (themeFilter !== 'All' ? 1 : 0);
@@ -114,15 +156,14 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
       {/* Top Band: Interactive Live Source Signal Distribution Meter */}
       {sources.length > 0 && (
         <div className="px-4 sm:px-5 pt-4 pb-3.5 border-b border-slate-100 dark:border-white/[0.07] space-y-3">
-          {/* Header Row */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-tech font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
-                <Radio className="w-3.5 h-3.5 text-emerald-500" />
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-tech font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-neutral-500">
+                <Radio className="w-3.5 h-3.5 text-blue-500" />
                 Live Source Feed
               </span>
               {platform !== 'All' && (
-                <span className="rounded-full bg-slate-100 dark:bg-white/[0.08] px-2 py-0.5 text-[10px] font-mono-tech font-semibold text-slate-600 dark:text-slate-300">
+                <span className="rounded-full bg-slate-100 dark:bg-white/[0.08] px-2 py-0.5 text-[10px] font-mono-tech font-semibold text-slate-600 dark:text-neutral-300">
                   Filtered: {platform}
                 </span>
               )}
@@ -141,11 +182,10 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
             </button>
           </div>
 
-          {/* Proportional Live Signal Bar */}
           <div className="flex h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.06] gap-[2px]">
             {sources.map((s) => {
               if (!s.count || totalFromSources === 0) return null;
-              const pct = Math.max((s.count / totalFromSources) * 100, 3);
+              const pct = Math.max((s.count / totalFromSources) * 100, 2);
               const accent = SOURCE_ACCENT[s.platform] || DEFAULT_ACCENT;
               const isActive = platform === s.platform;
               const isDimmed = platform !== 'All' && !isActive;
@@ -166,26 +206,23 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
             })}
           </div>
 
-          {/* Clickable Source Legend Tabs */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
             {sources.map((s) => {
               const accent = SOURCE_ACCENT[s.platform] || DEFAULT_ACCENT;
               const isActive = platform === s.platform;
               const isDimmed = platform !== 'All' && !isActive;
-              const pct =
-                totalFromSources > 0 ? Math.round((s.count / totalFromSources) * 100) : 0;
 
               return (
                 <button
                   key={s.platform}
                   type="button"
                   onClick={() => onPlatformChange(isActive ? 'All' : s.platform)}
-                  className={`group inline-flex items-center gap-2 py-1 border-b-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xs ${
+                  className={`group inline-flex items-center gap-1.5 py-0.5 border-b-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xs ${
                     isActive
                       ? 'border-current ' + accent.activeText
                       : isDimmed
-                        ? 'border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
-                        : 'border-transparent text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white'
+                        ? 'border-transparent text-slate-400 dark:text-neutral-500 hover:text-slate-700 dark:hover:text-neutral-200'
+                        : 'border-transparent text-slate-700 dark:text-neutral-200 hover:text-slate-950 dark:hover:text-white'
                   }`}
                 >
                   <span
@@ -193,15 +230,8 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
                       s.ok && s.count > 0 ? accent.dot : 'bg-rose-500'
                     }`}
                   />
-                  <span className="text-xs font-semibold">{s.platform}</span>
-                  <span className="font-mono-tech text-[11px] opacity-75">
-                    {s.count}
-                  </span>
-                  {pct > 0 && (
-                    <span className="hidden sm:inline font-mono-tech text-[10px] opacity-45">
-                      {pct}%
-                    </span>
-                  )}
+                  <span className="text-[11px] font-semibold">{s.platform}</span>
+                  <span className="font-mono-tech text-[10px] opacity-70">{s.count}</span>
                 </button>
               );
             })}
@@ -209,11 +239,34 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
         </div>
       )}
 
+      {/* Middle Band: City / "Near Me" Quick Selector */}
+      <div className="px-4 sm:px-5 py-2 border-b border-slate-100 dark:border-white/[0.06] flex items-center gap-1.5 overflow-x-auto">
+        <span className="inline-flex items-center gap-1 text-[10px] font-mono-tech uppercase tracking-wider text-slate-400 dark:text-neutral-500 mr-1 shrink-0">
+          <MapPin className="w-3 h-3 text-blue-500" />
+          City:
+        </span>
+        {NEAR_ME_CITIES.map((c) => {
+          const active = cityFilter === c;
+          return (
+            <button
+              key={c}
+              type="button"
+              onClick={() => onCityChange(active && c !== 'All' ? 'All' : c)}
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                active
+                  ? 'bg-slate-900 dark:bg-white text-white dark:text-black'
+                  : 'text-slate-600 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-white/[0.07] hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              {c === 'All' ? 'All Cities' : c}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Bottom Band: Unified Control Deck */}
       <div className="px-4 sm:px-5 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 bg-slate-50/60 dark:bg-[#0A0A0A]">
-        {/* Left: Segmented Mode Switcher + Tactile Toggles */}
         <div className="flex flex-wrap items-center gap-1.5">
-          {/* Segmented Format Track */}
           <div
             role="group"
             aria-label="Event mode"
@@ -226,7 +279,7 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => onModeChange(active && opt.id !== 'All' ? 'All' : opt.id)}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                     active
                       ? 'bg-white dark:bg-[#1F1F1F] text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
@@ -241,11 +294,10 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
 
           <span className="hidden sm:block h-5 w-px bg-slate-200 dark:bg-white/10" aria-hidden="true" />
 
-          {/* Tactile Signal Toggles */}
           <button
             type="button"
             onClick={onToggleIndia}
-            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
               indiaOnly
                 ? 'bg-blue-600 border-blue-600 text-white shadow-xs shadow-blue-500/25'
                 : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-slate-300 dark:hover:border-white/25'
@@ -296,7 +348,6 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
           </button>
         </div>
 
-        {/* Right: Integrated Theme & Sort Chips + Reset */}
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <div className="relative inline-flex items-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] px-2.5 h-9 hover:border-slate-300 dark:hover:border-white/25 transition-colors">
             <Tag className="w-3.5 h-3.5 text-slate-400 mr-1.5 shrink-0 pointer-events-none" />
@@ -304,7 +355,7 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
               aria-label="Filter by theme"
               value={themeFilter}
               onChange={(e) => onThemeChange(e.target.value)}
-              className="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
+              className="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-neutral-200 focus:outline-none cursor-pointer pr-1"
             >
               {allThemes.map((t) => (
                 <option key={t} value={t} className="bg-white dark:bg-[#111111]">
@@ -320,7 +371,7 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
               aria-label="Sort events"
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value as DockSortOption)}
-              className="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
+              className="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-neutral-200 focus:outline-none cursor-pointer pr-1"
             >
               <option value="urgency" className="bg-white dark:bg-[#111111]">
                 Urgency &amp; India

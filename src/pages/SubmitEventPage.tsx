@@ -1,0 +1,359 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, CheckCircle2, Copy, Send } from 'lucide-react';
+import { HackRadarLogo } from '@/components/HackRadarLogo';
+import { useTheme } from '@/contexts/ThemeContext';
+import { loadCustomEvents, saveCustomEvents } from '@/lib/radarClient';
+import type { EventCategory, EventMode, RadarEvent } from '@/types/radar';
+
+export const SubmitEventPage: React.FC = () => {
+  const { theme } = useTheme();
+  const navigate = useNavigate();
+
+  const [title, setTitle] = useState('');
+  const [organizer, setOrganizer] = useState('');
+  const [category, setCategory] = useState<EventCategory>('Hackathon');
+  const [mode, setMode] = useState<EventMode>('In-Person');
+  const [city, setCity] = useState('');
+  const [country, setCountry] = useState('India');
+  const [deadline, setDeadline] = useState('');
+  const [prizePool, setPrizePool] = useState('');
+  const [registrationFee, setRegistrationFee] = useState('Free');
+  const [teamSize, setTeamSize] = useState('1-4');
+  const [themesText, setThemesText] = useState('');
+  const [url, setUrl] = useState('');
+  const [thumbnailUrl, setThumbnailUrl] = useState('');
+  const [bannerUrl, setBannerUrl] = useState('');
+  const [contact, setContact] = useState('');
+  const [description, setDescription] = useState('');
+  const [submittedEvent, setSubmittedEvent] = useState<RadarEvent | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !organizer.trim() || !url.trim()) return;
+
+    const cleanPrize = prizePool.trim();
+    const numericMatch = cleanPrize.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+    const prizeAmount = numericMatch ? Number.parseFloat(numericMatch[1]) : null;
+    const isUsd = cleanPrize.includes('$') || /\bUSD\b/i.test(cleanPrize);
+    const prizeCurrency = prizeAmount ? (isUsd ? 'USD' : 'INR') : null;
+    const prizePoolInr = prizeAmount ? Math.round(prizeAmount * (isUsd ? 85 : 1)) : null;
+
+    const newEvent: RadarEvent = {
+      id: `org-${Date.now()}`,
+      title: title.trim(),
+      organizer: organizer.trim(),
+      platform: 'Community',
+      category,
+      themes: themesText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 4),
+      mode,
+      location:
+        mode === 'Online'
+          ? 'Online'
+          : [city.trim(), country.trim()].filter(Boolean).join(', ') || 'Not listed',
+      city: city.trim() || null,
+      country: country.trim() || null,
+      indiaFirst: country.trim().toLowerCase().includes('india'),
+      status: 'Live',
+      startDate: null,
+      endDate: deadline ? new Date(deadline).toISOString() : null,
+      deadlineLabel: deadline || 'Not listed',
+      prizePool: cleanPrize || null,
+      prizeAmount,
+      prizeCurrency,
+      prizePoolInr,
+      cashVerified: Boolean(prizeAmount && prizeAmount > 0),
+      deadlineVerified: Boolean(deadline),
+      registrationFee: registrationFee.trim() || 'Not listed',
+      teamSize: teamSize.trim() || 'Not listed',
+      participantsCount: null,
+      url: url.trim(),
+      thumbnailUrl: thumbnailUrl.trim() || null,
+      bannerUrl: bannerUrl.trim() || null,
+      description:
+        description.trim() ||
+        `Submitted by ${organizer.trim()}${contact.trim() ? ` (${contact.trim()})` : ''}.`,
+      isCustom: true,
+    };
+
+    const existing = loadCustomEvents();
+    saveCustomEvents([newEvent, ...existing]);
+    setSubmittedEvent(newEvent);
+  };
+
+  const handleCopyJson = async () => {
+    if (!submittedEvent) return;
+    try {
+      await navigator.clipboard.writeText(
+        JSON.stringify({ ...submittedEvent, contact: contact.trim() }, null, 2)
+      );
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#000000] text-slate-900 dark:text-neutral-100">
+      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#0A0A0A]/90 backdrop-blur-md">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link to="/dashboard">
+            <HackRadarLogo size="sm" tone={theme} />
+          </Link>
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/15 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:border-blue-500 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Radar</span>
+          </Link>
+        </div>
+      </header>
+
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+        {submittedEvent ? (
+          <div className="rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] p-8 space-y-5 text-center">
+            <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
+            <div className="space-y-1.5">
+              <h1 className="font-bricolage text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                Listing added to HackRadar!
+              </h1>
+              <p className="text-sm text-slate-500 dark:text-neutral-400 max-w-md mx-auto">
+                <strong className="text-slate-900 dark:text-white">{submittedEvent.title}</strong> is now live in your dashboard. Copy the verified payload below to share with HackLab moderators for the public hourly feed.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={handleCopyJson}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/15 px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-white cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>{copied ? 'Payload copied!' : 'Copy listing JSON'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/dashboard/hackathons')}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-black px-5 py-2.5 text-xs font-semibold cursor-pointer"
+              >
+                <span>Open Dashboard</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <span className="inline-block rounded-full border border-blue-500/25 bg-blue-500/10 px-3 py-1 text-[11px] font-mono-tech font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400">
+                Organizer Portal
+              </span>
+              <h1 className="font-bricolage text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                List your hackathon on HackRadar.
+              </h1>
+              <p className="text-sm text-slate-500 dark:text-neutral-400">
+                For Indian college clubs, student communities, and HackLab partners. Verified listings appear alongside Unstop, Devfolio, and Devpost.
+              </p>
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] p-6 sm:p-8 space-y-5 shadow-sm"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Event Name *</span>
+                  <input
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="e.g. HackLab BuildSprint 2027"
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Organizer / College *</span>
+                  <input
+                    required
+                    value={organizer}
+                    onChange={(e) => setOrganizer(e.target.value)}
+                    placeholder="e.g. IIT Delhi / GDG On Campus"
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Category</span>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value as EventCategory)}
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="Hackathon">Hackathon</option>
+                    <option value="Competition">Competition</option>
+                    <option value="Tech Event">Tech Event</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Mode</span>
+                  <select
+                    value={mode}
+                    onChange={(e) => setMode(e.target.value as EventMode)}
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="In-Person">In-Person</option>
+                    <option value="Online">Online</option>
+                    <option value="Hybrid">Hybrid</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>City</span>
+                  <input
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="Bengaluru / Delhi NCR / Pune"
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Country</span>
+                  <input
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    placeholder="India"
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Registration Deadline</span>
+                  <input
+                    type="date"
+                    value={deadline}
+                    onChange={(e) => setDeadline(e.target.value)}
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Prize Pool</span>
+                  <input
+                    value={prizePool}
+                    onChange={(e) => setPrizePool(e.target.value)}
+                    placeholder="e.g. ₹2,00,000 or $5,000"
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Entry Fee</span>
+                  <input
+                    value={registrationFee}
+                    onChange={(e) => setRegistrationFee(e.target.value)}
+                    placeholder="Free or ₹250"
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Team Size</span>
+                  <input
+                    value={teamSize}
+                    onChange={(e) => setTeamSize(e.target.value)}
+                    placeholder="e.g. 2-4"
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+              </div>
+
+              <label className="block space-y-1.5 text-xs font-semibold">
+                <span>Official Apply URL *</span>
+                <input
+                  required
+                  type="url"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://unstop.com/... or your website"
+                  className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Logo URL (optional)</span>
+                  <input
+                    type="url"
+                    value={thumbnailUrl}
+                    onChange={(e) => setThumbnailUrl(e.target.value)}
+                    placeholder="https://.../logo.png"
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Banner URL (optional)</span>
+                  <input
+                    type="url"
+                    value={bannerUrl}
+                    onChange={(e) => setBannerUrl(e.target.value)}
+                    placeholder="https://.../banner.jpg"
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Themes (comma-separated)</span>
+                  <input
+                    value={themesText}
+                    onChange={(e) => setThemesText(e.target.value)}
+                    placeholder="AI & ML, Web3, Open Innovation"
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs font-semibold">
+                  <span>Organizer Email / Instagram</span>
+                  <input
+                    value={contact}
+                    onChange={(e) => setContact(e.target.value)}
+                    placeholder="club@college.edu or @handle"
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+              </div>
+
+              <label className="block space-y-1.5 text-xs font-semibold">
+                <span>Short Description</span>
+                <textarea
+                  rows={3}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Tracks, perks, mentorship, travel reimbursements..."
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 py-2.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </label>
+
+              <button
+                type="submit"
+                className="w-full h-12 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-black hover:bg-blue-600 dark:hover:bg-blue-500 dark:hover:text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <Send className="w-4 h-4" />
+                <span>Submit Event for Listing</span>
+              </button>
+            </form>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
