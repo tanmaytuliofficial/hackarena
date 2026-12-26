@@ -227,15 +227,15 @@ export const EventCard: React.FC<EventCardProps> = ({
               <Trophy className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{event.prizePool}</span>
             </div>
-          ) : (
-            <div className="flex items-center gap-1.5 min-w-0 col-span-2 text-slate-500 dark:text-slate-400">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span className="truncate">
-                {event.registrationFee || 'Free'} •{' '}
-                {event.deadlineVerified ? 'Deadline verified' : event.status}
-              </span>
-            </div>
-          )}
+          ) : null}
+
+          <div className="flex items-center gap-1.5 min-w-0 col-span-2 text-slate-500 dark:text-slate-400">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+            <span className="truncate">
+              Fee: {event.registrationFee || 'Not listed'}
+              {event.teamSize && event.teamSize !== 'Not listed' ? ` • Team ${event.teamSize}` : ''}
+            </span>
+          </div>
         </div>
       </div>
 

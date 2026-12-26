@@ -9,9 +9,20 @@ import type {
 } from '../src/types/radar.ts';
 
 export const RADAR_TTL_SECONDS = 3600; // 1 hour auto-refresh cadence
+const NOT_LISTED = 'Not listed';
 
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+const INR_RATES: Record<string, number> = {
+  INR: 1,
+  USD: 85,
+  EUR: 92,
+  GBP: 107,
+  CAD: 62,
+  AUD: 55,
+  SGD: 63,
+};
 
 const INDIA_KEYWORDS = [
   'india',
@@ -29,11 +40,19 @@ const INDIA_KEYWORDS = [
   'gurgaon',
   'jaipur',
   'chandigarh',
+  'nagpur',
+  'bhopal',
+  'indore',
+  'ahmedabad',
+  'lucknow',
+  'kochi',
   'panipat',
   'iit',
   'nit',
   'iiit',
   'bits',
+  'vit',
+  'srm',
   'btech',
   'inr',
   '₹',
@@ -46,6 +65,10 @@ function stripHtml(input: string | null | undefined): string {
     .replace(/<[^>]*>/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&nbsp;/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -59,15 +82,50 @@ function normalizeImageUrl(url: string | null | undefined): string | null {
   return null;
 }
 
-function cleanPrize(raw: string | null | undefined): string | null {
+function parsePrizeString(raw: string | null | undefined): {
+  label: string | null;
+  amount: number | null;
+  currency: string | null;
+  inr: number | null;
+} {
   const clean = stripHtml(raw);
-  if (!clean) return null;
-  if (/^[\$₹€£]?\s*0+(\.0+)?$/i.test(clean)) return null;
-  return clean;
+  if (!clean) return { label: null, amount: null, currency: null, inr: null };
+
+  let currency: string | null = null;
+  if (clean.includes('₹') || /\bINR\b/i.test(clean) || /Rs\.?/i.test(clean)) currency = 'INR';
+  else if (clean.includes('€') || /\bEUR\b/i.test(clean)) currency = 'EUR';
+  else if (clean.includes('£') || /\bGBP\b/i.test(clean)) currency = 'GBP';
+  else if (/\bCAD\b/i.test(clean) || /CA\$/i.test(clean)) currency = 'CAD';
+  else if (/\bAUD\b/i.test(clean) || /A\$/i.test(clean)) currency = 'AUD';
+  else if (/\bSGD\b/i.test(clean) || /S\$/i.test(clean)) currency = 'SGD';
+  else if (clean.includes('$') || /\bUSD\b/i.test(clean)) currency = 'USD';
+
+  const numMatch = clean.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+  const amount = numMatch ? Number.parseFloat(numMatch[1]) : null;
+  if (amount !== null && amount <= 0) {
+    return { label: null, amount: null, currency: null, inr: null };
+  }
+
+  const rate = currency ? INR_RATES[currency] : null;
+  const inr = amount !== null && rate ? Math.round(amount * rate) : null;
+
+  return { label: clean, amount, currency, inr };
 }
 
-function detectIndiaFirst(text: string, platform: EventPlatform): boolean {
-  if (platform === 'Unstop' || platform === 'Devfolio') return true;
+function formatTeamSize(min?: number | null, max?: number | null): string {
+  const hasMin = typeof min === 'number' && min > 0;
+  const hasMax = typeof max === 'number' && max > 0;
+  if (hasMin && hasMax) {
+    return min === max ? `${min}` : `${min}-${max}`;
+  }
+  if (hasMax) return `Up to ${max}`;
+  if (hasMin) return `${min}+`;
+  return NOT_LISTED;
+}
+
+function detectIndiaFirst(text: string, country: string | null, platform: EventPlatform): boolean {
+  if (country && country.toLowerCase().includes('india')) return true;
+  if (platform === 'Unstop') return true;
   const lower = text.toLowerCase();
   return INDIA_KEYWORDS.some((kw) => lower.includes(kw));
 }
@@ -103,6 +161,12 @@ function inferThemes(text: string, extraThemes: string[] = []): string[] {
   if (/\b(ui|ux|design|figma|product|case study|ideathon)\b/.test(combined)) {
     themes.add('Design & Product');
   }
+  if (/\b(health|medtech|biotech|healthcare)\b/.test(combined)) {
+    themes.add('HealthTech');
+  }
+  if (/\b(climate|sustainability|green|energy|agritech)\b/.test(combined)) {
+    themes.add('Climate & Social');
+  }
 
   for (const t of extraThemes) {
     const clean = t.trim();
@@ -123,10 +187,10 @@ function inferCategory(text: string, defaultCategory: EventCategory): EventCateg
   if (/\b(summit|conference|meetup|workshop|devfest|symposium|expo|conclave|techfest)\b/.test(lower)) {
     return 'Tech Event';
   }
-  if (/\b(olympiad|case study|quiz|coding contest|competitive|challenge|codeforces|ctf)\b/.test(lower)) {
+  if (/\b(olympiad|case study|quiz|coding contest|competitive|codeforces|ctf)\b/.test(lower)) {
     return 'Competition';
   }
-  if (/\b(hackathon|hackfest|buildathon|ideathon|makeathon|hack)\b/.test(lower)) {
+  if (/\b(hackathon|hackfest|buildathon|ideathon|makeathon)\b/.test(lower)) {
     return 'Hackathon';
   }
   return defaultCategory;
@@ -135,25 +199,22 @@ function inferCategory(text: string, defaultCategory: EventCategory): EventCateg
 function inferMode(locationText: string): EventMode {
   const lower = locationText.toLowerCase();
   if (lower.includes('hybrid')) return 'Hybrid';
-  if (
-    lower.includes('online') ||
-    lower.includes('virtual') ||
-    lower.includes('remote') ||
-    lower.includes('global') ||
-    lower.trim() === ''
-  ) {
+  if (lower.includes('online') || lower.includes('virtual') || lower.includes('remote')) {
     return 'Online';
   }
-  return 'In-Person';
+  if (lower.trim() && lower.trim() !== NOT_LISTED.toLowerCase()) {
+    return 'In-Person';
+  }
+  return 'Not listed';
 }
 
 function inferStatus(endIso: string | null, startIso: string | null, rawState?: string): EventStatus {
   const now = Date.now();
   if (rawState) {
     const s = rawState.toLowerCase();
-    if (s === 'open' || s === 'live' || s === 'ongoing') {
+    if (s === 'open' || s === 'live' || s === 'ongoing' || s === 'coding') {
       if (endIso) {
-        const diffDays = (new Date(endIso).getTime() - now) / (1000 * 60 * 60 * 24);
+        const diffDays = (new Date(endIso).getTime() - now) / 86400000;
         if (!Number.isNaN(diffDays) && diffDays >= 0 && diffDays <= 5) {
           return 'Closing Soon';
         }
@@ -165,7 +226,7 @@ function inferStatus(endIso: string | null, startIso: string | null, rawState?: 
   if (endIso) {
     const endMs = new Date(endIso).getTime();
     if (!Number.isNaN(endMs)) {
-      const diffDays = (endMs - now) / (1000 * 60 * 60 * 24);
+      const diffDays = (endMs - now) / 86400000;
       if (diffDays >= 0 && diffDays <= 4) return 'Closing Soon';
     }
   }
@@ -180,7 +241,11 @@ function inferStatus(endIso: string | null, startIso: string | null, rawState?: 
   return 'Upcoming';
 }
 
-async function fetchJsonWithTimeout<T>(url: string, init?: RequestInit, timeoutMs = 7500): Promise<T> {
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchJsonWithTimeout<T>(url: string, init?: RequestInit, timeoutMs = 10000): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -218,17 +283,42 @@ async function fetchDevpost(): Promise<RadarEvent[]> {
     themes?: Array<{ name?: string }>;
     registrations_count?: number;
   }
-  const data = await fetchJsonWithTimeout<{ hackathons?: DevpostItem[] }>(
-    'https://devpost.com/api/hackathons?page=1&per_page=24&status[]=open&status[]=upcoming'
-  );
-  const items = data.hackathons || [];
-  return items.map((item) => {
-    const loc = item.displayed_location?.location || 'Online';
+
+  const perPage = 40;
+  const maxPages = 6; // Covers up to 240 live/upcoming Devpost hackathons
+  const allItems: DevpostItem[] = [];
+
+  for (let page = 1; page <= maxPages; page++) {
+    const data = await fetchJsonWithTimeout<{
+      hackathons?: DevpostItem[];
+      meta?: { total_count?: number; per_page?: number };
+    }>(
+      `https://devpost.com/api/hackathons?page=${page}&per_page=${perPage}&status[]=open&status[]=upcoming`
+    );
+    const items = data.hackathons || [];
+    if (items.length === 0) break;
+    allItems.push(...items);
+
+    const total = data.meta?.total_count ?? 0;
+    if (total > 0 && allItems.length >= total) break;
+    if (items.length < perPage) break;
+    await sleep(150);
+  }
+
+  return allItems.map((item) => {
+    const rawLoc = stripHtml(item.displayed_location?.location);
+    const loc = rawLoc || NOT_LISTED;
+    const isOnline = rawLoc.toLowerCase().includes('online') || rawLoc.toLowerCase().includes('virtual');
+    const city = !isOnline && rawLoc ? rawLoc.split(',')[0]?.trim() || null : null;
+    const country = !isOnline && rawLoc && rawLoc.includes(',')
+      ? rawLoc.split(',').slice(-1)[0]?.trim() || null
+      : null;
+
     const rawThemes = (item.themes || []).map((t) => t.name || '').filter(Boolean);
-    const prize = cleanPrize(item.prize_amount);
+    const prize = parsePrizeString(item.prize_amount);
     const title = stripHtml(item.title);
-    const org = stripHtml(item.organization_name) || 'Devpost Community';
-    const deadline = stripHtml(item.time_left_to_submission) || item.submission_period_dates || 'Open';
+    const org = stripHtml(item.organization_name) || NOT_LISTED;
+    const deadline = stripHtml(item.time_left_to_submission) || stripHtml(item.submission_period_dates) || NOT_LISTED;
 
     return {
       id: `devpost-${item.id}`,
@@ -237,140 +327,223 @@ async function fetchDevpost(): Promise<RadarEvent[]> {
       platform: 'Devpost',
       category: inferCategory(`${title} ${rawThemes.join(' ')}`, 'Hackathon'),
       themes: inferThemes(`${title} ${org}`, rawThemes),
-      mode: inferMode(loc),
+      mode: inferMode(rawLoc),
       location: loc,
-      indiaFirst: detectIndiaFirst(`${title} ${loc} ${prize || ''}`, 'Devpost'),
+      city,
+      country,
+      indiaFirst: detectIndiaFirst(`${title} ${rawLoc} ${prize.label || ''}`, country, 'Devpost'),
       status: item.open_state === 'open' ? 'Live' : 'Upcoming',
       startDate: null,
       endDate: null,
       deadlineLabel: deadline,
-      prizePool: prize,
-      cashVerified: Boolean(prize),
-      deadlineVerified: Boolean(deadline && deadline !== 'Open'),
-      registrationFee: 'Free',
+      prizePool: prize.label,
+      prizeAmount: prize.amount,
+      prizeCurrency: prize.currency,
+      prizePoolInr: prize.inr,
+      cashVerified: Boolean(prize.amount && prize.amount > 0),
+      deadlineVerified: deadline !== NOT_LISTED,
+      registrationFee: NOT_LISTED,
+      teamSize: NOT_LISTED,
       participantsCount: typeof item.registrations_count === 'number' ? item.registrations_count : null,
       url: item.url,
       thumbnailUrl: normalizeImageUrl(item.thumbnail_url),
+      bannerUrl: null,
       description: `${org} — ${item.submission_period_dates || 'Active on Devpost'}.`,
     };
   });
 }
 
 async function fetchUnstop(): Promise<RadarEvent[]> {
+  interface UnstopPrize {
+    cash?: number | null;
+    currency?: string | null;
+    currencyCode?: string | null;
+    prize_type?: string | null;
+  }
   interface UnstopItem {
     id: number;
     title: string;
     public_url?: string;
     seo_url?: string;
     logoUrl2?: string;
+    thumb?: string | null;
     organisation?: { name?: string; logoUrl?: string; logoUrl2?: string };
     start_date?: string;
     end_date?: string;
+    isPaid?: boolean;
+    payment_services?: Array<{ amount?: number | null; required?: number }>;
     regnRequirements?: {
+      start_regn_dt?: string;
       end_regn_dt?: string;
       remain_days?: string;
+      min_team_size?: number | null;
+      max_team_size?: number | null;
       regn_fee?: number | string | null;
       is_paid?: boolean;
     };
-    prizes?: Array<{ cash?: number; currency?: string }>;
+    prizes?: UnstopPrize[];
     region?: string;
-    city?: string;
-    state?: string;
+    address_with_country_logo?: {
+      city?: string | null;
+      state?: string | null;
+      country?: { name?: string | null } | null;
+    } | null;
     filters?: Array<{ name?: string; type?: string }>;
     registerCount?: number;
   }
 
-  const endpoints = [
-    {
-      url: 'https://unstop.com/api/public/opportunity/search-result?opportunity=hackathons&per_page=25&page=1&oppstatus=open',
-      defaultCategory: 'Hackathon' as EventCategory,
-    },
-    {
-      url: 'https://unstop.com/api/public/opportunity/search-result?opportunity=hackathons&per_page=25&page=2&oppstatus=open',
-      defaultCategory: 'Hackathon' as EventCategory,
-    },
-    {
-      url: 'https://unstop.com/api/public/opportunity/search-result?opportunity=competitions&per_page=20&page=1&oppstatus=open',
-      defaultCategory: 'Competition' as EventCategory,
-    },
+  const categories: Array<{
+    slug: string;
+    defaultCategory: EventCategory;
+    maxPages: number;
+    perPage: number;
+  }> = [
+    { slug: 'hackathons', defaultCategory: 'Hackathon', maxPages: 4, perPage: 100 }, // All ~273+ open hackathons
+    { slug: 'competitions', defaultCategory: 'Competition', maxPages: 4, perPage: 100 }, // Top 400 open competitions
+    { slug: 'conferences', defaultCategory: 'Tech Event', maxPages: 2, perPage: 50 }, // All ~28+ open conferences
   ];
 
   const results: RadarEvent[] = [];
   let lastError: unknown = null;
   let anySucceeded = false;
 
-  for (const endpoint of endpoints) {
-    try {
-      const payload = await fetchJsonWithTimeout<{ data?: { data?: UnstopItem[] } }>(
-        endpoint.url,
-        {
+  for (const cat of categories) {
+    for (let page = 1; page <= cat.maxPages; page++) {
+      const url = `https://unstop.com/api/public/opportunity/search-result?opportunity=${cat.slug}&per_page=${cat.perPage}&page=${page}&oppstatus=open`;
+      try {
+        const payload = await fetchJsonWithTimeout<{
+          data?: { data?: UnstopItem[]; last_page?: number; total?: number };
+        }>(url, {
           headers: {
-            Referer: 'https://unstop.com/hackathons',
+            Referer: `https://unstop.com/${cat.slug}`,
             Origin: 'https://unstop.com',
           },
-        }
-      );
-      anySucceeded = true;
-      const list = payload?.data?.data || [];
-      for (const item of list) {
-        const title = stripHtml(item.title);
-        if (!title) continue;
-        const org = stripHtml(item.organisation?.name) || 'Unstop Organizer';
-        const locParts = [item.city, item.state].filter(Boolean).join(', ');
-        const loc = locParts || (item.region === 'offline' ? 'India (In-Person)' : 'Online');
-        const filterNames = (item.filters || []).map((f) => f.name || '').filter(Boolean);
-        const eligibility = (item.filters || [])
-          .filter((f) => f.type === 'eligible' && f.name)
-          .map((f) => f.name as string);
-        const totalCash = (item.prizes || []).reduce((acc, p) => acc + (p.cash || 0), 0);
-        const prizePool =
-          totalCash > 0 ? `₹${totalCash.toLocaleString('en-IN')}` : null;
-        const endIso = item.regnRequirements?.end_regn_dt || item.end_date || null;
-        const startIso = item.start_date || null;
-        const rawFee = item.regnRequirements?.regn_fee;
-        const registrationFee =
-          item.regnRequirements?.is_paid && rawFee
-            ? `₹${rawFee}`
-            : 'Free';
-        const eventUrl = item.seo_url
-          ? item.seo_url.startsWith('http')
-            ? item.seo_url
-            : `https://unstop.com/${item.seo_url.replace(/^\//, '')}`
-          : item.public_url
-            ? `https://unstop.com/${item.public_url.replace(/^\//, '')}`
-            : 'https://unstop.com/hackathons';
-
-        const logo = normalizeImageUrl(
-          item.logoUrl2 || item.organisation?.logoUrl2 || item.organisation?.logoUrl
-        );
-
-        results.push({
-          id: `unstop-${item.id}`,
-          title,
-          organizer: org,
-          platform: 'Unstop',
-          category: inferCategory(`${title} ${filterNames.join(' ')}`, endpoint.defaultCategory),
-          themes: inferThemes(`${title} ${org}`, filterNames),
-          eligibility,
-          mode: item.region === 'offline' ? 'In-Person' : inferMode(loc),
-          location: loc,
-          indiaFirst: true,
-          status: inferStatus(endIso, startIso, 'open'),
-          startDate: startIso,
-          endDate: endIso,
-          deadlineLabel: item.regnRequirements?.remain_days || (endIso ? endIso.slice(0, 10) : 'Open'),
-          prizePool,
-          cashVerified: Boolean(prizePool),
-          deadlineVerified: Boolean(endIso),
-          registrationFee,
-          participantsCount: typeof item.registerCount === 'number' ? item.registerCount : null,
-          url: eventUrl,
-          thumbnailUrl: logo,
-          description: `${org} — ${endpoint.defaultCategory.toLowerCase()} on Unstop.`,
         });
+        anySucceeded = true;
+
+        const list = payload?.data?.data || [];
+        if (list.length === 0) break;
+
+        for (const item of list) {
+          const title = stripHtml(item.title);
+          if (!title) continue;
+
+          const org = stripHtml(item.organisation?.name) || NOT_LISTED;
+          const addr = item.address_with_country_logo;
+          const city = stripHtml(addr?.city) || null;
+          const state = stripHtml(addr?.state) || null;
+          const country = stripHtml(addr?.country?.name) || null;
+
+          const isOffline = item.region === 'offline';
+          const isOnline = item.region === 'online';
+          const locParts = [city, state, country].filter(Boolean).join(', ');
+          const loc = locParts || (isOnline ? 'Online' : isOffline ? 'In-Person' : NOT_LISTED);
+          const mode: EventMode =
+            item.region === 'hybrid'
+              ? 'Hybrid'
+              : isOffline
+                ? 'In-Person'
+                : isOnline
+                  ? 'Online'
+                  : inferMode(loc);
+
+          const filterNames = (item.filters || []).map((f) => f.name || '').filter(Boolean);
+          const eligibility = (item.filters || [])
+            .filter((f) => f.type === 'eligible' && f.name)
+            .map((f) => f.name as string);
+
+          // Sum cash prizes using real currencyCode
+          let totalCash = 0;
+          let currencyCode = 'INR';
+          for (const p of item.prizes || []) {
+            if (typeof p.cash === 'number' && p.cash > 0) {
+              totalCash += p.cash;
+              if (p.currencyCode) currencyCode = p.currencyCode.toUpperCase();
+              else if (p.currency && p.currency.toLowerCase().includes('dollar')) currencyCode = 'USD';
+            }
+          }
+          const rate = INR_RATES[currencyCode] ?? 1;
+          const prizePoolInr = totalCash > 0 ? Math.round(totalCash * rate) : null;
+          const prizeSymbol = currencyCode === 'USD' ? '$' : currencyCode === 'EUR' ? '€' : '₹';
+          const prizePool =
+            totalCash > 0
+              ? `${prizeSymbol}${totalCash.toLocaleString(currencyCode === 'INR' ? 'en-IN' : 'en-US')}`
+              : null;
+
+          const endIso = item.regnRequirements?.end_regn_dt || item.end_date || null;
+          const startIso = item.regnRequirements?.start_regn_dt || item.start_date || null;
+
+          const feeAmount = item.payment_services?.[0]?.amount ?? item.regnRequirements?.regn_fee;
+          const registrationFee =
+            item.isPaid && feeAmount
+              ? `₹${feeAmount}`
+              : item.isPaid === false
+                ? 'Free'
+                : NOT_LISTED;
+
+          const teamSize = formatTeamSize(
+            item.regnRequirements?.min_team_size,
+            item.regnRequirements?.max_team_size
+          );
+
+          const eventUrl = item.seo_url
+            ? item.seo_url.startsWith('http')
+              ? item.seo_url
+              : `https://unstop.com/${item.seo_url.replace(/^\//, '')}`
+            : item.public_url
+              ? `https://unstop.com/${item.public_url.replace(/^\//, '')}`
+              : `https://unstop.com/${cat.slug}`;
+
+          const logo = normalizeImageUrl(
+            item.logoUrl2 || item.organisation?.logoUrl2 || item.organisation?.logoUrl
+          );
+          const banner = normalizeImageUrl(item.thumb);
+
+          results.push({
+            id: `unstop-${item.id}`,
+            title,
+            organizer: org,
+            platform: 'Unstop',
+            category: inferCategory(`${title} ${filterNames.join(' ')}`, cat.defaultCategory),
+            themes: inferThemes(`${title} ${org}`, filterNames),
+            eligibility,
+            mode,
+            location: loc,
+            city,
+            country,
+            indiaFirst: detectIndiaFirst(`${title} ${loc}`, country, 'Unstop'),
+            status: inferStatus(endIso, startIso, 'open'),
+            startDate: startIso,
+            endDate: endIso,
+            deadlineLabel: item.regnRequirements?.remain_days || (endIso ? endIso.slice(0, 10) : NOT_LISTED),
+            prizePool,
+            prizeAmount: totalCash > 0 ? totalCash : null,
+            prizeCurrency: totalCash > 0 ? currencyCode : null,
+            prizePoolInr,
+            cashVerified: totalCash > 0,
+            deadlineVerified: Boolean(endIso),
+            registrationFee,
+            teamSize,
+            participantsCount: typeof item.registerCount === 'number' ? item.registerCount : null,
+            url: eventUrl,
+            thumbnailUrl: logo,
+            bannerUrl: banner,
+            description: `${org} — ${cat.defaultCategory.toLowerCase()} on Unstop.`,
+          });
+        }
+
+        const lastPage = payload?.data?.last_page ?? page;
+        if (page >= lastPage) break;
+        await sleep(200);
+      } catch (err) {
+        lastError = err;
+        // Stop paging this category on 403/WAF block immediately
+        if (err instanceof Error && err.message.includes('403')) {
+          if (!anySucceeded) throw err;
+          break;
+        }
+        break;
       }
-    } catch (err) {
-      lastError = err;
     }
   }
 
@@ -386,26 +559,35 @@ async function fetchHackerEarth(): Promise<RadarEvent[]> {
     title: string;
     url: string;
     status?: string;
+    start_utc_tz?: string;
+    end_utc_tz?: string;
     start_tz?: string;
     end_tz?: string;
     challenge_type?: string;
     cover_image?: string;
+    thumbnail?: string;
     description?: string;
   }
   const data = await fetchJsonWithTimeout<{ response?: HackerEarthItem[] }>(
     'https://www.hackerearth.com/chrome-extension/events/'
   );
-  const list = (data.response || []).slice(0, 20);
+  const list = data.response || [];
   return list
     .filter((item) => item.title && item.url)
     .map((item, idx) => {
       const title = stripHtml(item.title);
       const challengeType = (item.challenge_type || '').toLowerCase();
-      const category: EventCategory = challengeType.includes('hack')
-        ? 'Hackathon'
-        : 'Competition';
+      const category: EventCategory =
+        challengeType.includes('hack') || item.url.includes('/hackathon/')
+          ? 'Hackathon'
+          : 'Competition';
       const status: EventStatus =
         item.status?.toUpperCase() === 'ONGOING' ? 'Live' : 'Upcoming';
+      const startIso = item.start_utc_tz || item.start_tz || null;
+      const endIso = item.end_utc_tz || item.end_tz || null;
+      const banner = normalizeImageUrl(item.cover_image);
+      const logo = normalizeImageUrl(item.thumbnail) || banner;
+
       return {
         id: `hackerearth-${idx}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24)}`,
         title,
@@ -415,18 +597,26 @@ async function fetchHackerEarth(): Promise<RadarEvent[]> {
         themes: inferThemes(`${title} ${item.challenge_type || ''}`),
         mode: 'Online',
         location: 'Online',
-        indiaFirst: detectIndiaFirst(title, 'HackerEarth'),
+        city: null,
+        country: null,
+        indiaFirst: detectIndiaFirst(title, null, 'HackerEarth'),
         status,
-        startDate: item.start_tz || null,
-        endDate: item.end_tz || null,
-        deadlineLabel: item.end_tz ? item.end_tz.slice(0, 10) : status,
+        startDate: startIso,
+        endDate: endIso,
+        deadlineLabel: endIso ? endIso.slice(0, 10) : NOT_LISTED,
         prizePool: null,
-        deadlineVerified: Boolean(item.end_tz),
-        registrationFee: 'Free',
+        prizeAmount: null,
+        prizeCurrency: null,
+        prizePoolInr: null,
+        cashVerified: false,
+        deadlineVerified: Boolean(endIso),
+        registrationFee: NOT_LISTED,
+        teamSize: NOT_LISTED,
         participantsCount: null,
         url: item.url,
-        thumbnailUrl: normalizeImageUrl(item.cover_image),
-        description: stripHtml(item.description) || `${item.challenge_type || 'Coding challenge'} hosted on HackerEarth.`,
+        thumbnailUrl: logo,
+        bannerUrl: banner,
+        description: stripHtml(item.description) || `${item.challenge_type || 'Challenge'} hosted on HackerEarth.`,
       };
     });
 }
@@ -440,55 +630,123 @@ async function fetchDevfolio(): Promise<RadarEvent[]> {
     starts_at?: string;
     ends_at?: string;
     is_online?: boolean;
-    city?: string;
-    country?: string;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
     cover_img?: string;
     participants_count?: number;
-    hackathon_setting?: { site?: string; logo?: string; favicon?: string };
+    team_min?: number | null;
+    team_max?: number | null;
+    team_size?: number | null;
+    themes?: Array<{ name?: string } | string>;
+    prizes?: Array<{ amount?: number; currency?: string }>;
+    hackathon_setting?: {
+      site?: string;
+      logo?: string;
+      favicon?: string;
+      reg_starts_at?: string;
+      reg_ends_at?: string;
+    };
   }
-  const data = await fetchJsonWithTimeout<{ hits?: { hits?: Array<{ _source?: DevfolioItem }> } }>(
-    'https://api.devfolio.co/api/search/hackathons',
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'application_open', from: 0, size: 24 }),
+
+  const allSources: DevfolioItem[] = [];
+  const types: Array<'application_open' | 'upcoming'> = ['application_open', 'upcoming'];
+  const pageSize = 50;
+
+  for (const type of types) {
+    let from = 0;
+    for (let page = 0; page < 4; page++) {
+      const data = await fetchJsonWithTimeout<{
+        hits?: {
+          total?: { value?: number } | number;
+          hits?: Array<{ _source?: DevfolioItem }>;
+        };
+      }>('https://api.devfolio.co/api/search/hackathons', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, from, size: pageSize }),
+      });
+
+      const hits = data?.hits?.hits || [];
+      if (hits.length === 0) break;
+
+      for (const h of hits) {
+        if (h._source?.name) allSources.push(h._source);
+      }
+
+      const rawTotal = data?.hits?.total;
+      const total = typeof rawTotal === 'number' ? rawTotal : rawTotal?.value ?? 0;
+      from += hits.length;
+      if (total > 0 && from >= total) break;
+      if (hits.length < pageSize) break;
+      await sleep(150);
     }
-  );
-  const hits = data?.hits?.hits || [];
-  return hits
-    .map((h) => h._source)
-    .filter((s): s is DevfolioItem => Boolean(s?.name))
-    .map((item, idx) => {
-      const title = stripHtml(item.name);
-      const loc = item.is_online
-        ? 'Online'
-        : [item.city, item.country].filter(Boolean).join(', ') || 'India';
-      const logo = normalizeImageUrl(
-        item.hackathon_setting?.logo || item.hackathon_setting?.favicon || item.cover_img
-      );
-      return {
-        id: `devfolio-${item.uuid || item.slug || idx}`,
-        title,
-        organizer: 'Devfolio',
-        platform: 'Devfolio',
-        category: inferCategory(`${title} ${item.tagline || ''}`, 'Hackathon'),
-        themes: inferThemes(`${title} ${item.tagline || ''}`),
-        mode: item.is_online ? 'Online' : 'In-Person',
-        location: loc,
-        indiaFirst: true,
-        status: inferStatus(item.ends_at || null, item.starts_at || null, 'open'),
-        startDate: item.starts_at || null,
-        endDate: item.ends_at || null,
-        deadlineLabel: item.ends_at ? item.ends_at.slice(0, 10) : 'Applications Open',
-        prizePool: null,
-        deadlineVerified: Boolean(item.ends_at),
-        registrationFee: 'Free',
-        participantsCount: typeof item.participants_count === 'number' ? item.participants_count : null,
-        url: item.hackathon_setting?.site || `https://${item.slug}.devfolio.co`,
-        thumbnailUrl: logo,
-        description: stripHtml(item.tagline) || 'Hackathon accepting applications on Devfolio.',
-      };
-    });
+  }
+
+  return allSources.map((item, idx) => {
+    const title = stripHtml(item.name);
+    const city = stripHtml(item.city) || null;
+    const country = stripHtml(item.country) || null;
+    const state = stripHtml(item.state) || null;
+    const locParts = [city, state, country].filter(Boolean).join(', ');
+    const loc = item.is_online ? 'Online' : locParts || NOT_LISTED;
+
+    const rawThemes = (item.themes || [])
+      .map((t) => (typeof t === 'string' ? t : t?.name || ''))
+      .filter(Boolean);
+
+    const prizeSum = (item.prizes || []).reduce(
+      (sum, p) => sum + (typeof p.amount === 'number' && p.amount > 0 ? p.amount : 0),
+      0
+    );
+    const prizeCurrency = item.prizes?.find((p) => p.currency)?.currency?.toUpperCase() || null;
+    const prizeRate = prizeCurrency ? INR_RATES[prizeCurrency] ?? 1 : null;
+    const prizePoolInr = prizeSum > 0 && prizeRate ? Math.round(prizeSum * prizeRate) : null;
+    const prizePool =
+      prizeSum > 0
+        ? `${prizeCurrency === 'USD' ? '$' : prizeCurrency === 'INR' ? '₹' : ''}${prizeSum.toLocaleString('en-IN')}`
+        : null;
+
+    const endIso = item.hackathon_setting?.reg_ends_at || item.ends_at || null;
+    const startIso = item.hackathon_setting?.reg_starts_at || item.starts_at || null;
+    const teamSize = formatTeamSize(
+      item.team_min,
+      item.team_max ?? item.team_size ?? null
+    );
+    const logo = normalizeImageUrl(item.hackathon_setting?.logo || item.hackathon_setting?.favicon);
+    const banner = normalizeImageUrl(item.cover_img);
+
+    return {
+      id: `devfolio-${item.uuid || item.slug || idx}`,
+      title,
+      organizer: 'Devfolio',
+      platform: 'Devfolio',
+      category: inferCategory(`${title} ${item.tagline || ''}`, 'Hackathon'),
+      themes: inferThemes(`${title} ${item.tagline || ''}`, rawThemes),
+      mode: item.is_online ? 'Online' : locParts ? 'In-Person' : 'Not listed',
+      location: loc,
+      city,
+      country,
+      indiaFirst: detectIndiaFirst(`${title} ${loc} ${item.tagline || ''}`, country, 'Devfolio'),
+      status: inferStatus(endIso, startIso, 'open'),
+      startDate: startIso,
+      endDate: endIso,
+      deadlineLabel: endIso ? endIso.slice(0, 10) : NOT_LISTED,
+      prizePool,
+      prizeAmount: prizeSum > 0 ? prizeSum : null,
+      prizeCurrency: prizeSum > 0 ? prizeCurrency : null,
+      prizePoolInr,
+      cashVerified: prizeSum > 0,
+      deadlineVerified: Boolean(endIso),
+      registrationFee: NOT_LISTED,
+      teamSize,
+      participantsCount: typeof item.participants_count === 'number' ? item.participants_count : null,
+      url: item.hackathon_setting?.site || `https://${item.slug}.devfolio.co`,
+      thumbnailUrl: logo || banner,
+      bannerUrl: banner,
+      description: stripHtml(item.tagline) || 'Hackathon on Devfolio.',
+    };
+  });
 }
 
 async function fetchCodeforces(): Promise<RadarEvent[]> {
@@ -504,13 +762,17 @@ async function fetchCodeforces(): Promise<RadarEvent[]> {
     'https://codeforces.com/api/contest.list?gym=false'
   );
   if (data.status !== 'OK' || !data.result) return [];
-  const upcoming = data.result
-    .filter((c) => c.phase === 'BEFORE')
-    .sort((a, b) => (a.startTimeSeconds || 0) - (b.startTimeSeconds || 0))
-    .slice(0, 8);
 
-  return upcoming.map((c) => {
+  const active = data.result
+    .filter((c) => c.phase === 'BEFORE' || c.phase === 'CODING')
+    .sort((a, b) => (a.startTimeSeconds || 0) - (b.startTimeSeconds || 0));
+
+  return active.map((c) => {
     const startIso = c.startTimeSeconds ? new Date(c.startTimeSeconds * 1000).toISOString() : null;
+    const endIso =
+      c.startTimeSeconds && c.durationSeconds
+        ? new Date((c.startTimeSeconds + c.durationSeconds) * 1000).toISOString()
+        : null;
     return {
       id: `codeforces-${c.id}`,
       title: c.name,
@@ -520,17 +782,25 @@ async function fetchCodeforces(): Promise<RadarEvent[]> {
       themes: ['Competitive Programming'],
       mode: 'Online',
       location: 'Online (Global)',
+      city: null,
+      country: null,
       indiaFirst: false,
-      status: 'Upcoming',
+      status: c.phase === 'CODING' ? 'Live' : 'Upcoming',
       startDate: startIso,
-      endDate: null,
-      deadlineLabel: startIso ? startIso.slice(0, 10) : 'Upcoming',
-      prizePool: 'Rated Contest',
+      endDate: endIso,
+      deadlineLabel: startIso ? startIso.slice(0, 10) : NOT_LISTED,
+      prizePool: null,
+      prizeAmount: null,
+      prizeCurrency: null,
+      prizePoolInr: null,
+      cashVerified: false,
       deadlineVerified: Boolean(startIso),
-      registrationFee: 'Free',
+      registrationFee: NOT_LISTED,
+      teamSize: '1',
       participantsCount: null,
       url: `https://codeforces.com/contests/${c.id}`,
       thumbnailUrl: 'https://codeforces.org/s/0/favicon-96x96.png',
+      bannerUrl: null,
       description: `${c.type} rated algorithmic programming competition (${Math.round(c.durationSeconds / 60)} mins).`,
     };
   });
@@ -539,7 +809,10 @@ async function fetchCodeforces(): Promise<RadarEvent[]> {
 let cachedResponse: RadarFeedResponse | null = null;
 let cachedAtMs = 0;
 
-export async function getAggregatedRadarFeed(forceRefresh = false): Promise<RadarFeedResponse> {
+export async function getAggregatedRadarFeed(
+  forceRefresh = false,
+  fallbackSnapshot: RadarFeedResponse | null = null
+): Promise<RadarFeedResponse> {
   const now = Date.now();
   if (!forceRefresh && cachedResponse && now - cachedAtMs < RADAR_TTL_SECONDS * 1000) {
     return {
@@ -548,6 +821,7 @@ export async function getAggregatedRadarFeed(forceRefresh = false): Promise<Rada
     };
   }
 
+  const baseline = fallbackSnapshot ?? cachedResponse;
   const sources: PlatformHealth[] = [];
   const allEvents: RadarEvent[] = [];
 
@@ -583,23 +857,54 @@ export async function getAggregatedRadarFeed(forceRefresh = false): Promise<Rada
   );
 
   for (const res of settled) {
-    sources.push({
-      platform: res.platform,
-      ok: res.ok,
-      count: res.items.length,
-      latencyMs: res.latencyMs,
-      error: res.error,
-    });
-    allEvents.push(...res.items);
+    if (res.ok && res.items.length > 0) {
+      sources.push({
+        platform: res.platform,
+        ok: true,
+        count: res.items.length,
+        latencyMs: res.latencyMs,
+        lastGoodAt: new Date(now).toISOString(),
+      });
+      allEvents.push(...res.items);
+    } else {
+      // Preserve last good events from fallback snapshot if this source failed or returned 0
+      const lastGoodItems = baseline
+        ? baseline.events.filter((e) => e.platform === res.platform)
+        : [];
+      const prevHealth = baseline?.sources.find((s) => s.platform === res.platform);
+
+      if (lastGoodItems.length > 0) {
+        sources.push({
+          platform: res.platform,
+          ok: true,
+          count: lastGoodItems.length,
+          latencyMs: res.latencyMs,
+          staleFallback: true,
+          lastGoodAt: prevHealth?.lastGoodAt || baseline?.refreshedAt,
+          error: res.error ? `${res.error} (showing last synced)` : 'Showing last synced snapshot',
+        });
+        allEvents.push(...lastGoodItems);
+      } else {
+        sources.push({
+          platform: res.platform,
+          ok: res.ok,
+          count: res.items.length,
+          latencyMs: res.latencyMs,
+          error: res.error,
+        });
+      }
+    }
   }
 
-  // Deduplicate by normalized title
-  const seen = new Set<string>();
+  // Deduplicate by normalized title + platform OR normalized URL
+  const seenKeys = new Set<string>();
   const deduped: RadarEvent[] = [];
   for (const ev of allEvents) {
-    const key = ev.title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 48);
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
+    const titleKey = `${ev.platform}:${ev.title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 48)}`;
+    const urlKey = ev.url.toLowerCase().replace(/\/+$/, '');
+    if (!ev.title || seenKeys.has(titleKey) || seenKeys.has(urlKey)) continue;
+    seenKeys.add(titleKey);
+    seenKeys.add(urlKey);
     deduped.push(ev);
   }
 

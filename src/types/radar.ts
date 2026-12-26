@@ -10,7 +10,7 @@ export type EventPlatform =
   | 'Community'
   | 'Custom';
 
-export type EventMode = 'Online' | 'In-Person' | 'Hybrid';
+export type EventMode = 'Online' | 'In-Person' | 'Hybrid' | 'Not listed';
 
 export type EventStatus = 'Live' | 'Closing Soon' | 'Upcoming';
 
@@ -26,18 +26,25 @@ export interface RadarEvent {
   eligibility?: string[];
   mode: EventMode;
   location: string;
+  city?: string | null;
+  country?: string | null;
   indiaFirst: boolean;
   status: EventStatus;
   startDate: string | null;
   endDate: string | null;
   deadlineLabel: string;
   prizePool: string | null;
+  prizeAmount?: number | null;
+  prizeCurrency?: string | null;
+  prizePoolInr?: number | null;
   registrationFee?: string | null;
+  teamSize?: string | null;
   cashVerified?: boolean;
   deadlineVerified?: boolean;
   participantsCount: number | null;
   url: string;
   thumbnailUrl?: string | null;
+  bannerUrl?: string | null;
   description: string;
   isCustom?: boolean;
 }
@@ -48,6 +55,8 @@ export interface PlatformHealth {
   count: number;
   latencyMs: number;
   error?: string;
+  staleFallback?: boolean;
+  lastGoodAt?: string;
 }
 
 export interface RadarFeedResponse {

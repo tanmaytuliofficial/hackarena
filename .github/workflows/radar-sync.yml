@@ -1,0 +1,36 @@
+name: Hourly HackRadar Sync
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Run HackRadar multi-platform sync
+        run: node scripts/sync-radar.mjs
+
+      - name: Commit & push updated radar snapshot
+        run: |
+          if git diff --quiet public/data/radar.json; then
+            echo "No changes to radar.json"
+            exit 0
+          fi
+          git config user.name "HackRadar Bot"
+          git config user.email "bot@hackradar.local"
+          git add public/data/radar.json
+          git commit -m "data: hourly radar sync" || exit 0
+          git push

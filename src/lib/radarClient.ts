@@ -12,13 +12,24 @@ const TRACKER_KEY = 'hackradar_tracker_v1';
 
 export async function fetchRadarFeed(forceRefresh = false): Promise<RadarFeedResponse> {
   const endpoint = forceRefresh ? '/api/radar?refresh=1' : '/api/radar';
-  const res = await fetch(endpoint, {
+  try {
+    const res = await fetch(endpoint, {
+      headers: { Accept: 'application/json' },
+    });
+    if (res.ok) {
+      return (await res.json()) as RadarFeedResponse;
+    }
+  } catch {
+    // Fall back to static pre-synced snapshot if API route is unavailable
+  }
+
+  const fallbackRes = await fetch('/data/radar.json', {
     headers: { Accept: 'application/json' },
   });
-  if (!res.ok) {
-    throw new Error(`Radar API returned ${res.status}`);
+  if (!fallbackRes.ok) {
+    throw new Error(`Radar API and snapshot unavailable (${fallbackRes.status})`);
   }
-  return (await res.json()) as RadarFeedResponse;
+  return (await fallbackRes.json()) as RadarFeedResponse;
 }
 
 export function loadCustomEvents(): RadarEvent[] {

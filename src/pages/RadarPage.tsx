@@ -50,7 +50,7 @@ import { AddEventModal } from '@/components/AddEventModal';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
 
 type TabFilter = 'All' | EventCategory | 'Tracked';
-type SortOption = 'urgency' | 'title' | 'participants';
+type SortOption = 'urgency' | 'deadline' | 'prize' | 'title' | 'participants';
 
 const PLATFORMS: Array<'All' | EventPlatform> = [
   'All',
@@ -192,6 +192,8 @@ export const RadarPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'All' | EventStatus>('All');
   const [themeFilter, setThemeFilter] = useState<string>('All');
   const [indiaOnly, setIndiaOnly] = useState(false);
+  const [cashOnly, setCashOnly] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(36);
   const [sortBy, setSortBy] = useState<SortOption>('urgency');
 
   const tab: TabFilter = activeSectionTab ?? 'All';
@@ -267,6 +269,7 @@ export const RadarPage: React.FC = () => {
       if (modeFilter !== 'All' && ev.mode !== modeFilter) return false;
       if (statusFilter !== 'All' && ev.status !== statusFilter) return false;
       if (indiaOnly && !ev.indiaFirst) return false;
+      if (cashOnly && !(ev.prizePoolInr && ev.prizePoolInr > 0)) return false;
       if (themeFilter !== 'All' && !ev.themes.includes(themeFilter)) return false;
 
       if (q) {
@@ -283,6 +286,22 @@ export const RadarPage: React.FC = () => {
       return [...list].sort(
         (a, b) => (b.participantsCount || 0) - (a.participantsCount || 0)
       );
+    }
+    if (sortBy === 'prize') {
+      return [...list].sort(
+        (a, b) => (b.prizePoolInr || 0) - (a.prizePoolInr || 0)
+      );
+    }
+    if (sortBy === 'deadline') {
+      return [...list].sort((a, b) => {
+        const da = parseDaysLeft(a.endDate, a.deadlineLabel);
+        const db = parseDaysLeft(b.endDate, b.deadlineLabel);
+        const rankA = da === null ? 1 : da < 0 ? 2 : 0;
+        const rankB = db === null ? 1 : db < 0 ? 2 : 0;
+        if (rankA !== rankB) return rankA - rankB;
+        if (rankA === 0 && da !== null && db !== null) return da - db;
+        return 0;
+      });
     }
     return [...list].sort((a, b) => {
       if (a.indiaFirst !== b.indiaFirst) return a.indiaFirst ? -1 : 1;
@@ -309,10 +328,15 @@ export const RadarPage: React.FC = () => {
     modeFilter,
     statusFilter,
     indiaOnly,
+    cashOnly,
     themeFilter,
     search,
     sortBy,
   ]);
+
+  useEffect(() => {
+    setVisibleCount(36);
+  }, [tab, platform, modeFilter, statusFilter, themeFilter, indiaOnly, cashOnly, search, sortBy]);
 
   const handleSetTracker = (eventId: string, status: TrackerStatus | null) => {
     setTracker((prev) => {
@@ -359,7 +383,8 @@ export const RadarPage: React.FC = () => {
     modeFilter !== 'All' ||
     statusFilter !== 'All' ||
     themeFilter !== 'All' ||
-    indiaOnly;
+    indiaOnly ||
+    cashOnly;
 
   const clearFilters = () => {
     setSearch('');
@@ -368,6 +393,8 @@ export const RadarPage: React.FC = () => {
     setStatusFilter('All');
     setThemeFilter('All');
     setIndiaOnly(false);
+    setCashOnly(false);
+    setVisibleCount(36);
   };
 
   const currentCardMeta = CHOOSE_CARDS.find((c) => c.id === tab) ?? CHOOSE_CARDS[0];
@@ -376,6 +403,17 @@ export const RadarPage: React.FC = () => {
     () => allEvents.filter((ev) => ev.indiaFirst).length,
     [allEvents]
   );
+
+  const totalPrizePoolInr = useMemo(
+    () => allEvents.reduce((sum, ev) => sum + (ev.prizePoolInr || 0), 0),
+    [allEvents]
+  );
+
+  const formatInrCompact = (amount: number): string => {
+    if (amount >= 10000000) return `₹${(amount / 10000000).toFixed(2)}Cr`;
+    if (amount >= 100000) return `₹${(amount / 100000).toFixed(1)}L`;
+    return `₹${amount.toLocaleString('en-IN')}`;
+  };
 
   const nextClosingByTab = useMemo(() => {
     const map: Partial<Record<TabFilter, RadarEvent>> = {};
@@ -692,22 +730,28 @@ export const RadarPage: React.FC = () => {
                   </div>
 
                   {/* Quick Stats Strip */}
-                  <div className="grid grid-cols-3 gap-3 shrink-0">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
                     <div className="rounded-2xl bg-white/[0.07] border border-white/10 px-4 py-3">
                       <div className="text-[11px] text-slate-300">Live Radar</div>
-                      <div className="font-bricolage text-2xl font-bold text-white mt-0.5">
+                      <div className="font-bricolage text-xl sm:text-2xl font-bold text-white mt-0.5">
                         {loading ? '--' : counts.All}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl bg-white/[0.07] border border-white/10 px-4 py-3" title={`Approx ₹${totalPrizePoolInr.toLocaleString('en-IN')}`}>
+                      <div className="text-[11px] text-slate-300">Prize Pool</div>
+                      <div className="font-bricolage text-xl sm:text-2xl font-bold text-amber-300 mt-0.5">
+                        {loading ? '--' : totalPrizePoolInr > 0 ? formatInrCompact(totalPrizePoolInr) : 'N/A'}
                       </div>
                     </div>
                     <div className="rounded-2xl bg-white/[0.07] border border-white/10 px-4 py-3">
                       <div className="text-[11px] text-slate-300">In India</div>
-                      <div className="font-bricolage text-2xl font-bold text-emerald-300 mt-0.5">
+                      <div className="font-bricolage text-xl sm:text-2xl font-bold text-emerald-300 mt-0.5">
                         {loading ? '--' : indiaTotalCount}
                       </div>
                     </div>
                     <div className="rounded-2xl bg-white/[0.07] border border-white/10 px-4 py-3">
                       <div className="text-[11px] text-slate-300">Tracked</div>
-                      <div className="font-bricolage text-2xl font-bold text-indigo-300 mt-0.5">
+                      <div className="font-bricolage text-xl sm:text-2xl font-bold text-indigo-300 mt-0.5">
                         {counts.Tracked}
                       </div>
                     </div>
@@ -997,6 +1041,18 @@ export const RadarPage: React.FC = () => {
                       India First
                     </button>
 
+                    <button
+                      type="button"
+                      onClick={() => setCashOnly((v) => !v)}
+                      className={`min-h-[38px] px-3.5 rounded-full border text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer ${
+                        cashOnly
+                          ? 'border-amber-600 bg-amber-500 text-slate-950'
+                          : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] text-slate-700 dark:text-slate-200 hover:border-amber-400/60'
+                      }`}
+                    >
+                      Cash Prize Only
+                    </button>
+
                     {(['Online', 'In-Person', 'Hybrid'] as EventMode[]).map((m) => (
                       <button
                         key={m}
@@ -1075,11 +1131,17 @@ export const RadarPage: React.FC = () => {
                       <option value="urgency" className="bg-white dark:bg-[#11162B]">
                         Sort: Urgency &amp; India First
                       </option>
-                      <option value="title" className="bg-white dark:bg-[#11162B]">
-                        Sort: A to Z
+                      <option value="deadline" className="bg-white dark:bg-[#11162B]">
+                        Sort: Deadline
+                      </option>
+                      <option value="prize" className="bg-white dark:bg-[#11162B]">
+                        Sort: Highest Prize (₹)
                       </option>
                       <option value="participants" className="bg-white dark:bg-[#11162B]">
                         Sort: Most Builders
+                      </option>
+                      <option value="title" className="bg-white dark:bg-[#11162B]">
+                        Sort: A to Z
                       </option>
                     </select>
                   </div>
@@ -1128,16 +1190,29 @@ export const RadarPage: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {filteredEvents.map((ev) => (
-                    <EventCard
-                      key={ev.id}
-                      event={ev}
-                      trackerStatus={tracker[ev.id]?.status}
-                      onSetTracker={handleSetTracker}
-                      onDeleteCustom={ev.isCustom ? handleDeleteCustom : undefined}
-                    />
-                  ))}
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {filteredEvents.slice(0, visibleCount).map((ev) => (
+                      <EventCard
+                        key={ev.id}
+                        event={ev}
+                        trackerStatus={tracker[ev.id]?.status}
+                        onSetTracker={handleSetTracker}
+                        onDeleteCustom={ev.isCustom ? handleDeleteCustom : undefined}
+                      />
+                    ))}
+                  </div>
+                  {filteredEvents.length > visibleCount && (
+                    <div className="flex justify-center pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setVisibleCount((prev) => prev + 36)}
+                        className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] px-6 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 shadow-sm transition-colors cursor-pointer"
+                      >
+                        Load more ({filteredEvents.length - visibleCount} remaining)
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </>
