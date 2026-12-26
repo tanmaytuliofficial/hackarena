@@ -136,7 +136,7 @@ export const EventCard: React.FC<EventCardProps> = ({
     .join('');
 
   return (
-    <article className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] p-5 shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 dark:hover:shadow-indigo-950/50 hover:border-indigo-300/80 dark:hover:border-indigo-400/35 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200">
+    <article className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#111111] p-5 shadow-sm hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 hover:border-blue-400/70 dark:hover:border-blue-500/40 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all duration-200">
       <div>
         {/* Top Row: Platform + Badges + Urgency Pill */}
         <div className="flex items-center justify-between gap-2 mb-4">
@@ -145,7 +145,7 @@ export const EventCard: React.FC<EventCardProps> = ({
               {event.platform}
             </span>
             {event.indiaFirst && (
-              <span className="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/70 dark:border-indigo-400/25 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+              <span className="inline-flex items-center rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200/70 dark:border-blue-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:text-blue-400">
                 India
               </span>
             )}
@@ -162,7 +162,7 @@ export const EventCard: React.FC<EventCardProps> = ({
 
         {/* Logo + Title + Organizer */}
         <div className="flex items-start gap-3.5 mb-3.5">
-          <div className="w-12 h-12 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-[#0B0F1E] flex items-center justify-center overflow-hidden shrink-0">
+          <div className="w-12 h-12 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-[#0A0A0A] flex items-center justify-center overflow-hidden shrink-0">
             {showLogo ? (
               <img
                 src={event.thumbnailUrl ?? undefined}
@@ -179,7 +179,7 @@ export const EventCard: React.FC<EventCardProps> = ({
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3 className="font-bricolage text-base font-bold leading-snug text-slate-900 dark:text-white line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">
+            <h3 className="font-bricolage text-base font-bold leading-snug text-slate-900 dark:text-white line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
               {event.title}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
@@ -203,12 +203,12 @@ export const EventCard: React.FC<EventCardProps> = ({
         )}
 
         {/* Metadata Grid */}
-        <div className="grid grid-cols-2 gap-y-2 gap-x-3 rounded-xl bg-slate-50/90 dark:bg-[#0B0F1E]/70 border border-slate-200/60 dark:border-white/[0.06] p-3 text-xs text-slate-600 dark:text-slate-300 mb-4">
+        <div className="grid grid-cols-2 gap-y-2 gap-x-3 rounded-xl bg-slate-50/90 dark:bg-[#0A0A0A] border border-slate-200/60 dark:border-white/[0.08] p-3 text-xs text-slate-600 dark:text-neutral-300 mb-4">
           <div className="flex items-center gap-1.5 min-w-0">
             {event.mode === 'Online' ? (
-              <Globe className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" />
+              <Globe className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
             ) : (
-              <MapPin className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
             )}
             <span className="truncate">{event.location || event.mode}</span>
           </div>
@@ -254,17 +254,17 @@ export const EventCard: React.FC<EventCardProps> = ({
                 (e.target.value || null) as TrackerStatus | null
               )
             }
-            className={`min-h-[40px] cursor-pointer rounded-xl border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+            className={`min-h-[40px] cursor-pointer rounded-xl border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
               trackerStatus
-                ? 'border-indigo-500/40 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200 dark:border-indigo-400/40'
-                : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0F1E] text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-white/25'
+                ? 'border-blue-500/40 bg-blue-50 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/40'
+                : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#0A0A0A] text-slate-700 dark:text-neutral-200 hover:border-slate-300 dark:hover:border-white/25'
             }`}
           >
-            <option value="" className="bg-white dark:bg-[#11162B]">
+            <option value="" className="bg-white dark:bg-[#111111]">
               + Track
             </option>
             {TRACKER_STATUSES.map((s) => (
-              <option key={s} value={s} className="bg-white dark:bg-[#11162B]">
+              <option key={s} value={s} className="bg-white dark:bg-[#111111]">
                 {s}
               </option>
             ))}
@@ -293,12 +293,12 @@ export const EventCard: React.FC<EventCardProps> = ({
           )}
         </div>
 
-        <a
-          href={event.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-indigo-500 px-4 text-xs font-semibold text-white hover:bg-indigo-600 dark:hover:bg-indigo-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
-        >
+          <a
+            href={event.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-white px-4 text-xs font-semibold text-white dark:text-black hover:bg-blue-600 dark:hover:bg-blue-500 dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          >
           <span>Apply</span>
           <ExternalLink className="h-3.5 w-3.5" />
         </a>

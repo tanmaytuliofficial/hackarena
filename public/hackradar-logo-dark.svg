@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <radialGradient id="cloudBlueDark" cx="45%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="55%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </radialGradient>
+    <linearGradient id="radarSweepDark" x1="64" y1="92" x2="94" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.05" />
+    </linearGradient>
+    <linearGradient id="orbitBlueDark" x1="16" y1="86" x2="114" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.25" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.25" />
+    </linearGradient>
+  </defs>
+
+  <!-- Crisp Obsidian Squircle Container -->
+  <rect x="4" y="4" width="120" height="120" rx="32" fill="#0A0A0A" />
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="31.25" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5" />
+
+  <!-- Back Orbital Ring -->
+  <ellipse cx="64" cy="68" rx="48" ry="18" transform="rotate(-14 64 68)" stroke="url(#orbitBlueDark)" stroke-width="2.2" fill="none" />
+
+  <!-- Puffy Cloud Head -->
+  <circle cx="44" cy="36" r="14" fill="url(#cloudBlueDark)" />
+  <circle cx="66" cy="28" r="17" fill="url(#cloudBlueDark)" />
+  <circle cx="86" cy="39" r="13" fill="url(#cloudBlueDark)" />
+  <circle cx="36" cy="49" r="12" fill="url(#cloudBlueDark)" />
+  <circle cx="92" cy="51" r="11" fill="url(#cloudBlueDark)" />
+
+  <!-- Visor Face -->
+  <rect x="37" y="34" width="54" height="34" rx="15" fill="url(#cloudBlueDark)" />
+  <rect x="42" y="38" width="44" height="26" rx="11" fill="#05080F" stroke="#93C5FD" stroke-opacity="0.55" stroke-width="1.2" />
+
+  <!-- Glowing >_ Eyes -->
+  <path d="M51 46 L59 50.5 L51 55" stroke="#22D3EE" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M68 54.5 H78" stroke="#22D3EE" stroke-width="3.2" stroke-linecap="round" />
+
+  <!-- Radar Disc -->
+  <circle cx="64" cy="88" r="30" fill="#05080F" stroke="#3B82F6" stroke-width="2.2" />
+  <circle cx="64" cy="88" r="20" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.2" />
+  <circle cx="64" cy="88" r="10" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.2" />
+  <line x1="64" y1="58" x2="64" y2="118" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="1" />
+  <line x1="34" y1="88" x2="94" y2="88" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="1" />
+
+  <!-- Radar Sweep Wedge + Ping -->
+  <path d="M64 88 L85 67 A30 30 0 0 1 92 78 Z" fill="url(#radarSweepDark)" />
+  <line x1="64" y1="88" x2="85" y2="67" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round" />
+  <circle cx="64" cy="88" r="3.2" fill="#22D3EE" />
+  <circle cx="51" cy="79" r="2.4" fill="#38BDF8" />
+
+  <!-- Cute Blue Hands Gripping Radar -->
+  <ellipse cx="38" cy="69" rx="9" ry="7" transform="rotate(-24 38 69)" fill="url(#cloudBlueDark)" />
+  <ellipse cx="90" cy="84" rx="8.5" ry="7.5" transform="rotate(15 90 84)" fill="url(#cloudBlueDark)" />
+</svg>

@@ -109,7 +109,7 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
   return (
     <section
       aria-label="Sources and filters"
-      className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] shadow-sm overflow-hidden"
+      className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#111111] shadow-sm overflow-hidden"
     >
       {/* Top Band: Interactive Live Source Signal Distribution Meter */}
       {sources.length > 0 && (
@@ -210,7 +210,7 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
       )}
 
       {/* Bottom Band: Unified Control Deck */}
-      <div className="px-4 sm:px-5 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 bg-slate-50/60 dark:bg-[#0B0F1E]/60">
+      <div className="px-4 sm:px-5 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 bg-slate-50/60 dark:bg-[#0A0A0A]">
         {/* Left: Segmented Mode Switcher + Tactile Toggles */}
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Segmented Format Track */}
@@ -228,8 +228,8 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
                   onClick={() => onModeChange(active && opt.id !== 'All' ? 'All' : opt.id)}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                     active
-                      ? 'bg-white dark:bg-[#19213D] text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white dark:bg-[#1F1F1F] text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {opt.icon}
@@ -247,8 +247,8 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
             onClick={onToggleIndia}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
               indiaOnly
-                ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs shadow-indigo-500/25'
-                : 'bg-white dark:bg-[#11162B] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/25'
+                ? 'bg-blue-600 border-blue-600 text-white shadow-xs shadow-blue-500/25'
+                : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-slate-300 dark:hover:border-white/25'
             }`}
           >
             <Globe2 className="w-3.5 h-3.5" />
@@ -261,7 +261,7 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
               cashOnly
                 ? 'bg-amber-500 border-amber-500 text-slate-950 shadow-xs shadow-amber-500/25'
-                : 'bg-white dark:bg-[#11162B] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-amber-400/60'
+                : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-amber-400/60'
             }`}
           >
             <Trophy className="w-3.5 h-3.5" />
@@ -276,7 +276,7 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35] ${
               statusFilter === 'Closing Soon'
                 ? 'bg-[#FF6B35] border-[#FF6B35] text-white shadow-xs shadow-orange-500/25'
-                : 'bg-white dark:bg-[#11162B] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-[#FF6B35]/50'
+                : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-[#FF6B35]/50'
             }`}
           >
             <Flame className="w-3.5 h-3.5" />
@@ -289,7 +289,7 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
               statusFilter === 'Live'
                 ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs shadow-emerald-500/25'
-                : 'bg-white dark:bg-[#11162B] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-emerald-400/60'
+                : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-emerald-400/60'
             }`}
           >
             <span
@@ -303,7 +303,7 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
 
         {/* Right: Integrated Theme & Sort Chips + Reset */}
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="relative inline-flex items-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] px-2.5 h-9 hover:border-slate-300 dark:hover:border-white/25 transition-colors">
+          <div className="relative inline-flex items-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] px-2.5 h-9 hover:border-slate-300 dark:hover:border-white/25 transition-colors">
             <Tag className="w-3.5 h-3.5 text-slate-400 mr-1.5 shrink-0 pointer-events-none" />
             <select
               aria-label="Filter by theme"
@@ -312,14 +312,14 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
               className="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
             >
               {allThemes.map((t) => (
-                <option key={t} value={t} className="bg-white dark:bg-[#11162B]">
+                <option key={t} value={t} className="bg-white dark:bg-[#111111]">
                   {t === 'All' ? 'All Themes' : t}
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="relative inline-flex items-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] px-2.5 h-9 hover:border-slate-300 dark:hover:border-white/25 transition-colors">
+          <div className="relative inline-flex items-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] px-2.5 h-9 hover:border-slate-300 dark:hover:border-white/25 transition-colors">
             <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 mr-1.5 shrink-0 pointer-events-none" />
             <select
               aria-label="Sort events"
@@ -327,19 +327,19 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
               onChange={(e) => onSortChange(e.target.value as DockSortOption)}
               className="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
             >
-              <option value="urgency" className="bg-white dark:bg-[#11162B]">
+              <option value="urgency" className="bg-white dark:bg-[#111111]">
                 Urgency &amp; India
               </option>
-              <option value="deadline" className="bg-white dark:bg-[#11162B]">
+              <option value="deadline" className="bg-white dark:bg-[#111111]">
                 Deadline
               </option>
-              <option value="prize" className="bg-white dark:bg-[#11162B]">
+              <option value="prize" className="bg-white dark:bg-[#111111]">
                 Highest Prize (₹)
               </option>
-              <option value="participants" className="bg-white dark:bg-[#11162B]">
+              <option value="participants" className="bg-white dark:bg-[#111111]">
                 Most Builders
               </option>
-              <option value="title" className="bg-white dark:bg-[#11162B]">
+              <option value="title" className="bg-white dark:bg-[#111111]">
                 A to Z
               </option>
             </select>
