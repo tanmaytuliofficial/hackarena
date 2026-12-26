@@ -181,7 +181,6 @@ export const RadarPage: React.FC = () => {
   const [sources, setSources] = useState<PlatformHealth[]>([]);
   const [refreshedAt, setRefreshedAt] = useState<string | null>(null);
   const [nextRefreshAt, setNextRefreshAt] = useState<number>(() => Date.now() + 3600 * 1000);
-  const [countdownLabel, setCountdownLabel] = useState('59m 59s');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -230,12 +229,7 @@ export const RadarPage: React.FC = () => {
       const diffMs = nextRefreshAt - Date.now();
       if (diffMs <= 0) {
         loadFeed(true);
-        return;
       }
-      const totalSec = Math.floor(diffMs / 1000);
-      const mins = Math.floor(totalSec / 60);
-      const secs = totalSec % 60;
-      setCountdownLabel(`${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`);
     }, 1000);
     return () => clearInterval(interval);
   }, [nextRefreshAt, loadFeed]);
@@ -656,10 +650,6 @@ export const RadarPage: React.FC = () => {
                 <span className="font-bricolage text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
                   HackRadar
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-2 text-[11px] font-mono-tech font-medium px-3 py-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  SYNC {countdownLabel}
-                </span>
               </div>
             </div>
 
@@ -719,20 +709,13 @@ export const RadarPage: React.FC = () => {
                 </svg>
 
                 <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div className="flex items-center gap-4 min-w-0">
-                    <img
-                      src="/hackradar-logo.svg?v=7"
-                      alt="HackRadar mascot"
-                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl shrink-0 shadow-lg ring-1 ring-white/15 bg-white/5"
-                    />
-                    <div className="space-y-1 min-w-0">
-                      <h1 className="font-bricolage text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-                        Pick your next arena.
-                      </h1>
-                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md">
-                        Every live hackathon, coding competition, and tech summit aggregated hourly — India first.
-                      </p>
-                    </div>
+                  <div className="space-y-1 min-w-0">
+                    <h1 className="font-bricolage text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+                      Pick your next arena.
+                    </h1>
+                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md">
+                      Every live hackathon, coding competition, and tech summit aggregated hourly — India first.
+                    </p>
                   </div>
 
                   {/* Compact Quick Stats */}
