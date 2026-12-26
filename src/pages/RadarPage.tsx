@@ -687,7 +687,7 @@ export const RadarPage: React.FC = () => {
                       Pick your next arena.
                     </h1>
                     <p className="text-sm text-slate-300 leading-relaxed">
-                      Every live hackathon, coding competition, and tech summit aggregated hourly — India first, closing soonest on top.
+                      Every live hackathon, coding competition, and tech summit aggregated hourly — India first.
                     </p>
                   </div>
 
@@ -843,7 +843,7 @@ export const RadarPage: React.FC = () => {
                         <span className="text-indigo-300"> Pick your fight.</span>
                       </h1>
                       <p className="mt-2.5 text-sm text-slate-300">
-                        India first, fewest days left on top.
+                        India first.
                       </p>
                     </div>
 
