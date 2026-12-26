@@ -49,21 +49,10 @@ import {
   HackathonsMotionArt,
   TechEventsMotionArt,
 } from '@/components/CategoryMotionArt';
+import { RadarControlDock } from '@/components/RadarControlDock';
 
 type TabFilter = 'All' | EventCategory | 'Tracked';
 type SortOption = 'urgency' | 'deadline' | 'prize' | 'title' | 'participants';
-
-const PLATFORMS: Array<'All' | EventPlatform> = [
-  'All',
-  'Unstop',
-  'Devpost',
-  'Devfolio',
-  'HackerEarth',
-  'Codeforces',
-  'MLH',
-  'Community',
-  'Custom',
-];
 
 const CHOOSE_CARDS: Array<{
   id: TabFilter;
@@ -893,164 +882,27 @@ export const RadarPage: React.FC = () => {
                 </div>
               </section>
 
-              {/* Source Chips & Filters */}
-              <section className="space-y-3.5">
-                {sources.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-mono-tech font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1">
-                      Sources:
-                    </span>
-                    {sources.map((s) => {
-                      const active = platform === s.platform;
-                      return (
-                        <button
-                          key={s.platform}
-                          type="button"
-                          onClick={() =>
-                            setPlatform((prev) => (prev === s.platform ? 'All' : s.platform))
-                          }
-                          className={`min-h-[38px] inline-flex items-center gap-2 px-3.5 rounded-full border text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer ${
-                            active
-                              ? 'border-slate-900 bg-slate-900 text-white dark:border-indigo-500 dark:bg-indigo-500 dark:text-white'
-                              : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] text-slate-700 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-400/40'
-                          }`}
-                        >
-                          <span
-                            className={`w-2 h-2 rounded-full ${
-                              s.ok && s.count > 0 ? 'bg-emerald-500' : 'bg-rose-500'
-                            }`}
-                          />
-                          <span>{s.platform}</span>
-                          <span className="font-mono-tech text-[11px] opacity-75">
-                            {s.count}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* Filter Pills + Dropdowns */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setIndiaOnly((v) => !v)}
-                      className={`min-h-[38px] px-3.5 rounded-full border text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer ${
-                        indiaOnly
-                          ? 'border-slate-900 bg-slate-900 text-white dark:border-indigo-500 dark:bg-indigo-500'
-                          : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] text-slate-700 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-400/40'
-                      }`}
-                    >
-                      India First
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setCashOnly((v) => !v)}
-                      className={`min-h-[38px] px-3.5 rounded-full border text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer ${
-                        cashOnly
-                          ? 'border-amber-600 bg-amber-500 text-slate-950'
-                          : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] text-slate-700 dark:text-slate-200 hover:border-amber-400/60'
-                      }`}
-                    >
-                      Cash Prize Only
-                    </button>
-
-                    {(['Online', 'In-Person', 'Hybrid'] as EventMode[]).map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        onClick={() => setModeFilter((prev) => (prev === m ? 'All' : m))}
-                        className={`min-h-[38px] px-3.5 rounded-full border text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer ${
-                          modeFilter === m
-                            ? 'border-slate-900 bg-slate-900 text-white dark:border-indigo-500 dark:bg-indigo-500'
-                            : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] text-slate-700 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-400/40'
-                        }`}
-                      >
-                        {m}
-                      </button>
-                    ))}
-
-                    {(['Live', 'Closing Soon'] as EventStatus[]).map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => setStatusFilter((prev) => (prev === st ? 'All' : st))}
-                        className={`min-h-[38px] px-3.5 rounded-full border text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer ${
-                          statusFilter === st
-                            ? 'border-slate-900 bg-slate-900 text-white dark:border-indigo-500 dark:bg-indigo-500'
-                            : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] text-slate-700 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-400/40'
-                        }`}
-                      >
-                        {st}
-                      </button>
-                    ))}
-
-                    {hasActiveFilters && (
-                      <button
-                        type="button"
-                        onClick={clearFilters}
-                        className="min-h-[38px] inline-flex items-center gap-1 px-3.5 rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                        <span>Reset</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      aria-label="Filter by platform"
-                      value={platform}
-                      onChange={(e) => setPlatform(e.target.value as 'All' | EventPlatform)}
-                      className="min-h-[38px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
-                    >
-                      {PLATFORMS.map((p) => (
-                        <option key={p} value={p} className="bg-white dark:bg-[#11162B]">
-                          {p === 'All' ? 'All Platforms' : p}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      aria-label="Filter by theme"
-                      value={themeFilter}
-                      onChange={(e) => setThemeFilter(e.target.value)}
-                      className="min-h-[38px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
-                    >
-                      {allThemes.map((t) => (
-                        <option key={t} value={t} className="bg-white dark:bg-[#11162B]">
-                          {t === 'All' ? 'All Themes' : t}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      aria-label="Sort events"
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value as SortOption)}
-                      className="min-h-[38px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#11162B] px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
-                    >
-                      <option value="urgency" className="bg-white dark:bg-[#11162B]">
-                        Sort: Urgency &amp; India First
-                      </option>
-                      <option value="deadline" className="bg-white dark:bg-[#11162B]">
-                        Sort: Deadline
-                      </option>
-                      <option value="prize" className="bg-white dark:bg-[#11162B]">
-                        Sort: Highest Prize (₹)
-                      </option>
-                      <option value="participants" className="bg-white dark:bg-[#11162B]">
-                        Sort: Most Builders
-                      </option>
-                      <option value="title" className="bg-white dark:bg-[#11162B]">
-                        Sort: A to Z
-                      </option>
-                    </select>
-                  </div>
-                </div>
-              </section>
+              {/* Unique Radar Control Dock (Live Source Meter + Segmented Filters) */}
+              <RadarControlDock
+                sources={sources}
+                platform={platform}
+                onPlatformChange={setPlatform}
+                indiaOnly={indiaOnly}
+                onToggleIndia={() => setIndiaOnly((v) => !v)}
+                cashOnly={cashOnly}
+                onToggleCash={() => setCashOnly((v) => !v)}
+                modeFilter={modeFilter}
+                onModeChange={setModeFilter}
+                statusFilter={statusFilter}
+                onStatusChange={setStatusFilter}
+                themeFilter={themeFilter}
+                allThemes={allThemes}
+                onThemeChange={setThemeFilter}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+                hasActiveFilters={hasActiveFilters}
+                onClearFilters={clearFilters}
+              />
 
               {/* Error Banner */}
               {error && (
