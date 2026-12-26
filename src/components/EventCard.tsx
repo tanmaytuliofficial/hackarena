@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowUpRight,
   Bookmark,
   CalendarPlus,
+  CheckCircle2,
   Clock,
   Globe,
   MapPin,
+  Ticket,
   Trash2,
   Trophy,
   Users,
@@ -43,57 +45,88 @@ export const EventCard: React.FC<EventCardProps> = ({
   onSetTracker,
   onDeleteCustom,
 }) => {
+  const [imgError, setImgError] = useState(false);
+  const showLogo = Boolean(event.thumbnailUrl && !imgError);
+
   return (
     <article className="group rounded-[24px] border border-[#E3E5E8] bg-white hover:border-[#C4C7C5] hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-16px_rgba(17,19,21,0.12)] transition-all duration-200 p-5 flex flex-col justify-between gap-4">
       <div className="space-y-3">
-        {/* Top Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={`text-[10px] font-mono-tech font-semibold px-2.5 py-0.5 rounded-full ${PLATFORM_BADGE[event.platform]}`}
-            >
-              {event.platform}
-            </span>
-            <span className="text-[10px] font-mono-tech px-2.5 py-0.5 rounded-full bg-[#F1F3F4] text-[#5F6368]">
-              {event.category}
-            </span>
-            {event.indiaFirst && (
-              <span className="text-[10px] font-mono-tech font-medium px-2 py-0.5 rounded-full bg-[#FEF7E0] text-[#B06000]">
-                India
-              </span>
+        {/* Top Row: Real Imported Logo + Platform + Status */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            {showLogo ? (
+              <img
+                src={event.thumbnailUrl!}
+                alt={event.organizer}
+                onError={() => setImgError(true)}
+                className="w-11 h-11 rounded-xl border border-[#E3E5E8] object-contain bg-white p-0.5 shrink-0"
+              />
+            ) : (
+              <div className="w-11 h-11 rounded-xl border border-[#E3E5E8] bg-[#F8F9FA] flex items-center justify-center font-display font-bold text-sm text-[#111315] shrink-0">
+                {event.title.charAt(0).toUpperCase()}
+              </div>
             )}
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className={`text-[10px] font-mono-tech font-semibold px-2 py-0.5 rounded-full ${PLATFORM_BADGE[event.platform]}`}
+                >
+                  {event.platform}
+                </span>
+                {event.indiaFirst && (
+                  <span className="text-[10px] font-mono-tech font-medium px-2 py-0.5 rounded-full bg-[#FEF7E0] text-[#B06000]">
+                    IN INDIA
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-[#5F6368] mt-1 truncate">{event.organizer}</p>
+            </div>
           </div>
 
           <span
-            className={`text-[10px] font-mono-tech font-semibold px-2.5 py-0.5 rounded-full ${STATUS_BADGE[event.status]}`}
+            className={`shrink-0 text-[10px] font-mono-tech font-semibold px-2.5 py-0.5 rounded-full ${STATUS_BADGE[event.status]}`}
           >
             {event.status}
           </span>
         </div>
 
-        {/* Title & Organizer */}
-        <div>
-          <h3 className="text-base font-display font-bold text-[#111315] group-hover:text-[#1A73E8] transition-colors line-clamp-2 leading-snug">
-            {event.title}
-          </h3>
-          <p className="text-xs text-[#5F6368] mt-1 truncate">{event.organizer}</p>
-        </div>
+        {/* Title */}
+        <h3 className="text-base font-display font-bold text-[#111315] group-hover:text-[#1A73E8] transition-colors line-clamp-2 leading-snug">
+          {event.title}
+        </h3>
 
-        {/* Description */}
-        <p className="text-xs text-[#5F6368] line-clamp-2 leading-relaxed">
-          {event.description}
-        </p>
-
-        {/* Themes */}
+        {/* Verified & Eligibility Badges */}
         <div className="flex flex-wrap gap-1.5">
-          {event.themes.map((theme) => (
+          {event.cashVerified && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono-tech px-2 py-0.5 rounded-md bg-[#E6F4EA] text-[#137333] font-medium">
+              <CheckCircle2 className="w-3 h-3" />
+              CASH VERIFIED
+            </span>
+          )}
+          {event.deadlineVerified && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono-tech px-2 py-0.5 rounded-md bg-[#E8F0FE] text-[#1967D2] font-medium">
+              <CheckCircle2 className="w-3 h-3" />
+              DEADLINE VERIFIED
+            </span>
+          )}
+          {(event.eligibility || []).slice(0, 3).map((el) => (
             <span
-              key={theme}
+              key={el}
               className="text-[10px] px-2 py-0.5 rounded-md bg-[#F8F9FA] border border-[#E3E5E8] text-[#5F6368]"
             >
-              {theme}
+              {el}
             </span>
           ))}
+          {(!event.eligibility || event.eligibility.length === 0) &&
+            event.themes.slice(0, 3).map((theme) => (
+              <span
+                key={theme}
+                className="text-[10px] px-2 py-0.5 rounded-md bg-[#F8F9FA] border border-[#E3E5E8] text-[#5F6368]"
+              >
+                {theme}
+              </span>
+            ))}
         </div>
 
         {/* Metadata grid */}
@@ -112,10 +145,10 @@ export const EventCard: React.FC<EventCardProps> = ({
               {event.mode} • {event.location}
             </span>
           </div>
-          {event.prizePool && (
-            <div className="flex items-center gap-1.5 truncate text-[#111315] font-semibold">
-              <Trophy className="w-3.5 h-3.5 text-[#B06000] shrink-0" />
-              <span className="truncate">{event.prizePool}</span>
+          {event.registrationFee && (
+            <div className="flex items-center gap-1.5 truncate text-[#5F6368]">
+              <Ticket className="w-3.5 h-3.5 text-[#7627BB] shrink-0" />
+              <span className="truncate">Registration: {event.registrationFee}</span>
             </div>
           )}
           {typeof event.participantsCount === 'number' && event.participantsCount > 0 && (
@@ -130,31 +163,55 @@ export const EventCard: React.FC<EventCardProps> = ({
       {/* Footer Actions */}
       <div className="pt-3 border-t border-[#F1F3F4] flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <div className="relative flex items-center">
-            <Bookmark
-              className={`w-3.5 h-3.5 mr-1 ${
-                trackerStatus ? 'text-[#1A73E8] fill-[#1A73E8]' : 'text-[#80868B]'
-              }`}
-            />
-            <select
-              aria-label={`Track ${event.title}`}
-              value={trackerStatus || ''}
-              onChange={(e) =>
-                onSetTracker(
-                  event.id,
-                  (e.target.value || null) as TrackerStatus | null
-                )
+          {event.prizePool ? (
+            <div className="inline-flex items-center gap-1 text-xs font-display font-bold text-[#111315] mr-1">
+              <Trophy className="w-3.5 h-3.5 text-[#B06000] shrink-0" />
+              <span className="truncate max-w-[100px]">{event.prizePool}</span>
+            </div>
+          ) : (
+            <div className="relative flex items-center">
+              <Bookmark
+                className={`w-3.5 h-3.5 mr-1 ${
+                  trackerStatus ? 'text-[#1A73E8] fill-[#1A73E8]' : 'text-[#80868B]'
+                }`}
+              />
+              <select
+                aria-label={`Track ${event.title}`}
+                value={trackerStatus || ''}
+                onChange={(e) =>
+                  onSetTracker(
+                    event.id,
+                    (e.target.value || null) as TrackerStatus | null
+                  )
+                }
+                className="bg-[#F8F9FA] hover:bg-[#F1F3F4] border border-[#E3E5E8] rounded-full px-2 py-1 text-[11px] font-medium text-[#111315] focus:outline-none focus:border-[#1A73E8] cursor-pointer"
+              >
+                <option value="">+ Track</option>
+                {TRACKER_STATUSES.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {event.prizePool && (
+            <button
+              type="button"
+              title={trackerStatus ? `Tracked: ${trackerStatus}` : 'Save to Wishlist'}
+              onClick={() =>
+                onSetTracker(event.id, trackerStatus ? null : 'Interested')
               }
-              className="bg-[#F8F9FA] hover:bg-[#F1F3F4] border border-[#E3E5E8] rounded-full px-2.5 py-1 text-[11px] font-medium text-[#111315] focus:outline-none focus:border-[#1A73E8] cursor-pointer"
+              className="p-1.5 rounded-full bg-[#F8F9FA] hover:bg-[#F1F3F4] border border-[#E3E5E8] cursor-pointer"
             >
-              <option value="">+ Track</option>
-              {TRACKER_STATUSES.map((st) => (
-                <option key={st} value={st}>
-                  {st}
-                </option>
-              ))}
-            </select>
-          </div>
+              <Bookmark
+                className={`w-3.5 h-3.5 ${
+                  trackerStatus ? 'text-[#1A73E8] fill-[#1A73E8]' : 'text-[#5F6368]'
+                }`}
+              />
+            </button>
+          )}
 
           <button
             type="button"
@@ -183,7 +240,7 @@ export const EventCard: React.FC<EventCardProps> = ({
           rel="noreferrer"
           className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#111315] hover:bg-[#1A73E8] text-white text-xs font-semibold transition-colors"
         >
-          <span>Open</span>
+          <span>Apply</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
         </a>
       </div>

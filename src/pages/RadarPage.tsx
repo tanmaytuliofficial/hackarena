@@ -36,10 +36,8 @@ import type {
 } from '@/types/radar';
 import { EventCard } from '@/components/EventCard';
 import { AddEventModal } from '@/components/AddEventModal';
-import { GoogleAdSlot } from '@/components/GoogleAdSlot';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
 import { Footer } from '@/components/Footer';
-import { BANNER_ADS, NATIVE_FEED_ADS } from '@/data/ads';
 
 type TabFilter = 'All' | EventCategory | 'Tracked';
 type SortOption = 'urgency' | 'title' | 'participants';
@@ -601,9 +599,6 @@ export const RadarPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Sponsored Partner / Google AdSense Banner */}
-        <GoogleAdSlot variant="banner" fallbackAd={BANNER_ADS[0]} />
-
         {/* Error Banner */}
         {error && (
           <div className="rounded-2xl border border-[#F28B82] bg-[#FCE8E6] px-4 py-3 text-xs text-[#C5221F] flex items-center justify-between">
@@ -648,21 +643,15 @@ export const RadarPage: React.FC = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredEvents.map((ev, index) => {
-              const showNativeAd = (index + 1) % 6 === 0;
-              const ad = NATIVE_FEED_ADS[Math.floor(index / 6) % NATIVE_FEED_ADS.length];
-              return (
-                <React.Fragment key={ev.id}>
-                  <EventCard
-                    event={ev}
-                    trackerStatus={tracker[ev.id]?.status}
-                    onSetTracker={handleSetTracker}
-                    onDeleteCustom={ev.isCustom ? handleDeleteCustom : undefined}
-                  />
-                  {showNativeAd && <GoogleAdSlot variant="infeed" fallbackAd={ad} />}
-                </React.Fragment>
-              );
-            })}
+            {filteredEvents.map((ev) => (
+              <EventCard
+                key={ev.id}
+                event={ev}
+                trackerStatus={tracker[ev.id]?.status}
+                onSetTracker={handleSetTracker}
+                onDeleteCustom={ev.isCustom ? handleDeleteCustom : undefined}
+              />
+            ))}
           </div>
         )}
       </main>

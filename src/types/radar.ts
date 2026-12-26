@@ -23,6 +23,7 @@ export interface RadarEvent {
   platform: EventPlatform;
   category: EventCategory;
   themes: string[];
+  eligibility?: string[];
   mode: EventMode;
   location: string;
   indiaFirst: boolean;
@@ -31,6 +32,9 @@ export interface RadarEvent {
   endDate: string | null;
   deadlineLabel: string;
   prizePool: string | null;
+  registrationFee?: string | null;
+  cashVerified?: boolean;
+  deadlineVerified?: boolean;
   participantsCount: number | null;
   url: string;
   thumbnailUrl?: string | null;
