@@ -6,7 +6,6 @@ import {
   Bookmark,
   Calendar,
   Compass,
-  Download,
   Filter,
   LogIn,
   LogOut,
@@ -14,13 +13,11 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
-  Plus,
   RefreshCw,
   Search,
   Sun,
   Terminal,
   Trophy,
-  Upload,
   Volume2,
   VolumeX,
   X,
@@ -28,7 +25,6 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import {
-  downloadEventsCsv,
   fetchRadarFeed,
   loadCustomEvents,
   loadTrackerMap,
@@ -496,48 +492,6 @@ export const RadarPage: React.FC = () => {
             );
           })}
         </div>
-
-        {/* Tools */}
-        <div className="space-y-1 pt-3 border-t border-slate-200/80 dark:border-white/10">
-          {!collapsed && (
-            <div className="px-3 pb-1 text-[10px] font-mono-tech font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">
-              Tools
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              setModalMode('add');
-              setMobileMenuOpen(false);
-            }}
-            title="New Hackathon"
-            className="w-full min-h-[42px] flex items-center gap-2.5 px-3.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer transition-colors"
-          >
-            <Plus className="w-4 h-4 shrink-0" />
-            {!collapsed && <span>New Hackathon</span>}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setModalMode('csv');
-              setMobileMenuOpen(false);
-            }}
-            title="Upload CSV"
-            className="w-full min-h-[42px] flex items-center gap-2.5 px-3.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer transition-colors"
-          >
-            <Upload className="w-4 h-4 shrink-0" />
-            {!collapsed && <span>Upload CSV</span>}
-          </button>
-          <button
-            type="button"
-            onClick={() => downloadEventsCsv(filteredEvents, tracker)}
-            title="Export CSV"
-            className="w-full min-h-[42px] flex items-center gap-2.5 px-3.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer transition-colors"
-          >
-            <Download className="w-4 h-4 shrink-0" />
-            {!collapsed && <span>Export CSV</span>}
-          </button>
-        </div>
       </div>
 
       {/* Bottom Controls */}
@@ -739,65 +693,73 @@ export const RadarPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* One slim row of 3 category cards (name + count, no coloured top stripes) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {CHOOSE_CARDS.slice(0, 3).map((card) => {
+              {/* 3 Expanded Visual Category Cards with 3D hardware renders */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {[
+                  {
+                    card: CHOOSE_CARDS[0],
+                    img: '/props/keyboard.png',
+                    imgAlt: '3D mechanical keyboard',
+                    imgClass: 'w-48 sm:w-52 -rotate-3 group-hover:-rotate-6 group-hover:-translate-y-2',
+                    glowClass: 'bg-indigo-500/12 dark:bg-indigo-500/20',
+                  },
+                  {
+                    card: CHOOSE_CARDS[1],
+                    img: '/props/microchip.png',
+                    imgAlt: '3D AI microchip processor',
+                    imgClass: 'w-40 sm:w-44 rotate-2 group-hover:rotate-6 group-hover:-translate-y-2',
+                    glowClass: 'bg-cyan-500/12 dark:bg-cyan-400/15',
+                  },
+                  {
+                    card: CHOOSE_CARDS[2],
+                    img: '/props/raspberry-pi.png',
+                    imgAlt: '3D Raspberry Pi board',
+                    imgClass: 'w-48 sm:w-52 -rotate-2 group-hover:rotate-2 group-hover:-translate-y-2',
+                    glowClass: 'bg-emerald-500/12 dark:bg-emerald-400/15',
+                  },
+                ].map(({ card, img, imgAlt, imgClass, glowClass }) => {
                   const Icon = card.icon;
                   return (
                     <button
                       key={card.id}
                       type="button"
                       onClick={() => navigate(`/dashboard/${card.slug}`)}
-                      className="group rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] hover:border-slate-300 dark:hover:border-white/25 px-4 py-3.5 flex items-center justify-between gap-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35]"
+                      className="group text-left rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] shadow-sm hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/40 hover:border-slate-300 dark:hover:border-white/25 overflow-hidden flex flex-col justify-between transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35]"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/[0.07] border border-slate-200/70 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0">
-                          <Icon className="w-4 h-4" />
-                        </span>
-                        <span className="font-bricolage text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
-                          {card.label}
+                      {/* Visual 3D Stage */}
+                      <div className="relative h-48 sm:h-52 w-full bg-slate-50/90 dark:bg-[#0B0F1E] border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-center overflow-hidden p-4">
+                        <div className={`pointer-events-none w-36 h-36 rounded-full blur-2xl absolute ${glowClass}`} />
+                        <img
+                          src={img}
+                          alt={imgAlt}
+                          loading="eager"
+                          className={`relative z-10 h-auto object-contain drop-shadow-[0_18px_24px_rgba(15,23,42,0.22)] transition-transform duration-300 ease-out motion-reduce:transform-none ${imgClass}`}
+                        />
+                        <span className="absolute top-3.5 right-3.5 z-20 inline-flex items-center rounded-full bg-white/90 dark:bg-[#11162B]/90 backdrop-blur-sm border border-slate-200/80 dark:border-white/10 px-2.5 py-1 text-xs font-mono-tech font-bold text-slate-900 dark:text-white shadow-xs">
+                          {loading ? '--' : `${counts[card.id]} live`}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="font-bricolage text-xl font-bold text-slate-900 dark:text-white">
-                          {loading ? '--' : counts[card.id]}
-                        </span>
-                        <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF6B35] transition-colors" />
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
 
-              {/* 2 Secondary Slim Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {CHOOSE_CARDS.slice(3).map((card) => {
-                  const Icon = card.icon;
-                  return (
-                    <button
-                      key={card.id}
-                      type="button"
-                      onClick={() => navigate(`/dashboard/${card.slug}`)}
-                      className="group rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#11162B] hover:border-slate-300 dark:hover:border-white/25 px-4 py-3.5 flex items-center justify-between gap-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35]"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/[0.07] border border-slate-200/70 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
-                          <Icon className="w-4 h-4" />
-                        </span>
-                        <div className="text-left min-w-0">
-                          <div className="font-bricolage text-sm font-bold text-slate-900 dark:text-white truncate">
-                            {card.label}
+                      {/* Card Body */}
+                      <div className="p-5 sm:p-6 space-y-3 flex-1 flex flex-col justify-between">
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/[0.07] border border-slate-200/70 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0">
+                              <Icon className="w-4 h-4" />
+                            </span>
+                            <h2 className="font-bricolage text-xl font-bold text-slate-900 dark:text-white">
+                              {card.label}
+                            </h2>
                           </div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                            {card.subtitle}
-                          </div>
+                          <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                            {card.description}
+                          </p>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="font-bricolage text-xl font-bold text-slate-900 dark:text-white">
-                          {loading ? '--' : counts[card.id]}
-                        </span>
-                        <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#FF6B35] transition-colors" />
+
+                        <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-white group-hover:text-[#FF6B35] transition-colors">
+                          <span>Explore {card.label}</span>
+                          <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                        </div>
                       </div>
                     </button>
                   );
