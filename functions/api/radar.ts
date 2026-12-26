@@ -10,6 +10,8 @@ interface PagesEnv {
 }
 
 const KV_KEY = 'hackradar_feed_v2';
+const FORCE_REFRESH_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes
+let lastEdgeRefreshMs = 0;
 
 async function loadSnapshot(request: Request, env: PagesEnv): Promise<RadarFeedResponse | null> {
   if (env.RADAR_KV) {
@@ -45,13 +47,17 @@ export async function onRequestGet(context: { request: Request; env: PagesEnv })
 
   let data: RadarFeedResponse;
 
-  // Serve pre-synced snapshot instantly when fresh (contains full Unstop + paginated sources)
-  if (!forceRefresh && snapshot && snapshot.events.length > 0 && snapshotAgeMs < 2 * RADAR_TTL_SECONDS * 1000) {
+  // Serve pre-synced snapshot instantly when fresh (or during forced refresh cooldown)
+  const allowLiveRefresh =
+    forceRefresh && Date.now() - lastEdgeRefreshMs >= FORCE_REFRESH_COOLDOWN_MS;
+
+  if (!allowLiveRefresh && snapshot && snapshot.events.length > 0 && (forceRefresh || snapshotAgeMs < 2 * RADAR_TTL_SECONDS * 1000)) {
     data = {
       ...snapshot,
       cached: true,
     };
   } else {
+    lastEdgeRefreshMs = Date.now();
     // Refresh live from edge while keeping snapshot as per-source fallback (e.g., if Unstop returns 403 on CF edge)
     data = await getAggregatedRadarFeed(forceRefresh, snapshot);
 

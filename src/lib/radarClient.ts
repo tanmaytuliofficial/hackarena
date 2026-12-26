@@ -10,6 +10,22 @@ import type {
 const CUSTOM_EVENTS_KEY = 'hackradar_custom_events_v1';
 const TRACKER_KEY = 'hackradar_tracker_v1';
 
+/** Allow only safe http(s) URLs; blocks javascript:, data:, vbscript:, etc. */
+export function sanitizeHttpUrl(raw: string | null | undefined, fallback = '#'): string {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  if (!trimmed) return fallback;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export async function fetchRadarFeed(forceRefresh = false): Promise<RadarFeedResponse> {
   const endpoint = forceRefresh
     ? `/api/radar?refresh=1&t=${Date.now()}`

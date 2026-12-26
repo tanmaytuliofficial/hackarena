@@ -12,7 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { RadarEvent, TrackerStatus } from '@/types/radar';
-import { TRACKER_STATUSES, downloadEventIcs } from '@/lib/radarClient';
+import { TRACKER_STATUSES, downloadEventIcs, sanitizeHttpUrl } from '@/lib/radarClient';
 
 interface EventCardProps {
   event: RadarEvent;
@@ -337,7 +337,7 @@ export const EventCard: React.FC<EventCardProps> = ({
         </div>
 
         <a
-          href={event.url}
+          href={sanitizeHttpUrl(event.url)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-slate-900 dark:bg-white px-3.5 text-xs font-semibold text-white dark:text-black hover:bg-blue-600 dark:hover:bg-blue-500 dark:hover:text-white transition-colors"

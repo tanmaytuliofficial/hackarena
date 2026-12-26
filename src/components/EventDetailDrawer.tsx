@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import type { RadarEvent, TrackerStatus } from '@/types/radar';
-import { TRACKER_STATUSES, downloadEventIcs } from '@/lib/radarClient';
+import { TRACKER_STATUSES, downloadEventIcs, sanitizeHttpUrl } from '@/lib/radarClient';
 import { parseDaysLeft } from '@/components/EventCard';
 
 interface EventDetailDrawerProps {
@@ -367,7 +367,7 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
           </div>
 
           <a
-            href={event.url}
+            href={sanitizeHttpUrl(event.url)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-white px-5 text-xs font-semibold text-white dark:text-black hover:bg-blue-600 dark:hover:bg-blue-500 dark:hover:text-white transition-colors"

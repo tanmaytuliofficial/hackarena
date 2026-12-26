@@ -2,6 +2,8 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 
+const SSO_STATE_KEY = 'hackradar_sso_state';
+
 interface AuthContextValue {
   user: User | null;
   session: Session | null;
@@ -17,6 +19,12 @@ const AuthContext = createContext<AuthContextValue>({
   signInWithHackLab: () => {},
   signOut: async () => {},
 });
+
+function generateNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -49,13 +57,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const authBase =
       (import.meta.env.VITE_HACKLAB_AUTH_URL as string | undefined) ||
       'https://hacklab.scalyth.tech';
+    const nonce = generateNonce();
+    try {
+      sessionStorage.setItem(SSO_STATE_KEY, nonce);
+    } catch {
+      // ignore storage errors
+    }
     const callbackUrl = `${window.location.origin}/auth/callback`;
     window.location.href = `${authBase.replace(/\/$/, '')}/sso?redirect=${encodeURIComponent(
       callbackUrl
-    )}&app=HACKRADAR`;
+    )}&app=HACKRADAR&state=${encodeURIComponent(nonce)}`;
   };
 
   const signOut = async () => {
+    try {
+      sessionStorage.removeItem(SSO_STATE_KEY);
+      sessionStorage.removeItem('hackradar_pending_ad_listing');
+    } catch {
+      // ignore
+    }
     await supabase.auth.signOut();
     setUser(null);
     setSession(null);

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { ExternalLink, Trash2, Trophy, X } from 'lucide-react';
 import type { RadarEvent } from '@/types/radar';
+import { sanitizeHttpUrl } from '@/lib/radarClient';
 import { parseDaysLeft } from '@/components/EventCard';
 
 interface CompareDrawerModalProps {
@@ -179,7 +180,7 @@ export const CompareDrawerModal: React.FC<CompareDrawerModalProps> = ({
                 </p>
               </div>
               <a
-                href={analysis.winner.event.url}
+                href={sanitizeHttpUrl(analysis.winner.event.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-white text-black hover:bg-blue-500 hover:text-white px-5 py-2.5 text-xs font-semibold transition-colors"
@@ -318,7 +319,7 @@ export const CompareDrawerModal: React.FC<CompareDrawerModalProps> = ({
                   {events.map((ev) => (
                     <td key={ev.id} className="p-4">
                       <a
-                        href={ev.url}
+                        href={sanitizeHttpUrl(ev.url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 rounded-xl bg-slate-900 dark:bg-white px-3.5 py-2 text-[11px] font-semibold text-white dark:text-black hover:bg-blue-600 dark:hover:bg-blue-500 dark:hover:text-white transition-colors"

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, CheckCircle2, Copy, ExternalLink, Send } from 'lucide-react';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
 import { useTheme } from '@/contexts/ThemeContext';
-import { loadCustomEvents, saveCustomEvents } from '@/lib/radarClient';
+import { loadCustomEvents, sanitizeHttpUrl, saveCustomEvents } from '@/lib/radarClient';
 import type { EventCategory, EventMode, RadarEvent } from '@/types/radar';
 
 type ListingPlanId = 'free' | 'featured' | 'spotlight';
@@ -91,6 +91,11 @@ export const SubmitEventPage: React.FC = () => {
     e.preventDefault();
     if (!title.trim() || !organizer.trim() || !url.trim()) return;
 
+    const safeUrl = sanitizeHttpUrl(url, '');
+    if (!safeUrl) return;
+    const safeThumb = thumbnailUrl.trim() ? sanitizeHttpUrl(thumbnailUrl, '') || null : null;
+    const safeBanner = bannerUrl.trim() ? sanitizeHttpUrl(bannerUrl, '') || null : null;
+
     const cleanPrize = prizePool.trim();
     const numericMatch = cleanPrize.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
     const prizeAmount = numericMatch ? Number.parseFloat(numericMatch[1]) : null;
@@ -130,9 +135,9 @@ export const SubmitEventPage: React.FC = () => {
       registrationFee: registrationFee.trim() || 'Not listed',
       teamSize: teamSize.trim() || 'Not listed',
       participantsCount: null,
-      url: url.trim(),
-      thumbnailUrl: thumbnailUrl.trim() || null,
-      bannerUrl: bannerUrl.trim() || null,
+      url: safeUrl,
+      thumbnailUrl: safeThumb,
+      bannerUrl: safeBanner,
       description:
         description.trim() ||
         `Submitted by ${organizer.trim()}${contact.trim() ? ` (${contact.trim()})` : ''}.`,
