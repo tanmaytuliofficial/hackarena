@@ -18,9 +18,9 @@ const FALLING_PROPS: PropConfig[] = [
   {
     id: 'mouse',
     alt: 'Wireless gaming mouse',
-    src: '/props/mouse.jpg',
-    sideClass: 'left-[-12px] sm:left-[1%] lg:left-[2%]',
-    sizeClass: 'w-28 h-28 sm:w-40 sm:h-40 lg:w-52 lg:h-52',
+    src: '/props/mouse.png',
+    sideClass: 'left-[-8px] sm:left-[1%] lg:left-[2.5%]',
+    sizeClass: 'w-28 sm:w-40 lg:w-52',
     duration: '13s',
     delay: '-1.5s',
     startRotate: -14,
@@ -30,9 +30,9 @@ const FALLING_PROPS: PropConfig[] = [
   {
     id: 'esp32',
     alt: 'ESP32 microcontroller board',
-    src: '/props/esp32.jpg',
-    sideClass: 'left-[2%] sm:left-[6%] lg:left-[10%]',
-    sizeClass: 'hidden sm:block sm:w-36 sm:h-36 lg:w-48 lg:h-48',
+    src: '/props/esp32.png',
+    sideClass: 'left-[2%] sm:left-[6%] lg:left-[9%]',
+    sizeClass: 'hidden sm:block sm:w-36 lg:w-48',
     duration: '15.5s',
     delay: '-7.5s',
     startRotate: 12,
@@ -42,9 +42,9 @@ const FALLING_PROPS: PropConfig[] = [
   {
     id: 'arduino',
     alt: 'Arduino Uno board',
-    src: '/props/arduino.jpg',
-    sideClass: 'left-[-8px] lg:left-[1%]',
-    sizeClass: 'hidden md:block md:w-44 md:h-44 lg:w-56 lg:h-56',
+    src: '/props/arduino.png',
+    sideClass: 'left-[-6px] lg:left-[1.5%]',
+    sizeClass: 'hidden md:block md:w-44 lg:w-56',
     duration: '17s',
     delay: '-12s',
     startRotate: -10,
@@ -55,9 +55,9 @@ const FALLING_PROPS: PropConfig[] = [
   {
     id: 'keyboard',
     alt: 'Custom mechanical keyboard',
-    src: '/props/keyboard.jpg',
-    sideClass: 'right-[-18px] sm:right-[0%] lg:right-[1%]',
-    sizeClass: 'w-32 h-32 sm:w-44 sm:h-44 lg:w-60 lg:h-60',
+    src: '/props/keyboard.png',
+    sideClass: 'right-[-12px] sm:right-[0.5%] lg:right-[1.5%]',
+    sizeClass: 'w-32 sm:w-48 lg:w-64',
     duration: '14s',
     delay: '-3s',
     startRotate: 14,
@@ -67,9 +67,9 @@ const FALLING_PROPS: PropConfig[] = [
   {
     id: 'raspberry-pi',
     alt: 'Raspberry Pi board',
-    src: '/props/raspberry-pi.jpg',
-    sideClass: 'right-[1%] sm:right-[5%] lg:right-[9%]',
-    sizeClass: 'hidden sm:block sm:w-40 sm:h-40 lg:w-52 lg:h-52',
+    src: '/props/raspberry-pi.png',
+    sideClass: 'right-[1%] sm:right-[5%] lg:right-[8.5%]',
+    sizeClass: 'hidden sm:block sm:w-40 lg:w-52',
     duration: '16s',
     delay: '-9s',
     startRotate: -12,
@@ -79,9 +79,9 @@ const FALLING_PROPS: PropConfig[] = [
   {
     id: 'microchip',
     alt: 'AI microchip processor',
-    src: '/props/microchip.jpg',
-    sideClass: 'right-[-6px] lg:right-[2%]',
-    sizeClass: 'hidden md:block md:w-36 md:h-36 lg:w-48 lg:h-48',
+    src: '/props/microchip.png',
+    sideClass: 'right-[-4px] lg:right-[2%]',
+    sizeClass: 'hidden md:block md:w-36 lg:w-48',
     duration: '12.5s',
     delay: '-11s',
     startRotate: 18,
@@ -150,7 +150,7 @@ export const FallingHardwareProps: React.FC = () => {
             alt={prop.alt}
             loading="eager"
             decoding="async"
-            className="w-full h-full object-contain mix-blend-multiply drop-shadow-[0_18px_28px_rgba(15,23,42,0.14)]"
+            className="w-full h-auto block drop-shadow-[0_18px_24px_rgba(15,23,42,0.18)]"
           />
         </div>
       ))}
