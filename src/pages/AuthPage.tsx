@@ -57,6 +57,7 @@ export function AuthPage() {
           password,
           options: {
             data: { name: name.trim() },
+            emailRedirectTo: `${window.location.origin}/dashboard`,
           },
         });
         if (signUpErr) throw signUpErr;
