@@ -77,5 +77,7 @@ export interface TrackedEventEntry {
   eventId: string;
   status: TrackerStatus;
   notes?: string;
+  repoUrl?: string;
+  deckUrl?: string;
   updatedAt: string;
 }

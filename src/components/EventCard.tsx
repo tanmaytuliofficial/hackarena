@@ -13,6 +13,9 @@ import {
 } from 'lucide-react';
 import type { RadarEvent, TrackerStatus } from '@/types/radar';
 import { TRACKER_STATUSES, downloadEventIcs, sanitizeHttpUrl } from '@/lib/radarClient';
+import { isHiddenGem, parseDaysLeft } from '@/lib/eventSignals';
+
+export { parseDaysLeft };
 
 interface EventCardProps {
   event: RadarEvent;
@@ -28,42 +31,6 @@ interface DeadlineDisplay {
   badgeText: string;
   subText: string;
   tone: 'urgent' | 'soon' | 'normal' | 'muted';
-}
-
-export function parseDaysLeft(endDate: string | null, deadlineLabel: string): number | null {
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-
-  if (endDate) {
-    const ms = new Date(endDate).getTime();
-    if (!Number.isNaN(ms)) {
-      return Math.ceil((ms - startOfToday) / 86400000);
-    }
-  }
-
-  const label = (deadlineLabel || '').trim();
-  if (!label) return null;
-
-  const lower = label.toLowerCase();
-  if (lower.includes('today')) return 0;
-  if (lower.includes('expired') || lower.includes('ended') || lower.includes('closed')) return -1;
-
-  const daysMatch = lower.match(/(\d+)\s*day/);
-  if (daysMatch) return Number.parseInt(daysMatch[1], 10);
-
-  const hoursMatch = lower.match(/(\d+)\s*hour/);
-  if (hoursMatch) return 0;
-
-  const monthMatch = lower.match(/(\d+)\s*month/);
-  if (monthMatch) return Number.parseInt(monthMatch[1], 10) * 30;
-  if (lower.includes('about 1 month')) return 30;
-
-  const parsedMs = Date.parse(label);
-  if (!Number.isNaN(parsedMs)) {
-    return Math.ceil((parsedMs - startOfToday) / 86400000);
-  }
-
-  return null;
 }
 
 function getDeadlineDisplay(event: RadarEvent): DeadlineDisplay {
@@ -172,6 +139,14 @@ export const EventCard: React.FC<EventCardProps> = ({
             {event.indiaFirst && (
               <span className="inline-flex items-center rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200/70 dark:border-blue-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:text-blue-400">
                 India
+              </span>
+            )}
+            {isHiddenGem(event) && (
+              <span
+                title="Real cash prize with fewer than 500 builders"
+                className="inline-flex items-center rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/70 dark:border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300"
+              >
+                Low Comp
               </span>
             )}
           </div>

@@ -2,11 +2,14 @@ import React from 'react';
 import {
   ArrowUpDown,
   Flame,
+  Gem,
   Globe2,
   MapPin,
+  Pin,
   Radio,
   RotateCcw,
   Tag,
+  Ticket,
   Trophy,
   Wifi,
 } from 'lucide-react';
@@ -34,7 +37,13 @@ interface RadarControlDockProps {
   onToggleIndia: () => void;
   cashOnly: boolean;
   onToggleCash: () => void;
+  freeOnly: boolean;
+  onToggleFree: () => void;
+  lowCompOnly: boolean;
+  onToggleLowComp: () => void;
   cityFilter: string;
+  pinnedCity: string | null;
+  onPinCity: (city: string | null) => void;
   onCityChange: (city: string) => void;
   modeFilter: 'All' | EventMode;
   onModeChange: (m: 'All' | EventMode) => void;
@@ -123,7 +132,13 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
   onToggleIndia,
   cashOnly,
   onToggleCash,
+  freeOnly,
+  onToggleFree,
+  lowCompOnly,
+  onToggleLowComp,
   cityFilter,
+  pinnedCity,
+  onPinCity,
   onCityChange,
   modeFilter,
   onModeChange,
@@ -143,6 +158,8 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
     (platform !== 'All' ? 1 : 0) +
     (indiaOnly ? 1 : 0) +
     (cashOnly ? 1 : 0) +
+    (freeOnly ? 1 : 0) +
+    (lowCompOnly ? 1 : 0) +
     (cityFilter !== 'All' ? 1 : 0) +
     (modeFilter !== 'All' ? 1 : 0) +
     (statusFilter !== 'All' ? 1 : 0) +
@@ -247,21 +264,42 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
         </span>
         {NEAR_ME_CITIES.map((c) => {
           const active = cityFilter === c;
+          const isPinned = pinnedCity === c && c !== 'All';
           return (
             <button
               key={c}
               type="button"
               onClick={() => onCityChange(active && c !== 'All' ? 'All' : c)}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+              className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                 active
                   ? 'bg-slate-900 dark:bg-white text-white dark:text-black'
                   : 'text-slate-600 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-white/[0.07] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              {c === 'All' ? 'All Cities' : c}
+              {isPinned && <Pin className="w-2.5 h-2.5 text-blue-500" />}
+              <span>{c === 'All' ? 'All Cities' : c}</span>
             </button>
           );
         })}
+        {cityFilter !== 'All' && (
+          <button
+            type="button"
+            onClick={() => onPinCity(pinnedCity === cityFilter ? null : cityFilter)}
+            title={
+              pinnedCity === cityFilter
+                ? `Unpin ${cityFilter} as default city`
+                : `Remember ${cityFilter} as my default city`
+            }
+            className={`shrink-0 ml-1 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold transition-colors cursor-pointer ${
+              pinnedCity === cityFilter
+                ? 'border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                : 'border-slate-200 dark:border-white/15 text-slate-500 dark:text-neutral-400 hover:border-blue-500 hover:text-blue-500'
+            }`}
+          >
+            <Pin className="w-2.5 h-2.5" />
+            <span>{pinnedCity === cityFilter ? 'Pinned' : 'Pin'}</span>
+          </button>
+        )}
       </div>
 
       {/* Bottom Band: Unified Control Deck */}
@@ -318,6 +356,33 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
           >
             <Trophy className="w-3 h-3" />
             <span>Cash Only</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleFree}
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+              freeOnly
+                ? 'bg-sky-600 border-sky-600 text-white shadow-xs shadow-sky-500/25'
+                : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-sky-400/60'
+            }`}
+          >
+            <Ticket className="w-3 h-3" />
+            <span>Free Entry</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleLowComp}
+            title="Real cash prize with fewer than 500 builders"
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+              lowCompOnly
+                ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs shadow-emerald-500/25'
+                : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-emerald-400/60'
+            }`}
+          >
+            <Gem className="w-3 h-3" />
+            <span>Low Comp</span>
           </button>
 
           <button

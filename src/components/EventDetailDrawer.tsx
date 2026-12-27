@@ -2,44 +2,65 @@ import React, { useEffect, useState } from 'react';
 import {
   Bell,
   CalendarPlus,
+  Check,
   ExternalLink,
+  Gem,
   GitCompare,
   Globe,
   MapPin,
+  Share2,
   Trophy,
   Users,
   X,
 } from 'lucide-react';
-import type { RadarEvent, TrackerStatus } from '@/types/radar';
+import type { RadarEvent, TrackedEventEntry, TrackerStatus } from '@/types/radar';
 import { TRACKER_STATUSES, downloadEventIcs, sanitizeHttpUrl } from '@/lib/radarClient';
-import { parseDaysLeft } from '@/components/EventCard';
+import { getPrizePerBuilder, isHiddenGem, parseDaysLeft } from '@/lib/eventSignals';
+import { shareOrDownloadEventCard } from '@/lib/shareCard';
 
 interface EventDetailDrawerProps {
   event: RadarEvent | null;
-  trackerStatus?: TrackerStatus;
+  trackerEntry?: TrackedEventEntry;
   isCompared: boolean;
   onClose: () => void;
   onSetTracker: (eventId: string, status: TrackerStatus | null) => void;
+  onUpdateTrackerMeta: (
+    eventId: string,
+    patch: Partial<Pick<TrackedEventEntry, 'notes' | 'repoUrl' | 'deckUrl'>>
+  ) => void;
   onToggleCompare: (eventId: string) => void;
   onOpenAlerts: (event: RadarEvent) => void;
 }
 
 export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
   event,
-  trackerStatus,
+  trackerEntry,
   isCompared,
   onClose,
   onSetTracker,
+  onUpdateTrackerMeta,
   onToggleCompare,
   onOpenAlerts,
 }) => {
   const [imgError, setImgError] = useState(false);
   const [bannerError, setBannerError] = useState(false);
+  const [shareState, setShareState] = useState<'idle' | 'busy' | 'done'>('idle');
+  const [notesDraft, setNotesDraft] = useState('');
+  const [repoDraft, setRepoDraft] = useState('');
+  const [deckDraft, setDeckDraft] = useState('');
+  const [workspaceSaved, setWorkspaceSaved] = useState(false);
+
+  const trackerStatus = trackerEntry?.status;
 
   useEffect(() => {
     setImgError(false);
     setBannerError(false);
-  }, [event?.id]);
+    setShareState('idle');
+    setNotesDraft(trackerEntry?.notes || '');
+    setRepoDraft(trackerEntry?.repoUrl || '');
+    setDeckDraft(trackerEntry?.deckUrl || '');
+    setWorkspaceSaved(false);
+  }, [event?.id, trackerEntry?.notes, trackerEntry?.repoUrl, trackerEntry?.deckUrl]);
 
   useEffect(() => {
     if (!event) return;
@@ -68,6 +89,26 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() || '')
     .join('');
+
+  const prizePerBuilder = getPrizePerBuilder(event);
+  const hiddenGem = isHiddenGem(event);
+
+  const handleShareCard = async () => {
+    setShareState('busy');
+    const result = await shareOrDownloadEventCard(event);
+    setShareState(result === 'failed' ? 'idle' : 'done');
+    if (result !== 'failed') setTimeout(() => setShareState('idle'), 2000);
+  };
+
+  const handleSaveWorkspace = () => {
+    onUpdateTrackerMeta(event.id, {
+      notes: notesDraft.trim() || undefined,
+      repoUrl: repoDraft.trim() ? sanitizeHttpUrl(repoDraft, '') || undefined : undefined,
+      deckUrl: deckDraft.trim() ? sanitizeHttpUrl(deckDraft, '') || undefined : undefined,
+    });
+    setWorkspaceSaved(true);
+    setTimeout(() => setWorkspaceSaved(false), 1800);
+  };
 
   return (
     <div
@@ -314,6 +355,63 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
               {event.description || 'Not listed'}
             </p>
           </div>
+
+          {/* Low Competition / Prize-per-builder signal */}
+          {prizePerBuilder !== null && hiddenGem && (
+            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 flex items-start gap-2.5">
+              <Gem className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+              <div className="text-xs text-emerald-900 dark:text-emerald-200 leading-relaxed">
+                <strong className="font-semibold">Low Competition Pick:</strong> Real prize pool with only{' '}
+                <strong>{event.participantsCount?.toLocaleString()}</strong> builders so far (~₹
+                {prizePerBuilder.toLocaleString('en-IN')} prize pool per builder).
+              </div>
+            </div>
+          )}
+
+          {/* Personal Workspace (when tracked) */}
+          {trackerStatus && (
+            <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#111111] p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-mono-tech uppercase tracking-widest text-blue-600 dark:text-blue-400 font-bold">
+                  My Notes &amp; Submission Links
+                </span>
+                <span className="text-[10px] font-semibold text-slate-400">
+                  Saved on this device
+                </span>
+              </div>
+              <textarea
+                rows={2}
+                value={notesDraft}
+                onChange={(e) => setNotesDraft(e.target.value)}
+                placeholder="Idea notes, team tasks, or submission checklist..."
+                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0A0A0A] px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="url"
+                  value={repoDraft}
+                  onChange={(e) => setRepoDraft(e.target.value)}
+                  placeholder="GitHub link (https://...)"
+                  className="h-9 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0A0A0A] px-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <input
+                  type="url"
+                  value={deckDraft}
+                  onChange={(e) => setDeckDraft(e.target.value)}
+                  placeholder="Pitch deck link (https://...)"
+                  className="h-9 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0A0A0A] px-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleSaveWorkspace}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 text-xs font-semibold cursor-pointer transition-colors"
+              >
+                {workspaceSaved && <Check className="w-3.5 h-3.5" />}
+                <span>{workspaceSaved ? 'Saved' : 'Save notes'}</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Sticky Footer Actions */}
@@ -360,6 +458,21 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
               }`}
             >
               <GitCompare className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleShareCard}
+              disabled={shareState === 'busy'}
+              title="Share / download event card image"
+              aria-label={`Share ${event.title} card`}
+              className={`min-h-[42px] min-w-[42px] rounded-xl border flex items-center justify-center cursor-pointer transition-colors disabled:opacity-60 ${
+                shareState === 'done'
+                  ? 'border-emerald-500 bg-emerald-500 text-white'
+                  : 'border-slate-200 dark:border-white/15 bg-white dark:bg-[#111111] text-slate-700 dark:text-neutral-200 hover:border-blue-500'
+              }`}
+            >
+              {shareState === 'done' ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
             </button>
 
             <button

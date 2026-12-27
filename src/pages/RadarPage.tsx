@@ -45,6 +45,7 @@ import type {
   TrackerStatus,
 } from '@/types/radar';
 import { EventCard, parseDaysLeft } from '@/components/EventCard';
+import { isFreeEntry, isHiddenGem } from '@/lib/eventSignals';
 import { AddEventModal } from '@/components/AddEventModal';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
 import {
@@ -205,9 +206,26 @@ export const RadarPage: React.FC = () => {
   const [modeFilter, setModeFilter] = useState<'All' | EventMode>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | EventStatus>('All');
   const [themeFilter, setThemeFilter] = useState<string>('All');
+  const PINNED_CITY_KEY = 'hackradar_pinned_city_v1';
   const [indiaOnly, setIndiaOnly] = useState(false);
   const [cashOnly, setCashOnly] = useState(false);
-  const [cityFilter, setCityFilter] = useState<string>('All');
+  const [freeOnly, setFreeOnly] = useState(false);
+  const [lowCompOnly, setLowCompOnly] = useState(false);
+  const [pinnedCity, setPinnedCity] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(PINNED_CITY_KEY) || null;
+    } catch {
+      return null;
+    }
+  });
+  const [cityFilter, setCityFilter] = useState<string>(() => {
+    try {
+      return localStorage.getItem(PINNED_CITY_KEY) || 'All';
+    } catch {
+      return 'All';
+    }
+  });
+  const [trackerStage, setTrackerStage] = useState<'All' | TrackerStatus>('All');
   const [visibleCount, setVisibleCount] = useState(36);
   const [sortBy, setSortBy] = useState<SortOption>('urgency');
 
@@ -301,13 +319,19 @@ export const RadarPage: React.FC = () => {
   const filteredEvents = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
     const list = allEvents.filter((ev) => {
-      if (tab === 'Tracked' && !tracker[ev.id]) return false;
+      if (tab === 'Tracked') {
+        const entry = tracker[ev.id];
+        if (!entry) return false;
+        if (trackerStage !== 'All' && entry.status !== trackerStage) return false;
+      }
       if (tab !== 'All' && tab !== 'Tracked' && ev.category !== tab) return false;
       if (platform !== 'All' && ev.platform !== platform) return false;
       if (modeFilter !== 'All' && ev.mode !== modeFilter) return false;
       if (statusFilter !== 'All' && ev.status !== statusFilter) return false;
       if (indiaOnly && !ev.indiaFirst) return false;
       if (cashOnly && !(ev.prizePoolInr && ev.prizePoolInr > 0)) return false;
+      if (freeOnly && !isFreeEntry(ev)) return false;
+      if (lowCompOnly && !isHiddenGem(ev)) return false;
       if (cityFilter !== 'All') {
         const key = cityFilter.toLowerCase();
         const hay = `${ev.city || ''} ${ev.location || ''} ${ev.mode}`.toLowerCase();
@@ -379,6 +403,9 @@ export const RadarPage: React.FC = () => {
     statusFilter,
     indiaOnly,
     cashOnly,
+    freeOnly,
+    lowCompOnly,
+    trackerStage,
     cityFilter,
     themeFilter,
     debouncedSearch,
@@ -387,7 +414,7 @@ export const RadarPage: React.FC = () => {
 
   useEffect(() => {
     setVisibleCount(36);
-  }, [tab, platform, modeFilter, statusFilter, themeFilter, indiaOnly, cashOnly, cityFilter, search, sortBy]);
+  }, [tab, platform, modeFilter, statusFilter, themeFilter, indiaOnly, cashOnly, freeOnly, lowCompOnly, trackerStage, cityFilter, search, sortBy]);
 
   const compareEvents = useMemo(
     () => allEvents.filter((ev) => compareIds.includes(ev.id)),
@@ -413,7 +440,9 @@ export const RadarPage: React.FC = () => {
       if (!status) {
         delete next[eventId];
       } else {
+        const existing = next[eventId];
         next[eventId] = {
+          ...existing,
           eventId,
           status,
           updatedAt: new Date().toISOString(),
@@ -422,6 +451,36 @@ export const RadarPage: React.FC = () => {
       saveTrackerMap(next);
       return next;
     });
+  };
+
+  const handleUpdateTrackerMeta = (
+    eventId: string,
+    patch: Partial<Pick<TrackedEventEntry, 'notes' | 'repoUrl' | 'deckUrl'>>
+  ) => {
+    setTracker((prev) => {
+      const existing = prev[eventId];
+      if (!existing) return prev;
+      const next = {
+        ...prev,
+        [eventId]: {
+          ...existing,
+          ...patch,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+      saveTrackerMap(next);
+      return next;
+    });
+  };
+
+  const handlePinCity = (city: string | null) => {
+    setPinnedCity(city);
+    try {
+      if (city) localStorage.setItem(PINNED_CITY_KEY, city);
+      else localStorage.removeItem(PINNED_CITY_KEY);
+    } catch {
+      // ignore storage errors
+    }
   };
 
   const handleAddCustomEvents = (newOnes: RadarEvent[]) => {
@@ -463,7 +522,9 @@ export const RadarPage: React.FC = () => {
     themeFilter !== 'All' ||
     cityFilter !== 'All' ||
     indiaOnly ||
-    cashOnly;
+    cashOnly ||
+    freeOnly ||
+    lowCompOnly;
 
   const clearFilters = () => {
     setSearch('');
@@ -474,6 +535,9 @@ export const RadarPage: React.FC = () => {
     setCityFilter('All');
     setIndiaOnly(false);
     setCashOnly(false);
+    setFreeOnly(false);
+    setLowCompOnly(false);
+    setTrackerStage('All');
     setVisibleCount(36);
   };
 
@@ -1026,6 +1090,36 @@ export const RadarPage: React.FC = () => {
                 </div>
               </section>
 
+              {/* Tracker Pipeline Stage Filter Bar */}
+              {tab === 'Tracked' && (
+                <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#111111] p-3">
+                  {(['All', 'Interested', 'Registered', 'Building', 'Submitted'] as const).map(
+                    (stage) => {
+                      const stageCount =
+                        stage === 'All'
+                          ? trackedEvents.length
+                          : trackedEvents.filter((e) => tracker[e.id]?.status === stage).length;
+                      const active = trackerStage === stage;
+                      return (
+                        <button
+                          key={stage}
+                          type="button"
+                          onClick={() => setTrackerStage(stage)}
+                          className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-slate-900 text-white dark:bg-white dark:text-black'
+                              : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-neutral-300 hover:bg-slate-200 dark:hover:bg-white/10'
+                          }`}
+                        >
+                          <span>{stage}</span>
+                          <span className="font-mono-tech text-[10px] opacity-75">{stageCount}</span>
+                        </button>
+                      );
+                    }
+                  )}
+                </div>
+              )}
+
               {/* Unique Radar Control Dock (Live Source Meter + Segmented Filters) */}
               <RadarControlDock
                 sources={sources}
@@ -1035,7 +1129,13 @@ export const RadarPage: React.FC = () => {
                 onToggleIndia={() => setIndiaOnly((v) => !v)}
                 cashOnly={cashOnly}
                 onToggleCash={() => setCashOnly((v) => !v)}
+                freeOnly={freeOnly}
+                onToggleFree={() => setFreeOnly((v) => !v)}
+                lowCompOnly={lowCompOnly}
+                onToggleLowComp={() => setLowCompOnly((v) => !v)}
                 cityFilter={cityFilter}
+                pinnedCity={pinnedCity}
+                onPinCity={handlePinCity}
                 onCityChange={setCityFilter}
                 modeFilter={modeFilter}
                 onModeChange={setModeFilter}
@@ -1149,10 +1249,11 @@ export const RadarPage: React.FC = () => {
 
       <EventDetailDrawer
         event={selectedEvent}
-        trackerStatus={selectedEvent ? tracker[selectedEvent.id]?.status : undefined}
+        trackerEntry={selectedEvent ? tracker[selectedEvent.id] : undefined}
         isCompared={selectedEvent ? compareIds.includes(selectedEvent.id) : false}
         onClose={() => setSelectedEvent(null)}
         onSetTracker={handleSetTracker}
+        onUpdateTrackerMeta={handleUpdateTrackerMeta}
         onToggleCompare={handleToggleCompare}
         onOpenAlerts={(ev) => {
           setAlertFocusEvent(ev);
