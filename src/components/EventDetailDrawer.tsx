@@ -317,8 +317,8 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
         </div>
 
         {/* Sticky Footer Actions */}
-        <div className="shrink-0 border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#0A0A0A] px-5 py-4 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2">
+        <div className="shrink-0 border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#0A0A0A] px-4 sm:px-5 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <select
               aria-label="Track status"
               value={trackerStatus ?? ''}

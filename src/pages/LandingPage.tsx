@@ -17,26 +17,26 @@ export const LandingPage: React.FC = () => {
       <BigCustomCursor />
       {/* Minimal Google Labs Style Top Bar */}
       <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/90 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="hover:opacity-90 transition-opacity">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <Link to="/" className="hover:opacity-90 transition-opacity shrink-0">
             <HackRadarLogo size="sm" tone="light" showSubtext={false} />
           </Link>
 
-          <div className="flex items-center gap-4 text-xs font-semibold">
+          <div className="flex items-center gap-2.5 sm:gap-4 text-xs font-semibold shrink-0">
             <a
               href="https://hacklab.scalyth.tech"
               target="_blank"
               rel="noreferrer"
-              className="text-[#5F6368] hover:text-[#111315] transition-colors"
+              className="hidden sm:inline text-[#5F6368] hover:text-[#111315] transition-colors"
             >
               HackLab
             </a>
-            <Link to="/ad-request" className="text-[#5F6368] hover:text-[#111315] transition-colors">
+            <Link to="/ad-request" className="text-[#5F6368] hover:text-[#111315] transition-colors whitespace-nowrap">
               Advertise
             </Link>
             <Link
               to={user ? '/dashboard' : '/auth'}
-              className="px-4 py-2 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white transition-colors"
+              className="px-3.5 sm:px-4 py-2 rounded-full bg-[#111315] hover:bg-[#2B2F33] text-white transition-colors whitespace-nowrap"
             >
               {user ? 'Dashboard' : 'Log in'}
             </Link>

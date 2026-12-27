@@ -271,8 +271,8 @@ export const EventCard: React.FC<EventCardProps> = ({
       </div>
 
       {/* Action Footer */}
-      <div className="flex items-center justify-between gap-1.5 pt-3 border-t border-slate-100 dark:border-white/[0.07]">
-        <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 pt-3 border-t border-slate-100 dark:border-white/[0.07]">
+        <div className="flex items-center gap-1.5 min-w-0">
           <label className="sr-only" htmlFor={`track-${event.id}`}>
             Track {event.title}
           </label>

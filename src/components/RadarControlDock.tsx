@@ -270,7 +270,7 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
           <div
             role="group"
             aria-label="Event mode"
-            className="inline-flex items-center rounded-xl bg-slate-200/70 dark:bg-white/[0.06] p-1 gap-0.5"
+            className="inline-flex items-center rounded-xl bg-slate-200/70 dark:bg-white/[0.06] p-1 gap-0.5 max-w-full overflow-x-auto"
           >
             {MODE_OPTIONS.map((opt) => {
               const active = modeFilter === opt.id;
@@ -348,14 +348,14 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="relative inline-flex items-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] px-2.5 h-9 hover:border-slate-300 dark:hover:border-white/25 transition-colors">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <div className="relative inline-flex items-center flex-1 sm:flex-none min-w-0 max-w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] px-2.5 h-9 hover:border-slate-300 dark:hover:border-white/25 transition-colors">
             <Tag className="w-3.5 h-3.5 text-slate-400 mr-1.5 shrink-0 pointer-events-none" />
             <select
               aria-label="Filter by theme"
               value={themeFilter}
               onChange={(e) => onThemeChange(e.target.value)}
-              className="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-neutral-200 focus:outline-none cursor-pointer pr-1"
+              className="w-full min-w-0 max-w-full sm:max-w-[180px] truncate bg-transparent text-[11px] font-semibold text-slate-700 dark:text-neutral-200 focus:outline-none cursor-pointer pr-1"
             >
               {allThemes.map((t) => (
                 <option key={t} value={t} className="bg-white dark:bg-[#111111]">
@@ -365,13 +365,13 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
             </select>
           </div>
 
-          <div className="relative inline-flex items-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] px-2.5 h-9 hover:border-slate-300 dark:hover:border-white/25 transition-colors">
+          <div className="relative inline-flex items-center flex-1 sm:flex-none min-w-0 max-w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] px-2.5 h-9 hover:border-slate-300 dark:hover:border-white/25 transition-colors">
             <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 mr-1.5 shrink-0 pointer-events-none" />
             <select
               aria-label="Sort events"
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value as DockSortOption)}
-              className="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-neutral-200 focus:outline-none cursor-pointer pr-1"
+              className="w-full min-w-0 bg-transparent text-[11px] font-semibold text-slate-700 dark:text-neutral-200 focus:outline-none cursor-pointer pr-1"
             >
               <option value="urgency" className="bg-white dark:bg-[#111111]">
                 Urgency &amp; India
