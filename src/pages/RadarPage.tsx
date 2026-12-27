@@ -219,17 +219,23 @@ export const RadarPage: React.FC = () => {
   const [alertFocusEvent, setAlertFocusEvent] = useState<RadarEvent | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
-  // Global Cmd+K / Ctrl+K shortcut for Command Palette
+  // Global Cmd+K / Ctrl+K shortcut for Command Palette + Escape to close active overlay
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setPaletteOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        if (paletteOpen) setPaletteOpen(false);
+        else if (compareOpen) setCompareOpen(false);
+        else if (alertsOpen) setAlertsOpen(false);
+        else if (selectedEvent) setSelectedEvent(null);
+        else if (mobileMenuOpen) setMobileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [paletteOpen, compareOpen, alertsOpen, selectedEvent, mobileMenuOpen]);
 
   const tab: TabFilter = activeSectionTab ?? 'All';
 
@@ -244,9 +250,12 @@ export const RadarPage: React.FC = () => {
       setSources(feed.sources);
       setRefreshedAt(feed.refreshedAt);
       const nextMs = new Date(feed.nextRefreshAt).getTime();
-      setNextRefreshAt(Number.isNaN(nextMs) ? Date.now() + 3600 * 1000 : nextMs);
+      const minNextMs = Date.now() + 10 * 60 * 1000;
+      // Never leave nextRefreshAt in the past or we trigger an auto-refresh loop
+      setNextRefreshAt(Number.isNaN(nextMs) ? Date.now() + 3600 * 1000 : Math.max(nextMs, minNextMs));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to reach radar feed.');
+      setNextRefreshAt(Date.now() + 10 * 60 * 1000);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -259,13 +268,12 @@ export const RadarPage: React.FC = () => {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const diffMs = nextRefreshAt - Date.now();
-      if (diffMs <= 0) {
+      if (!loading && !refreshing && nextRefreshAt - Date.now() <= 0) {
         loadFeed(true);
       }
-    }, 1000);
+    }, 30000);
     return () => clearInterval(interval);
-  }, [nextRefreshAt, loadFeed]);
+  }, [nextRefreshAt, loadFeed, loading, refreshing]);
 
   const allEvents = useMemo(
     () => [...customEvents, ...remoteEvents],
@@ -428,6 +436,15 @@ export const RadarPage: React.FC = () => {
     setCustomEvents((prev) => {
       const next = prev.filter((e) => e.id !== eventId);
       saveCustomEvents(next);
+      return next;
+    });
+    setCompareIds((prev) => prev.filter((id) => id !== eventId));
+    setSelectedEvent((prev) => (prev?.id === eventId ? null : prev));
+    setTracker((prev) => {
+      if (!prev[eventId]) return prev;
+      const next = { ...prev };
+      delete next[eventId];
+      saveTrackerMap(next);
       return next;
     });
   };

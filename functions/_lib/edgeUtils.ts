@@ -127,16 +127,18 @@ export async function claimIdempotencyKey(
       },
       2500
     );
-    if (!res.ok) return { claimed: true };
+    if (!res.ok) return { claimed: false, existing: 'redis_error' };
     const json = (await res.json()) as { result?: string | null };
     return { claimed: json.result === 'OK' };
   } catch {
-    return { claimed: true };
+    // Fail closed when Redis is configured so transient outages cannot double-charge payments
+    return { claimed: false, existing: 'redis_unreachable' };
   }
 }
 
 // Per-isolate sliding window rate limit fallback (when Upstash Redis is not configured)
 const localBuckets = new Map<string, { count: number; resetAt: number }>();
+const MAX_LOCAL_BUCKETS = 2000;
 
 /** Check per-IP rate limit (uses Upstash Redis INCR+EXPIRE when configured, else isolate bucket). */
 export async function checkRateLimit(
@@ -180,6 +182,12 @@ export async function checkRateLimit(
   }
 
   const now = Date.now();
+  if (localBuckets.size > MAX_LOCAL_BUCKETS) {
+    for (const [k, v] of localBuckets) {
+      if (now >= v.resetAt) localBuckets.delete(k);
+    }
+    if (localBuckets.size > MAX_LOCAL_BUCKETS) localBuckets.clear();
+  }
   const entry = localBuckets.get(identifier);
   if (!entry || now >= entry.resetAt) {
     localBuckets.set(identifier, { count: 1, resetAt: now + windowSeconds * 1000 });

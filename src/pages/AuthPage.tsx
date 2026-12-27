@@ -75,7 +75,11 @@ export function AuthPage() {
           password,
         });
         if (signInErr) throw signInErr;
-        const redirectTo = searchParams.get('redirect') || '/dashboard';
+        const rawRedirect = searchParams.get('redirect') || '/dashboard';
+        const redirectTo =
+          rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+            ? rawRedirect
+            : '/dashboard';
         navigate(redirectTo);
       }
     } catch (err) {

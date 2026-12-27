@@ -83,7 +83,7 @@ export const DeadlineAlertsModal: React.FC<DeadlineAlertsModalProps> = ({
           .slice(0, 5)
           .map((e) => `• ${e.title} — ${e.deadlineLabel} (${e.url})`)
           .join('\n')
-      : 'Track live hackathons & deadlines on HackRadar: https://hackarena.pages.dev/dashboard';
+      : `Track live hackathons & deadlines on HackRadar: ${origin}/dashboard`;
 
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
   const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(focusEvent?.url || origin)}&text=${encodeURIComponent(shareText)}`;

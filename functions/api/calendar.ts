@@ -52,7 +52,14 @@ function buildIcsFeed(events: RadarEvent[], calName: string): string {
       )}`
     );
     lines.push(`LOCATION:${escapeIcs(ev.location || ev.mode)}`);
-    lines.push(`URL:${escapeIcs(ev.url)}`);
+    try {
+      const parsed = new URL(ev.url);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        lines.push(`URL:${parsed.toString()}`);
+      }
+    } catch {
+      // omit invalid URL
+    }
     lines.push('END:VEVENT');
   }
 

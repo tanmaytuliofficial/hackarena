@@ -60,18 +60,23 @@ function evaluateWithBuddy(ev: RadarEvent): BuddyEvaluation {
               ? 22
               : 18;
 
-  const isFree = (ev.registrationFee || '').toLowerCase() === 'free';
+  const feeLower = (ev.registrationFee || '').toLowerCase();
+  const isFree = feeLower.includes('free') && !feeLower.includes('not free');
   const isOnline = ev.mode === 'Online' || ev.mode === 'Hybrid';
   const accessScore =
     (isFree ? 8 : ev.registrationFee && ev.registrationFee !== 'Not listed' ? 3 : 5) +
     (isOnline ? 6 : 3) +
     (ev.indiaFirst ? 4 : 2);
 
-  const total = Math.min(100, prizeScore + roiScore + prepScore + accessScore);
+  const isClosed = days !== null && days < 0;
+  const total = isClosed
+    ? Math.min(15, prizeScore + roiScore + accessScore)
+    : Math.min(100, prizeScore + roiScore + prepScore + accessScore);
 
   const reasons: string[] = [];
   const missing: string[] = [];
 
+  if (isClosed) reasons.push('already closed');
   if (prizeInr > 0) reasons.push(`verified prize pool (≈ ₹${prizeInr.toLocaleString('en-IN')})`);
   else missing.push('prize');
 
@@ -282,7 +287,13 @@ export const CompareDrawerModal: React.FC<CompareDrawerModalProps> = ({
                     const d = parseDaysLeft(ev.endDate, ev.deadlineLabel);
                     return (
                       <td key={ev.id} className="p-4 text-slate-700 dark:text-neutral-200">
-                        {d !== null && d >= 0 ? `${d}d left` : ev.deadlineLabel || 'Not listed'}
+                        {d === null
+                          ? ev.deadlineLabel || 'Not listed'
+                          : d < 0
+                            ? 'Closed'
+                            : d === 0
+                              ? 'Closing today'
+                              : `${d}d left`}
                       </td>
                     );
                   })}

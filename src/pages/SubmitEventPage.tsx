@@ -82,6 +82,7 @@ export const SubmitEventPage: React.FC = () => {
   const [description, setDescription] = useState('');
   const [selectedPlan, setSelectedPlan] = useState<ListingPlanId>('free');
   const [submittedEvent, setSubmittedEvent] = useState<RadarEvent | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const activePlan = LISTING_PLANS.find((p) => p.id === selectedPlan) ?? LISTING_PLANS[0];
@@ -89,19 +90,39 @@ export const SubmitEventPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !organizer.trim() || !url.trim()) return;
+    setFormError(null);
+    if (!title.trim() || !organizer.trim() || !url.trim()) {
+      setFormError('Please fill in the event title, organizer, and apply link.');
+      return;
+    }
 
     const safeUrl = sanitizeHttpUrl(url, '');
-    if (!safeUrl) return;
+    if (!safeUrl) {
+      setFormError('Please enter a valid apply link starting with https:// or http://');
+      return;
+    }
     const safeThumb = thumbnailUrl.trim() ? sanitizeHttpUrl(thumbnailUrl, '') || null : null;
     const safeBanner = bannerUrl.trim() ? sanitizeHttpUrl(bannerUrl, '') || null : null;
 
     const cleanPrize = prizePool.trim();
-    const numericMatch = cleanPrize.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
-    const prizeAmount = numericMatch ? Number.parseFloat(numericMatch[1]) : null;
+    const numericMatch = cleanPrize
+      .replace(/,/g, '')
+      .match(/(\d+(?:\.\d+)?)\s*(crores?|cr|lakhs?|lacs?|l|k)?\b/i);
+    let prizeAmount = numericMatch ? Number.parseFloat(numericMatch[1]) : null;
+    if (prizeAmount !== null && numericMatch?.[2]) {
+      const unit = numericMatch[2].toLowerCase();
+      if (unit.startsWith('cr')) prizeAmount *= 10000000;
+      else if (unit.startsWith('l')) prizeAmount *= 100000;
+      else if (unit === 'k') prizeAmount *= 1000;
+    }
     const isUsd = cleanPrize.includes('$') || /\bUSD\b/i.test(cleanPrize);
     const prizeCurrency = prizeAmount ? (isUsd ? 'USD' : 'INR') : null;
     const prizePoolInr = prizeAmount ? Math.round(prizeAmount * (isUsd ? 85 : 1)) : null;
+
+    const parsedDeadlineMs = deadline ? Date.parse(deadline) : Number.NaN;
+    const endDateIso = !Number.isNaN(parsedDeadlineMs)
+      ? new Date(parsedDeadlineMs).toISOString()
+      : null;
 
     const newEvent: RadarEvent = {
       id: `org-${Date.now()}`,
@@ -124,14 +145,14 @@ export const SubmitEventPage: React.FC = () => {
       indiaFirst: country.trim().toLowerCase().includes('india'),
       status: 'Live',
       startDate: null,
-      endDate: deadline ? new Date(deadline).toISOString() : null,
+      endDate: endDateIso,
       deadlineLabel: deadline || 'Not listed',
       prizePool: cleanPrize || null,
       prizeAmount,
       prizeCurrency,
       prizePoolInr,
       cashVerified: Boolean(prizeAmount && prizeAmount > 0),
-      deadlineVerified: Boolean(deadline),
+      deadlineVerified: Boolean(endDateIso),
       registrationFee: registrationFee.trim() || 'Not listed',
       teamSize: teamSize.trim() || 'Not listed',
       participantsCount: null,
@@ -497,6 +518,12 @@ export const SubmitEventPage: React.FC = () => {
                   className="w-full rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0A0A0A] px-3.5 py-2.5 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </label>
+
+              {formError && (
+                <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                  {formError}
+                </div>
+              )}
 
               <button
                 type="submit"
