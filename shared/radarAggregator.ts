@@ -1155,10 +1155,180 @@ export async function getAggregatedRadarFeed(
   const sources: PlatformHealth[] = [];
   const allEvents: RadarEvent[] = [];
 
+async function fetchMLH(): Promise<RadarEvent[]> {
+  const res = await fetch('https://mlh.io/seasons/2027/events', {
+    headers: { 'User-Agent': BROWSER_UA, Accept: 'text/html' },
+    signal: AbortSignal.timeout(9000),
+  });
+  if (!res.ok) throw new Error(`MLH HTTP ${res.status}`);
+  const html = await res.text();
+  const match = html.match(/<script[^>]*data-page="app"[^>]*>([\s\S]*?)<\/script>/);
+  if (!match) return [];
+
+  let parsed: { props?: { upcomingEvents?: Array<Record<string, unknown>> } };
+  try {
+    parsed = JSON.parse(match[1]);
+  } catch {
+    return [];
+  }
+
+  const upcoming = parsed.props?.upcomingEvents;
+  if (!Array.isArray(upcoming)) return [];
+
+  const out: RadarEvent[] = [];
+  for (const item of upcoming) {
+    const name = stripHtml(String(item.name || ''));
+    if (!name) continue;
+    const startsAt = typeof item.startsAt === 'string' ? item.startsAt : null;
+    const endsAt = typeof item.endsAt === 'string' ? item.endsAt : null;
+    const venue = (item.venueAddress || {}) as Record<string, unknown>;
+    const city = typeof venue.city === 'string' ? venue.city : null;
+    const country = typeof venue.country === 'string' ? venue.country : null;
+    const location = stripHtml(String(item.location || '')) || [city, country].filter(Boolean).join(', ') || NOT_LISTED;
+    const fmt = String(item.formatType || '').toLowerCase();
+    const mode: EventMode =
+      fmt === 'virtual' || fmt === 'digital'
+        ? 'Online'
+        : fmt === 'hybrid'
+          ? 'Hybrid'
+          : fmt === 'physical'
+            ? 'In-Person'
+            : 'Not listed';
+    const rawUrl =
+      (typeof item.websiteUrl === 'string' && item.websiteUrl) ||
+      (typeof item.url === 'string' ? `https://mlh.io${item.url}` : 'https://mlh.io/seasons/2027/events');
+    const customFields = (item.customFields || {}) as { hackathon_focus?: string[] };
+    const focus = Array.isArray(customFields.hackathon_focus) ? customFields.hackathon_focus : [];
+    const indiaFirst =
+      (country || '').toUpperCase() === 'IN' ||
+      INDIA_KEYWORDS.some((kw) => `${name} ${location}`.toLowerCase().includes(kw));
+
+    out.push({
+      id: `mlh-${String(item.slug || item.id || name)}`,
+      title: name,
+      organizer: typeof item.organizationName === 'string' && item.organizationName ? item.organizationName : 'MLH Member Event',
+      platform: 'MLH',
+      category: 'Hackathon',
+      themes: focus.length > 0 ? focus.slice(0, 4) : ['MLH Official'],
+      mode,
+      location,
+      city,
+      country,
+      indiaFirst,
+      status: startsAt && new Date(startsAt).getTime() <= Date.now() ? 'Live' : 'Upcoming',
+      startDate: startsAt,
+      endDate: endsAt,
+      deadlineLabel: typeof item.dateRange === 'string' && item.dateRange ? item.dateRange : NOT_LISTED,
+      prizePool: null,
+      prizeAmount: null,
+      prizeCurrency: null,
+      prizePoolInr: null,
+      cashVerified: false,
+      deadlineVerified: Boolean(endsAt || startsAt),
+      registrationFee: 'Free',
+      teamSize: NOT_LISTED,
+      participantsCount: null,
+      url: rawUrl,
+      thumbnailUrl: normalizeImageUrl(typeof item.logoUrl === 'string' ? item.logoUrl : null),
+      bannerUrl: normalizeImageUrl(typeof item.backgroundUrl === 'string' ? item.backgroundUrl : null),
+      description: `Official Major League Hacking (MLH) 2027 season hackathon${location !== NOT_LISTED ? ` in ${location}` : ''}.`,
+    });
+  }
+  return out;
+}
+
+async function fetchLuma(): Promise<RadarEvent[]> {
+  const cities = ['bengaluru', 'mumbai', 'new-delhi', 'hyderabad'];
+  const out: RadarEvent[] = [];
+
+  await Promise.all(
+    cities.map(async (slug) => {
+      try {
+        const res = await fetch(`https://lu.ma/${slug}`, {
+          headers: { 'User-Agent': BROWSER_UA, Accept: 'text/html' },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!res.ok) return;
+        const html = await res.text();
+        const nd = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+        if (!nd) return;
+        const data = JSON.parse(nd[1]);
+        const entries = data?.props?.pageProps?.initialData?.data?.events;
+        if (!Array.isArray(entries)) return;
+
+        for (const entry of entries) {
+          const ev = entry?.event;
+          if (!ev || !ev.name || !ev.url) continue;
+          const title = stripHtml(String(ev.name));
+          const lower = title.toLowerCase();
+          // Keep relevant builder/tech/founder/hackathon/AI events only
+          if (
+            !/hack|tech|ai|ml|llm|dev|code|build|startup|founder|product|design|cloud|web3|crypto|data|python|js|react|robotics|iot|demo|summit|meetup|workshop|open.?source|cyber|sec/.test(
+              lower
+            )
+          ) {
+            continue;
+          }
+          const startAt = typeof ev.start_at === 'string' ? ev.start_at : null;
+          const endAt = typeof ev.end_at === 'string' ? ev.end_at : null;
+          if (endAt && Date.parse(endAt) < Date.now() - 86400000) continue;
+
+          const geo = ev.geo_address_info || {};
+          const city = typeof geo.city === 'string' ? geo.city : slug.replace('-', ' ');
+          const country = typeof geo.country === 'string' ? geo.country : 'India';
+          const isOnline = ev.location_type === 'online';
+          const category: EventCategory = /hack|buildathon|ideathon/.test(lower)
+            ? 'Hackathon'
+            : /contest|competition|ctf|challenge/.test(lower)
+              ? 'Competition'
+              : 'Tech Event';
+
+          out.push({
+            id: `luma-${String(ev.api_id || ev.url)}`,
+            title,
+            organizer: 'Luma Community',
+            platform: 'Luma',
+            category,
+            themes: [city, category].filter(Boolean),
+            mode: isOnline ? 'Online' : 'In-Person',
+            location: isOnline ? 'Online' : `${city}, ${country}`,
+            city: isOnline ? null : city,
+            country,
+            indiaFirst: true,
+            status: 'Upcoming',
+            startDate: startAt,
+            endDate: endAt || startAt,
+            deadlineLabel: startAt ? new Date(startAt).toISOString().slice(0, 10) : NOT_LISTED,
+            prizePool: null,
+            prizeAmount: null,
+            prizeCurrency: null,
+            prizePoolInr: null,
+            cashVerified: false,
+            deadlineVerified: Boolean(startAt),
+            registrationFee: NOT_LISTED,
+            teamSize: NOT_LISTED,
+            participantsCount: null,
+            url: `https://lu.ma/${String(ev.url).replace(/^\/+/, '')}`,
+            thumbnailUrl: normalizeImageUrl(typeof ev.cover_url === 'string' ? ev.cover_url : null),
+            bannerUrl: normalizeImageUrl(typeof ev.cover_url === 'string' ? ev.cover_url : null),
+            description: `Community ${category.toLowerCase()} hosted on Luma in ${city}, ${country}.`,
+          });
+        }
+      } catch {
+        // skip failing city without failing the whole Luma source
+      }
+    })
+  );
+
+  return out;
+}
+
   const fetchers: Array<{ platform: EventPlatform; fn: () => Promise<RadarEvent[]> }> = [
     { platform: 'Unstop', fn: fetchUnstop },
     { platform: 'Devpost', fn: fetchDevpost },
     { platform: 'Devfolio', fn: fetchDevfolio },
+    { platform: 'MLH', fn: fetchMLH },
+    { platform: 'Luma', fn: fetchLuma },
     { platform: 'Hack2Skill', fn: fetchHack2Skill },
     { platform: 'Dyso Medias', fn: fetchDysoMedias },
     { platform: 'HackerEarth', fn: fetchHackerEarth },
@@ -1241,6 +1411,26 @@ export async function getAggregatedRadarFeed(
     seenKeys.add(titleKey);
     seenKeys.add(urlKey);
     deduped.push(ev);
+  }
+
+  // Detect deadline extensions and prize pool increases compared to previous snapshot
+  if (baseline?.events?.length) {
+    const prevById = new Map(baseline.events.map((e) => [e.id, e]));
+    for (const ev of deduped) {
+      const prev = prevById.get(ev.id);
+      if (!prev) continue;
+      if (prev.endDate && ev.endDate) {
+        const prevMs = Date.parse(prev.endDate);
+        const currMs = Date.parse(ev.endDate);
+        if (!Number.isNaN(prevMs) && !Number.isNaN(currMs) && currMs - prevMs >= 12 * 3600 * 1000) {
+          ev.deadlineExtended = true;
+          ev.previousDeadlineLabel = prev.deadlineLabel;
+        }
+      }
+      if (prev.prizePoolInr && ev.prizePoolInr && ev.prizePoolInr > prev.prizePoolInr * 1.02) {
+        ev.prizeUpdated = true;
+      }
+    }
   }
 
   // Sort: Closing Soon / Live first, then India-first, then participants

@@ -3,6 +3,7 @@ import {
   Bell,
   CalendarPlus,
   Check,
+  Copy,
   ExternalLink,
   Gem,
   GitCompare,
@@ -15,7 +16,12 @@ import {
 } from 'lucide-react';
 import type { RadarEvent, TrackedEventEntry, TrackerStatus } from '@/types/radar';
 import { TRACKER_STATUSES, downloadEventIcs, sanitizeHttpUrl } from '@/lib/radarClient';
-import { getPrizePerBuilder, isHiddenGem, parseDaysLeft } from '@/lib/eventSignals';
+import {
+  getPrizePerBuilder,
+  isHiddenGem,
+  parseDaysLeft,
+  trackOutboundClick,
+} from '@/lib/eventSignals';
 import { shareOrDownloadEventCard } from '@/lib/shareCard';
 
 interface EventDetailDrawerProps {
@@ -45,6 +51,7 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
   const [imgError, setImgError] = useState(false);
   const [bannerError, setBannerError] = useState(false);
   const [shareState, setShareState] = useState<'idle' | 'busy' | 'done'>('idle');
+  const [linkCopied, setLinkCopied] = useState(false);
   const [notesDraft, setNotesDraft] = useState('');
   const [repoDraft, setRepoDraft] = useState('');
   const [deckDraft, setDeckDraft] = useState('');
@@ -92,6 +99,17 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
 
   const prizePerBuilder = getPrizePerBuilder(event);
   const hiddenGem = isHiddenGem(event);
+
+  const handleCopyEventLink = async () => {
+    try {
+      const shareUrl = `${window.location.origin}/event/${encodeURIComponent(event.id)}`;
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
 
   const handleShareCard = async () => {
     setShareState('busy');
@@ -477,6 +495,20 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
 
             <button
               type="button"
+              onClick={handleCopyEventLink}
+              title="Copy shareable event link"
+              aria-label={`Copy link for ${event.title}`}
+              className={`min-h-[42px] min-w-[42px] rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
+                linkCopied
+                  ? 'border-emerald-500 bg-emerald-500 text-white'
+                  : 'border-slate-200 dark:border-white/15 bg-white dark:bg-[#111111] text-slate-700 dark:text-neutral-200 hover:border-blue-500'
+              }`}
+            >
+              {linkCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+            </button>
+
+            <button
+              type="button"
               onClick={() => onOpenAlerts(event)}
               title="Set deadline alert"
               className="min-h-[42px] min-w-[42px] rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#111111] text-slate-700 dark:text-neutral-200 hover:border-blue-500 flex items-center justify-center cursor-pointer transition-colors"
@@ -489,6 +521,7 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
             href={sanitizeHttpUrl(event.url)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackOutboundClick(event)}
             className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-white px-5 text-xs font-semibold text-white dark:text-black hover:bg-blue-600 dark:hover:bg-blue-500 dark:hover:text-white transition-colors"
           >
             <span>Apply now</span>

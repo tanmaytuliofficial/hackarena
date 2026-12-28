@@ -44,6 +44,8 @@ for (const platform of [
   'Unstop',
   'Devpost',
   'Devfolio',
+  'MLH',
+  'Luma',
   'Hack2Skill',
   'Dyso Medias',
   'HackerEarth',

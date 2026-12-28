@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { getPrizePerBuilder, isFreeEntry, isHiddenGem } from '../eventSignals';
+import {
+  getPrizePerBuilder,
+  hasTravelSupport,
+  isBeginnerFriendly,
+  isFreeEntry,
+  isHardwareEvent,
+  isHiddenGem,
+  isSoloAllowed,
+} from '../eventSignals';
 import type { RadarEvent } from '@/types/radar';
 
 const baseEvent: RadarEvent = {
@@ -48,5 +56,20 @@ describe('eventSignals', () => {
     expect(getPrizePerBuilder(baseEvent)).toBe(500);
     expect(getPrizePerBuilder({ ...baseEvent, participantsCount: 0 })).toBeNull();
     expect(getPrizePerBuilder({ ...baseEvent, prizePoolInr: null })).toBeNull();
+  });
+
+  it('classifies solo, beginner, hardware, and travel filters', () => {
+    expect(isSoloAllowed({ ...baseEvent, teamSize: '1-4' })).toBe(true);
+    expect(isSoloAllowed({ ...baseEvent, teamSize: '2-4' })).toBe(false);
+    expect(isSoloAllowed({ ...baseEvent, teamSize: 'Individual' })).toBe(true);
+
+    expect(isBeginnerFriendly({ ...baseEvent, themes: ['Beginner Friendly'] })).toBe(true);
+    expect(isBeginnerFriendly({ ...baseEvent, description: 'Open to 1st year students' })).toBe(true);
+
+    expect(isHardwareEvent({ ...baseEvent, title: 'ESP32 Robotics Jam' })).toBe(true);
+    expect(isHardwareEvent({ ...baseEvent, title: 'Web Design Contest' })).toBe(false);
+
+    expect(hasTravelSupport({ ...baseEvent, description: 'Travel reimbursement up to ₹2000' })).toBe(true);
+    expect(hasTravelSupport({ ...baseEvent, description: 'Online only' })).toBe(false);
   });
 });

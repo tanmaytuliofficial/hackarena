@@ -12,6 +12,7 @@ export type EventPlatform =
   | 'LeetCode'
   | 'CTFtime'
   | 'MLH'
+  | 'Luma'
   | 'Community'
   | 'Custom';
 
@@ -46,6 +47,9 @@ export interface RadarEvent {
   teamSize?: string | null;
   cashVerified?: boolean;
   deadlineVerified?: boolean;
+  deadlineExtended?: boolean;
+  prizeUpdated?: boolean;
+  previousDeadlineLabel?: string;
   participantsCount: number | null;
   url: string;
   thumbnailUrl?: string | null;

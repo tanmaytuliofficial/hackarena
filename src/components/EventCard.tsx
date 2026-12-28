@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import type { RadarEvent, TrackerStatus } from '@/types/radar';
 import { TRACKER_STATUSES, downloadEventIcs, sanitizeHttpUrl } from '@/lib/radarClient';
-import { isHiddenGem, parseDaysLeft } from '@/lib/eventSignals';
+import { isHiddenGem, parseDaysLeft, trackOutboundClick } from '@/lib/eventSignals';
 
 export { parseDaysLeft };
 
@@ -147,6 +147,26 @@ export const EventCard: React.FC<EventCardProps> = ({
                 className="inline-flex items-center rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/70 dark:border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300"
               >
                 Low Comp
+              </span>
+            )}
+            {event.deadlineExtended && (
+              <span
+                title={
+                  event.previousDeadlineLabel
+                    ? `Extended from ${event.previousDeadlineLabel}`
+                    : 'Deadline extended'
+                }
+                className="inline-flex items-center rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/30 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300"
+              >
+                Extended
+              </span>
+            )}
+            {event.prizeUpdated && (
+              <span
+                title="Prize pool increased since last check"
+                className="inline-flex items-center rounded-full bg-violet-50 dark:bg-violet-500/15 border border-violet-200/80 dark:border-violet-500/30 px-2 py-0.5 text-[10px] font-semibold text-violet-700 dark:text-violet-300"
+              >
+                Prize+
               </span>
             )}
           </div>
@@ -319,6 +339,7 @@ export const EventCard: React.FC<EventCardProps> = ({
           href={sanitizeHttpUrl(event.url)}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackOutboundClick(event)}
           className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-slate-900 dark:bg-white px-3.5 text-xs font-semibold text-white dark:text-black hover:bg-blue-600 dark:hover:bg-blue-500 dark:hover:text-white transition-colors"
         >
           <span>Apply</span>

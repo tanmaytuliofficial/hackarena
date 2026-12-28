@@ -7,6 +7,7 @@ import {
   Bookmark,
   Calendar,
   Compass,
+  Download,
   Filter,
   GitCompare,
   LogIn,
@@ -45,7 +46,14 @@ import type {
   TrackerStatus,
 } from '@/types/radar';
 import { EventCard, parseDaysLeft } from '@/components/EventCard';
-import { isFreeEntry, isHiddenGem } from '@/lib/eventSignals';
+import {
+  hasTravelSupport,
+  isBeginnerFriendly,
+  isFreeEntry,
+  isHardwareEvent,
+  isHiddenGem,
+  isSoloAllowed,
+} from '@/lib/eventSignals';
 import { AddEventModal } from '@/components/AddEventModal';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
 import {
@@ -207,10 +215,24 @@ export const RadarPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'All' | EventStatus>('All');
   const [themeFilter, setThemeFilter] = useState<string>('All');
   const PINNED_CITY_KEY = 'hackradar_pinned_city_v1';
+  const RECENT_KEY = 'hackradar_recent_events_v1';
   const [indiaOnly, setIndiaOnly] = useState(false);
   const [cashOnly, setCashOnly] = useState(false);
   const [freeOnly, setFreeOnly] = useState(false);
   const [lowCompOnly, setLowCompOnly] = useState(false);
+  const [soloOnly, setSoloOnly] = useState(false);
+  const [beginnerOnly, setBeginnerOnly] = useState(false);
+  const [hardwareOnly, setHardwareOnly] = useState(false);
+  const [travelOnly, setTravelOnly] = useState(false);
+  const [recentIds, setRecentIds] = useState<string[]>(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
   const [pinnedCity, setPinnedCity] = useState<string | null>(() => {
     try {
       return localStorage.getItem(PINNED_CITY_KEY) || null;
@@ -238,6 +260,15 @@ export const RadarPage: React.FC = () => {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   // Global Cmd+K / Ctrl+K shortcut for Command Palette + Escape to close active overlay
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as unknown as { prompt: () => Promise<void> });
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -332,6 +363,10 @@ export const RadarPage: React.FC = () => {
       if (cashOnly && !(ev.prizePoolInr && ev.prizePoolInr > 0)) return false;
       if (freeOnly && !isFreeEntry(ev)) return false;
       if (lowCompOnly && !isHiddenGem(ev)) return false;
+      if (soloOnly && !isSoloAllowed(ev)) return false;
+      if (beginnerOnly && !isBeginnerFriendly(ev)) return false;
+      if (hardwareOnly && !isHardwareEvent(ev)) return false;
+      if (travelOnly && !hasTravelSupport(ev)) return false;
       if (cityFilter !== 'All') {
         const key = cityFilter.toLowerCase();
         const hay = `${ev.city || ''} ${ev.location || ''} ${ev.mode}`.toLowerCase();
@@ -405,6 +440,10 @@ export const RadarPage: React.FC = () => {
     cashOnly,
     freeOnly,
     lowCompOnly,
+    soloOnly,
+    beginnerOnly,
+    hardwareOnly,
+    travelOnly,
     trackerStage,
     cityFilter,
     themeFilter,
@@ -414,7 +453,7 @@ export const RadarPage: React.FC = () => {
 
   useEffect(() => {
     setVisibleCount(36);
-  }, [tab, platform, modeFilter, statusFilter, themeFilter, indiaOnly, cashOnly, freeOnly, lowCompOnly, trackerStage, cityFilter, search, sortBy]);
+  }, [tab, platform, modeFilter, statusFilter, themeFilter, indiaOnly, cashOnly, freeOnly, lowCompOnly, soloOnly, beginnerOnly, hardwareOnly, travelOnly, trackerStage, cityFilter, search, sortBy]);
 
   const compareEvents = useMemo(
     () => allEvents.filter((ev) => compareIds.includes(ev.id)),
@@ -425,6 +464,36 @@ export const RadarPage: React.FC = () => {
     () => allEvents.filter((ev) => Boolean(tracker[ev.id])),
     [allEvents, tracker]
   );
+
+  const closingThisWeekTracked = useMemo(
+    () =>
+      trackedEvents.filter((ev) => {
+        const d = parseDaysLeft(ev.endDate, ev.deadlineLabel);
+        return d !== null && d >= 0 && d <= 7;
+      }),
+    [trackedEvents]
+  );
+
+  const recentEvents = useMemo(
+    () =>
+      recentIds
+        .map((id) => allEvents.find((ev) => ev.id === id))
+        .filter((ev): ev is RadarEvent => Boolean(ev)),
+    [recentIds, allEvents]
+  );
+
+  const handleOpenDetail = (ev: RadarEvent) => {
+    setSelectedEvent(ev);
+    setRecentIds((prev) => {
+      const next = [ev.id, ...prev.filter((id) => id !== ev.id)].slice(0, 5);
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const handleToggleCompare = (eventId: string) => {
     setCompareIds((prev) => {
@@ -524,7 +593,11 @@ export const RadarPage: React.FC = () => {
     indiaOnly ||
     cashOnly ||
     freeOnly ||
-    lowCompOnly;
+    lowCompOnly ||
+    soloOnly ||
+    beginnerOnly ||
+    hardwareOnly ||
+    travelOnly;
 
   const clearFilters = () => {
     setSearch('');
@@ -537,6 +610,10 @@ export const RadarPage: React.FC = () => {
     setCashOnly(false);
     setFreeOnly(false);
     setLowCompOnly(false);
+    setSoloOnly(false);
+    setBeginnerOnly(false);
+    setHardwareOnly(false);
+    setTravelOnly(false);
     setTrackerStage('All');
     setVisibleCount(36);
   };
@@ -650,6 +727,21 @@ export const RadarPage: React.FC = () => {
 
       {/* Bottom Controls */}
       <div className="space-y-1 pt-3 border-t border-slate-200/80 dark:border-white/10">
+        {installPrompt && (
+          <button
+            type="button"
+            onClick={async () => {
+              await installPrompt.prompt();
+              setInstallPrompt(null);
+            }}
+            title="Install HackRadar App"
+            className="w-full min-h-[42px] flex items-center gap-2.5 px-3.5 rounded-xl text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer transition-colors"
+          >
+            <Download className="w-4 h-4 shrink-0" />
+            {!collapsed && <span>Install App</span>}
+          </button>
+        )}
+
         <Link
           to="/submit"
           title="Submit Event"
@@ -954,6 +1046,47 @@ export const RadarPage: React.FC = () => {
                   );
                 })}
               </div>
+              {/* Tracked Closing This Week + Recently Viewed Strips */}
+              {closingThisWeekTracked.length > 0 && (
+                <div className="rounded-2xl border border-[#FF6B35]/30 bg-[#FF6B35]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                    <strong>{closingThisWeekTracked.length}</strong> tracked{' '}
+                    {closingThisWeekTracked.length === 1 ? 'event closes' : 'events close'} in the next 7 days.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/dashboard/tracker')}
+                    className="text-xs font-semibold text-[#FF6B35] hover:underline cursor-pointer"
+                  >
+                    Open Tracker →
+                  </button>
+                </div>
+              )}
+
+              {recentEvents.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="text-[11px] font-mono-tech uppercase tracking-widest text-slate-400">
+                    Recently Viewed
+                  </div>
+                  <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+                    {recentEvents.map((ev) => (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        onClick={() => handleOpenDetail(ev)}
+                        className="shrink-0 max-w-[240px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] px-3.5 py-2.5 text-left hover:border-blue-500 transition-colors cursor-pointer"
+                      >
+                        <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                          {ev.title}
+                        </div>
+                        <div className="text-[10px] text-slate-500 dark:text-neutral-400 truncate mt-0.5">
+                          {ev.platform} • {ev.deadlineLabel}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </section>
           ) : (
             <>
@@ -1088,7 +1221,48 @@ export const RadarPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-              </section>
+                {/* Tracked Closing This Week + Recently Viewed Strips */}
+              {closingThisWeekTracked.length > 0 && (
+                <div className="rounded-2xl border border-[#FF6B35]/30 bg-[#FF6B35]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                    <strong>{closingThisWeekTracked.length}</strong> tracked{' '}
+                    {closingThisWeekTracked.length === 1 ? 'event closes' : 'events close'} in the next 7 days.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/dashboard/tracker')}
+                    className="text-xs font-semibold text-[#FF6B35] hover:underline cursor-pointer"
+                  >
+                    Open Tracker →
+                  </button>
+                </div>
+              )}
+
+              {recentEvents.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="text-[11px] font-mono-tech uppercase tracking-widest text-slate-400">
+                    Recently Viewed
+                  </div>
+                  <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+                    {recentEvents.map((ev) => (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        onClick={() => handleOpenDetail(ev)}
+                        className="shrink-0 max-w-[240px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] px-3.5 py-2.5 text-left hover:border-blue-500 transition-colors cursor-pointer"
+                      >
+                        <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                          {ev.title}
+                        </div>
+                        <div className="text-[10px] text-slate-500 dark:text-neutral-400 truncate mt-0.5">
+                          {ev.platform} • {ev.deadlineLabel}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
 
               {/* Tracker Pipeline Stage Filter Bar */}
               {tab === 'Tracked' && (
@@ -1133,6 +1307,14 @@ export const RadarPage: React.FC = () => {
                 onToggleFree={() => setFreeOnly((v) => !v)}
                 lowCompOnly={lowCompOnly}
                 onToggleLowComp={() => setLowCompOnly((v) => !v)}
+                soloOnly={soloOnly}
+                onToggleSolo={() => setSoloOnly((v) => !v)}
+                beginnerOnly={beginnerOnly}
+                onToggleBeginner={() => setBeginnerOnly((v) => !v)}
+                hardwareOnly={hardwareOnly}
+                onToggleHardware={() => setHardwareOnly((v) => !v)}
+                travelOnly={travelOnly}
+                onToggleTravel={() => setTravelOnly((v) => !v)}
                 cityFilter={cityFilter}
                 pinnedCity={pinnedCity}
                 onPinCity={handlePinCity}
@@ -1216,7 +1398,7 @@ export const RadarPage: React.FC = () => {
                         event={ev}
                         trackerStatus={tracker[ev.id]?.status}
                         isCompared={compareIds.includes(ev.id)}
-                        onOpenDetail={setSelectedEvent}
+                        onOpenDetail={handleOpenDetail}
                         onToggleCompare={handleToggleCompare}
                         onSetTracker={handleSetTracker}
                         onDeleteCustom={ev.isCustom ? handleDeleteCustom : undefined}
@@ -1284,7 +1466,7 @@ export const RadarPage: React.FC = () => {
         events={allEvents}
         themes={allThemes}
         onClose={() => setPaletteOpen(false)}
-        onSelectEvent={(ev) => setSelectedEvent(ev)}
+        onSelectEvent={(ev) => handleOpenDetail(ev)}
         onNavigate={(path) => navigate(path)}
         onSelectCity={(city) => {
           setCityFilter(city);

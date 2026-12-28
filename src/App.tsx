@@ -1,30 +1,36 @@
-import React from 'react';
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { AuthProvider } from '@/contexts/AuthContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
-import { LandingPage } from '@/pages/LandingPage';
-import { AuthPage } from '@/pages/AuthPage';
-import { AuthCallbackPage } from '@/pages/AuthCallbackPage';
-import { RadarPage } from '@/pages/RadarPage';
-import { AdRequestPage } from '@/pages/AdRequestPage';
-import { SubmitEventPage } from '@/pages/SubmitEventPage';
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+const LandingPage = lazy(() =>
+  import('@/pages/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
+const AuthPage = lazy(() =>
+  import('@/pages/AuthPage').then((m) => ({ default: m.AuthPage }))
+);
+const AuthCallbackPage = lazy(() =>
+  import('@/pages/AuthCallbackPage').then((m) => ({ default: m.AuthCallbackPage }))
+);
+const RadarPage = lazy(() =>
+  import('@/pages/RadarPage').then((m) => ({ default: m.RadarPage }))
+);
+const AdRequestPage = lazy(() =>
+  import('@/pages/AdRequestPage').then((m) => ({ default: m.AdRequestPage }))
+);
+const SubmitEventPage = lazy(() =>
+  import('@/pages/SubmitEventPage').then((m) => ({ default: m.SubmitEventPage }))
+);
+const EventDetailPage = lazy(() =>
+  import('@/pages/EventDetailPage').then((m) => ({ default: m.EventDetailPage }))
+);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#090708] flex items-center justify-center text-sm text-zinc-400">
-        Loading HackRadar...
-      </div>
-    );
-  }
-
-  if (!user) {
-    return <Navigate to="/auth" replace />;
-  }
-
-  return <>{children}</>;
+function RouteFallback() {
+  return (
+    <div className="min-h-screen bg-[#000000] text-neutral-400 flex items-center justify-center text-sm">
+      Loading HackRadar...
+    </div>
+  );
 }
 
 export function App() {
@@ -32,32 +38,22 @@ export function App() {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/auth" element={<AuthPage />} />
-            <Route path="/login" element={<AuthPage />} />
-            <Route path="/ad-request" element={<AdRequestPage />} />
-            <Route path="/advertise" element={<AdRequestPage />} />
-            <Route path="/submit" element={<SubmitEventPage />} />
-            <Route path="/auth/callback" element={<AuthCallbackPage />} />
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute>
-                  <RadarPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/dashboard/:section"
-              element={
-                <ProtectedRoute>
-                  <RadarPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/auth" element={<AuthPage />} />
+              <Route path="/login" element={<AuthPage />} />
+              <Route path="/ad-request" element={<AdRequestPage />} />
+              <Route path="/advertise" element={<AdRequestPage />} />
+              <Route path="/submit" element={<SubmitEventPage />} />
+              <Route path="/event/:id" element={<EventDetailPage />} />
+              <Route path="/auth/callback" element={<AuthCallbackPage />} />
+              {/* Guest-friendly browse: judges and visitors can explore immediately without a login wall */}
+              <Route path="/dashboard" element={<RadarPage />} />
+              <Route path="/dashboard/:section" element={<RadarPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </ThemeProvider>

@@ -41,6 +41,14 @@ interface RadarControlDockProps {
   onToggleFree: () => void;
   lowCompOnly: boolean;
   onToggleLowComp: () => void;
+  soloOnly: boolean;
+  onToggleSolo: () => void;
+  beginnerOnly: boolean;
+  onToggleBeginner: () => void;
+  hardwareOnly: boolean;
+  onToggleHardware: () => void;
+  travelOnly: boolean;
+  onToggleTravel: () => void;
   cityFilter: string;
   pinnedCity: string | null;
   onPinCity: (city: string | null) => void;
@@ -73,6 +81,16 @@ const SOURCE_ACCENT: Record<string, { bar: string; dot: string; activeText: stri
     bar: 'bg-[#10B981]',
     dot: 'bg-[#10B981]',
     activeText: 'text-[#059669] dark:text-emerald-400',
+  },
+  MLH: {
+    bar: 'bg-[#E11D48]',
+    dot: 'bg-[#E11D48]',
+    activeText: 'text-rose-600 dark:text-rose-400',
+  },
+  Luma: {
+    bar: 'bg-[#8B5CF6]',
+    dot: 'bg-[#8B5CF6]',
+    activeText: 'text-violet-600 dark:text-violet-400',
   },
   Hack2Skill: {
     bar: 'bg-[#14B8A6]',
@@ -136,6 +154,14 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
   onToggleFree,
   lowCompOnly,
   onToggleLowComp,
+  soloOnly,
+  onToggleSolo,
+  beginnerOnly,
+  onToggleBeginner,
+  hardwareOnly,
+  onToggleHardware,
+  travelOnly,
+  onToggleTravel,
   cityFilter,
   pinnedCity,
   onPinCity,
@@ -160,6 +186,10 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
     (cashOnly ? 1 : 0) +
     (freeOnly ? 1 : 0) +
     (lowCompOnly ? 1 : 0) +
+    (soloOnly ? 1 : 0) +
+    (beginnerOnly ? 1 : 0) +
+    (hardwareOnly ? 1 : 0) +
+    (travelOnly ? 1 : 0) +
     (cityFilter !== 'All' ? 1 : 0) +
     (modeFilter !== 'All' ? 1 : 0) +
     (statusFilter !== 'All' ? 1 : 0) +
@@ -383,6 +413,54 @@ export const RadarControlDock: React.FC<RadarControlDockProps> = ({
           >
             <Gem className="w-3 h-3" />
             <span>Low Comp</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleSolo}
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer ${
+              soloOnly
+                ? 'bg-slate-900 dark:bg-white border-slate-900 dark:border-white text-white dark:text-black'
+                : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-slate-400'
+            }`}
+          >
+            <span>Solo OK</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleBeginner}
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer ${
+              beginnerOnly
+                ? 'bg-slate-900 dark:bg-white border-slate-900 dark:border-white text-white dark:text-black'
+                : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-slate-400'
+            }`}
+          >
+            <span>Beginner</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleHardware}
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer ${
+              hardwareOnly
+                ? 'bg-slate-900 dark:bg-white border-slate-900 dark:border-white text-white dark:text-black'
+                : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-slate-400'
+            }`}
+          >
+            <span>Hardware / IoT</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleTravel}
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer ${
+              travelOnly
+                ? 'bg-slate-900 dark:bg-white border-slate-900 dark:border-white text-white dark:text-black'
+                : 'bg-white dark:bg-[#111111] border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-slate-400'
+            }`}
+          >
+            <span>Travel Paid</span>
           </button>
 
           <button
