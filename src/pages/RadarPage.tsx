@@ -22,8 +22,6 @@ import {
   Sun,
   Terminal,
   Trophy,
-  Volume2,
-  VolumeX,
   X,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -153,30 +151,6 @@ const SLUG_TO_TAB: Record<string, TabFilter> = {
   tracker: 'Tracked',
 };
 
-function playRadarPing() {
-  try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.14);
-    gain.gain.setValueAtTime(0.06, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.26);
-  } catch {
-    // Ignore audio errors when autoplay is restricted
-  }
-}
-
 export const RadarPage: React.FC = () => {
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -200,7 +174,6 @@ export const RadarPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [signalOn, setSignalOn] = useState(false);
   const [modalMode, setModalMode] = useState<'add' | 'csv' | null>(null);
 
   // Filters
@@ -623,12 +596,6 @@ export const RadarPage: React.FC = () => {
     });
   };
 
-  const handleToggleSignal = () => {
-    const next = !signalOn;
-    setSignalOn(next);
-    if (next) playRadarPing();
-  };
-
   const hasActiveFilters =
     search !== '' ||
     platform !== 'All' ||
@@ -925,20 +892,6 @@ export const RadarPage: React.FC = () => {
                 className="min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center rounded-xl bg-white dark:bg-[#111111] hover:bg-slate-50 dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer transition-colors"
               >
                 <Bell className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleToggleSignal}
-                aria-label={signalOn ? 'Mute signal sound' : 'Unmute signal sound'}
-                className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-2 sm:px-3.5 rounded-xl text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer ${
-                  signalOn
-                    ? 'border-blue-500/40 bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400'
-                    : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-white/[0.06]'
-                }`}
-              >
-                {signalOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-                <span className="hidden sm:inline">Signal</span>
               </button>
 
               <button
