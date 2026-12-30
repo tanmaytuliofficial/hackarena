@@ -77,11 +77,19 @@ export interface RadarFeedResponse {
   cached: boolean;
 }
 
+export interface TrackerChecklist {
+  team?: boolean;
+  idea?: boolean;
+  prototype?: boolean;
+  submitted?: boolean;
+}
+
 export interface TrackedEventEntry {
   eventId: string;
   status: TrackerStatus;
   notes?: string;
   repoUrl?: string;
   deckUrl?: string;
+  checklist?: TrackerChecklist;
   updatedAt: string;
 }

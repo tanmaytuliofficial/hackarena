@@ -14,7 +14,13 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import type { RadarEvent, TrackedEventEntry, TrackerStatus } from '@/types/radar';
+import type {
+  RadarEvent,
+  TrackedEventEntry,
+  TrackerChecklist,
+  TrackerStatus,
+} from '@/types/radar';
+import { CHECKLIST_STEPS } from '@/components/TrackerBoard';
 import { TRACKER_STATUSES, downloadEventIcs, sanitizeHttpUrl } from '@/lib/radarClient';
 import {
   getPrizePerBuilder,
@@ -34,6 +40,7 @@ interface EventDetailDrawerProps {
     eventId: string,
     patch: Partial<Pick<TrackedEventEntry, 'notes' | 'repoUrl' | 'deckUrl'>>
   ) => void;
+  onToggleChecklist?: (eventId: string, key: keyof TrackerChecklist) => void;
   onToggleCompare: (eventId: string) => void;
   onOpenAlerts: (event: RadarEvent) => void;
 }
@@ -45,6 +52,7 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
   onClose,
   onSetTracker,
   onUpdateTrackerMeta,
+  onToggleChecklist,
   onToggleCompare,
   onOpenAlerts,
 }) => {
@@ -397,6 +405,28 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
                   Saved on this device
                 </span>
               </div>
+              {onToggleChecklist && (
+                <div className="grid grid-cols-4 gap-1.5">
+                  {CHECKLIST_STEPS.map((step) => {
+                    const checked = Boolean(trackerEntry?.checklist?.[step.key]);
+                    return (
+                      <button
+                        key={step.key}
+                        type="button"
+                        onClick={() => onToggleChecklist(event.id, step.key)}
+                        className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          checked
+                            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#0A0A0A] text-slate-500 dark:text-neutral-400 hover:border-slate-400'
+                        }`}
+                      >
+                        {checked && <Check className="w-3 h-3" />}
+                        <span>{step.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               <textarea
                 rows={2}
                 value={notesDraft}

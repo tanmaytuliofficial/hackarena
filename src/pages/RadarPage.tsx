@@ -43,8 +43,10 @@ import type {
   PlatformHealth,
   RadarEvent,
   TrackedEventEntry,
+  TrackerChecklist,
   TrackerStatus,
 } from '@/types/radar';
+import { TrackerBoard, type TrackerViewMode } from '@/components/TrackerBoard';
 import { EventCard, parseDaysLeft } from '@/components/EventCard';
 import {
   hasTravelSupport,
@@ -247,7 +249,17 @@ export const RadarPage: React.FC = () => {
       return 'All';
     }
   });
+  const TRACKER_VIEW_KEY = 'hackradar_tracker_view_v1';
   const [trackerStage, setTrackerStage] = useState<'All' | TrackerStatus>('All');
+  const [trackerViewMode, setTrackerViewMode] = useState<TrackerViewMode>(() => {
+    try {
+      const saved = localStorage.getItem(TRACKER_VIEW_KEY);
+      if (saved === 'board' || saved === 'timeline' || saved === 'cards') return saved;
+    } catch {
+      // ignore
+    }
+    return 'board';
+  });
   const [visibleCount, setVisibleCount] = useState(36);
   const [sortBy, setSortBy] = useState<SortOption>('urgency');
 
@@ -514,12 +526,46 @@ export const RadarPage: React.FC = () => {
           ...existing,
           eventId,
           status,
+          checklist:
+            status === 'Submitted'
+              ? { ...existing?.checklist, submitted: true }
+              : existing?.checklist,
           updatedAt: new Date().toISOString(),
         };
       }
       saveTrackerMap(next);
       return next;
     });
+  };
+
+  const handleToggleChecklist = (eventId: string, key: keyof TrackerChecklist) => {
+    setTracker((prev) => {
+      const existing = prev[eventId];
+      if (!existing) return prev;
+      const nextChecklist: TrackerChecklist = {
+        ...existing.checklist,
+        [key]: !existing.checklist?.[key],
+      };
+      const next = {
+        ...prev,
+        [eventId]: {
+          ...existing,
+          checklist: nextChecklist,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+      saveTrackerMap(next);
+      return next;
+    });
+  };
+
+  const handleTrackerViewChange = (mode: TrackerViewMode) => {
+    setTrackerViewMode(mode);
+    try {
+      localStorage.setItem(TRACKER_VIEW_KEY, mode);
+    } catch {
+      // ignore
+    }
   };
 
   const handleUpdateTrackerMeta = (
@@ -1221,51 +1267,32 @@ export const RadarPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                {/* Tracked Closing This Week + Recently Viewed Strips */}
-              {closingThisWeekTracked.length > 0 && (
-                <div className="rounded-2xl border border-[#FF6B35]/30 bg-[#FF6B35]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                    <strong>{closingThisWeekTracked.length}</strong> tracked{' '}
-                    {closingThisWeekTracked.length === 1 ? 'event closes' : 'events close'} in the next 7 days.
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/dashboard/tracker')}
-                    className="text-xs font-semibold text-[#FF6B35] hover:underline cursor-pointer"
-                  >
-                    Open Tracker →
-                  </button>
-                </div>
-              )}
-
-              {recentEvents.length > 0 && (
-                <div className="space-y-2.5">
-                  <div className="text-[11px] font-mono-tech uppercase tracking-widest text-slate-400">
-                    Recently Viewed
-                  </div>
-                  <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
-                    {recentEvents.map((ev) => (
-                      <button
-                        key={ev.id}
-                        type="button"
-                        onClick={() => handleOpenDetail(ev)}
-                        className="shrink-0 max-w-[240px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111111] px-3.5 py-2.5 text-left hover:border-blue-500 transition-colors cursor-pointer"
-                      >
-                        <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
-                          {ev.title}
-                        </div>
-                        <div className="text-[10px] text-slate-500 dark:text-neutral-400 truncate mt-0.5">
-                          {ev.platform} • {ev.deadlineLabel}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </section>
 
-              {/* Tracker Pipeline Stage Filter Bar */}
+              {/* Tracker Command Board (Kanban + Timeline + Cards) */}
               {tab === 'Tracked' && (
+                <TrackerBoard
+                  trackedEvents={trackedEvents}
+                  tracker={tracker}
+                  viewMode={trackerViewMode}
+                  onViewModeChange={handleTrackerViewChange}
+                  onMoveStatus={handleSetTracker}
+                  onToggleChecklist={handleToggleChecklist}
+                  onOpenDetail={handleOpenDetail}
+                  onOpenAlerts={() => {
+                    setAlertFocusEvent(null);
+                    setAlertsOpen(true);
+                  }}
+                  onOpenAddModal={(m) => setModalMode(m)}
+                  onBrowseHackathons={() => navigate('/dashboard/hackathons')}
+                />
+              )}
+
+              {/* Show Filters + Results Grid on category tabs OR when Tracker is in 'cards' view */}
+              {(tab !== 'Tracked' || (trackerViewMode === 'cards' && trackedEvents.length > 0)) && (
+                <>
+              {/* Tracker Stage Filter Bar (Cards view only) */}
+              {tab === 'Tracked' && trackerViewMode === 'cards' && (
                 <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#111111] p-3">
                   {(['All', 'Interested', 'Registered', 'Building', 'Submitted'] as const).map(
                     (stage) => {
@@ -1418,6 +1445,8 @@ export const RadarPage: React.FC = () => {
                   )}
                 </div>
               )}
+                </>
+              )}
             </>
           )}
         </main>
@@ -1436,6 +1465,7 @@ export const RadarPage: React.FC = () => {
         onClose={() => setSelectedEvent(null)}
         onSetTracker={handleSetTracker}
         onUpdateTrackerMeta={handleUpdateTrackerMeta}
+        onToggleChecklist={handleToggleChecklist}
         onToggleCompare={handleToggleCompare}
         onOpenAlerts={(ev) => {
           setAlertFocusEvent(ev);
