@@ -29,10 +29,10 @@ import {
 import { copyEventShareLink, findEventBySlugOrId } from '@/lib/eventSlug';
 import { shareOrDownloadEventCard } from '@/lib/shareCard';
 import { HackRadarLogo } from '@/components/HackRadarLogo';
-import { HackLabMark } from '@/components/HackLabMark';
+import { RadarLaunchSplash } from '@/components/RadarLaunchSplash';
 import { useTheme } from '@/contexts/ThemeContext';
 
-const SPLASH_DURATION_MS = 3200;
+const SPLASH_DURATION_MS = 3400;
 
 interface EventDetailPageProps {
   showIntroSplash?: boolean;
@@ -122,70 +122,15 @@ export const EventDetailPage: React.FC<EventDetailPageProps> = ({
     if (res !== 'failed') setTimeout(() => setShareState('idle'), 2000);
   };
 
-  // Branded 3.2s HackRadar by HackLab splash screen on shared links
+  // Branded cinematic HackRadar by HackLab radar lock-on splash screen
   if (!splashDone) {
     return (
-      <div
-        className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#000000] text-white px-6 transition-opacity duration-300 ${
-          splashFading ? 'opacity-0 pointer-events-none' : 'opacity-100'
-        }`}
-      >
-        {/* Deep blue ambient radial glow (mirrors HackLab shared-link style) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 50%, rgba(29, 78, 216, 0.28) 0%, rgba(15, 23, 42, 0.14) 36%, rgba(0, 0, 0, 1) 68%)',
-          }}
-        />
-
-        <div className="relative z-10 flex flex-col items-center text-center gap-5 max-w-md">
-          <div className="text-[10px] sm:text-[11px] font-mono-tech uppercase tracking-[0.28em] text-neutral-400">
-            Welcome to
-          </div>
-
-          <div className="flex flex-col items-center gap-3">
-            <HackRadarLogo size="md" tone="dark" showSubtext={false} />
-            <div className="inline-flex items-center gap-2 text-[11px] font-mono-tech uppercase tracking-[0.26em] text-neutral-300">
-              <span>by</span>
-              <span className="inline-flex items-center gap-1.5 text-white font-semibold tracking-[0.22em]">
-                <span className="w-4 h-4 rounded-sm bg-blue-600/20 border border-blue-400/30 flex items-center justify-center p-0.5">
-                  <HackLabMark className="w-full h-full" />
-                </span>
-                HACKLAB
-              </span>
-            </div>
-          </div>
-
-          {/* 3 pulsing minimal blue dots */}
-          <div className="flex items-center gap-2 pt-1" aria-hidden="true">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-            <span
-              className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"
-              style={{ animationDelay: '180ms' }}
-            />
-            <span
-              className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"
-              style={{ animationDelay: '360ms' }}
-            />
-          </div>
-
-          {event && (
-            <p className="text-xs text-neutral-400 line-clamp-1 pt-1">
-              Opening <span className="text-neutral-200 font-medium">{event.title}</span>…
-            </p>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setSplashDone(true)}
-          className="relative z-10 mt-10 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.1] px-4 py-1.5 text-[11px] font-medium text-neutral-400 hover:text-white transition-colors cursor-pointer"
-        >
-          Skip →
-        </button>
-      </div>
+      <RadarLaunchSplash
+        event={event}
+        fading={splashFading}
+        durationMs={SPLASH_DURATION_MS}
+        onSkip={() => setSplashDone(true)}
+      />
     );
   }
 
