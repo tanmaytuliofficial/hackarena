@@ -28,6 +28,7 @@ import {
   parseDaysLeft,
   trackOutboundClick,
 } from '@/lib/eventSignals';
+import { copyEventShareLink } from '@/lib/eventSlug';
 import { shareOrDownloadEventCard } from '@/lib/shareCard';
 
 interface EventDetailDrawerProps {
@@ -109,13 +110,10 @@ export const EventDetailDrawer: React.FC<EventDetailDrawerProps> = ({
   const hiddenGem = isHiddenGem(event);
 
   const handleCopyEventLink = async () => {
-    try {
-      const shareUrl = `${window.location.origin}/event/${encodeURIComponent(event.id)}`;
-      await navigator.clipboard.writeText(shareUrl);
+    const ok = await copyEventShareLink(event);
+    if (ok) {
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 1800);
-    } catch {
-      // ignore
     }
   };
 

@@ -16,9 +16,11 @@ import {
   ListOrdered,
   Plus,
   Presentation,
+  Share2,
   Trash2,
   Upload,
 } from 'lucide-react';
+import { copyEventShareLink } from '@/lib/eventSlug';
 import type {
   RadarEvent,
   TrackedEventEntry,
@@ -142,6 +144,15 @@ export const TrackerBoard: React.FC<TrackerBoardProps> = ({
 }) => {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<TrackerStatus | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopyLink = async (ev: RadarEvent) => {
+    const ok = await copyEventShareLink(ev);
+    if (ok) {
+      setCopiedId(ev.id);
+      setTimeout(() => setCopiedId((prev) => (prev === ev.id ? null : prev)), 1800);
+    }
+  };
 
   const stats = useMemo(() => {
     const dueSoon = trackedEvents.filter((ev) => {
@@ -596,6 +607,23 @@ export const TrackerBoard: React.FC<TrackerBoardProps> = ({
                               </button>
                               <button
                                 type="button"
+                                onClick={() => handleCopyLink(ev)}
+                                title={copiedId === ev.id ? 'Link copied!' : 'Copy unique share link'}
+                                aria-label={`Share ${ev.title}`}
+                                className={`w-7 h-7 rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
+                                  copiedId === ev.id
+                                    ? 'border-emerald-500 bg-emerald-500 text-white'
+                                    : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-blue-500'
+                                }`}
+                              >
+                                {copiedId === ev.id ? (
+                                  <Check className="w-3 h-3" />
+                                ) : (
+                                  <Share2 className="w-3 h-3" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => onMoveStatus(ev.id, null)}
                                 title="Remove from tracker"
                                 aria-label={`Remove ${ev.title} from tracker`}
@@ -688,6 +716,23 @@ export const TrackerBoard: React.FC<TrackerBoardProps> = ({
                           className="w-9 h-9 rounded-xl border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-neutral-300 hover:border-blue-500 cursor-pointer"
                         >
                           <CalendarPlus className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyLink(ev)}
+                          title={copiedId === ev.id ? 'Link copied!' : 'Copy unique share link'}
+                          aria-label={`Share ${ev.title}`}
+                          className={`w-9 h-9 rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
+                            copiedId === ev.id
+                              ? 'border-emerald-500 bg-emerald-500 text-white'
+                              : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:border-blue-500'
+                          }`}
+                        >
+                          {copiedId === ev.id ? (
+                            <Check className="w-3.5 h-3.5" />
+                          ) : (
+                            <Share2 className="w-3.5 h-3.5" />
+                          )}
                         </button>
                         <a
                           href={sanitizeHttpUrl(ev.url)}

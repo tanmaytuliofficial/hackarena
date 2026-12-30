@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import {
   CalendarPlus,
+  Check,
   CheckCircle2,
   Clock,
   ExternalLink,
   GitCompare,
   Globe,
   MapPin,
+  Share2,
   Trash2,
   Trophy,
   Users,
@@ -14,6 +16,7 @@ import {
 import type { RadarEvent, TrackerStatus } from '@/types/radar';
 import { TRACKER_STATUSES, downloadEventIcs, sanitizeHttpUrl } from '@/lib/radarClient';
 import { isHiddenGem, parseDaysLeft, trackOutboundClick } from '@/lib/eventSignals';
+import { copyEventShareLink } from '@/lib/eventSlug';
 
 export { parseDaysLeft };
 
@@ -99,8 +102,17 @@ export const EventCard: React.FC<EventCardProps> = ({
   onDeleteCustom,
 }) => {
   const [imgError, setImgError] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const showLogo = Boolean(event.thumbnailUrl && !imgError);
   const deadline = getDeadlineDisplay(event);
+
+  const handleCopyShare = async () => {
+    const ok = await copyEventShareLink(event);
+    if (ok) {
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 1800);
+    }
+  };
 
   const initials = event.title
     .split(/\s+/)
@@ -320,6 +332,20 @@ export const EventCard: React.FC<EventCardProps> = ({
             className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0A0A0A] text-slate-600 dark:text-neutral-300 hover:border-blue-500 hover:text-blue-500 transition-colors cursor-pointer"
           >
             <CalendarPlus className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopyShare}
+            title={linkCopied ? 'Share link copied!' : 'Copy unique share link'}
+            aria-label={`Share ${event.title}`}
+            className={`flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+              linkCopied
+                ? 'border-emerald-500 bg-emerald-500 text-white'
+                : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#0A0A0A] text-slate-600 dark:text-neutral-300 hover:border-blue-500 hover:text-blue-500'
+            }`}
+          >
+            {linkCopied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
           </button>
 
           {onDeleteCustom && (

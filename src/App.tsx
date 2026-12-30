@@ -46,7 +46,8 @@ export function App() {
               <Route path="/ad-request" element={<AdRequestPage />} />
               <Route path="/advertise" element={<AdRequestPage />} />
               <Route path="/submit" element={<SubmitEventPage />} />
-              <Route path="/event/:id" element={<EventDetailPage />} />
+              <Route path="/s/:slug" element={<EventDetailPage showIntroSplash />} />
+              <Route path="/event/:id" element={<EventDetailPage showIntroSplash />} />
               <Route path="/auth/callback" element={<AuthCallbackPage />} />
               {/* Guest-friendly browse: judges and visitors can explore immediately without a login wall */}
               <Route path="/dashboard" element={<RadarPage />} />
