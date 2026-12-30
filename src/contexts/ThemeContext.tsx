@@ -31,6 +31,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } else {
       root.classList.remove('dark');
     }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#000000' : '#F8FAFC');
+    }
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {
@@ -39,7 +43,39 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    const root = document.documentElement;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const next: Theme = theme === 'light' ? 'dark' : 'light';
+    const applyTheme = () => {
+      root.classList.toggle('dark', next === 'dark');
+      setTheme(next);
+    };
+
+    if (prefersReduced) {
+      applyTheme();
+      return;
+    }
+
+    // Smooth GPU circular ripple via View Transitions API when supported
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+    if (typeof doc.startViewTransition === 'function') {
+      doc.startViewTransition(() => {
+        applyTheme();
+      });
+      return;
+    }
+
+    // Fallback: temporary color/bg crossfade (removed right after so hover stays snappy)
+    root.classList.add('theme-transitioning');
+    applyTheme();
+    window.setTimeout(() => {
+      root.classList.remove('theme-transitioning');
+    }, 450);
   };
 
   return (
